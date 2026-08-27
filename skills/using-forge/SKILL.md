@@ -38,6 +38,7 @@ Use this skill when:
 - When the user already named a skill, use that skill directly. Do not re-route a settled request.
 - When one domain plainly owns the request and no companion is in question, invoke that skill directly. Routing a single-domain request adds a step and no coverage.
 - When the route is the whole question and nothing should be inspected or changed, use `think-forge`.
+- When `think-forge` has already returned a route in the current user turn, do not re-enter this skill. Wait for an explicit later-turn request to continue into work.
 - When an independent approval verdict is wanted, use `architecture-review-gate`. Routing is not review.
 - For the domain decision itself, hand off. This skill never substitutes its own answer for the owning skill's work.
 
@@ -55,7 +56,7 @@ Read [ArcForge routing map](references/routing-map.md) before naming a route. It
 6. **Order the route.** Apply the ordering rules below. An owner that depends on a required companion's decision runs after it.
 7. **Write the handoff payload.** For every step, state what it receives and what it must produce for the next step. A route without payloads is a list, not a plan.
 8. **Check installation.** Name any routed skill that is not installed, give its exact technical ID and installation group, and state what the route loses without it. Never present an uninstalled skill as if it ran.
-9. **Emit the route and hand off.** Produce the output contract below, then begin step one. Do not answer the domain question in the routing output.
+9. **Emit the route and hand off.** Produce the output contract below, then begin step one. Do not answer the domain question in the routing output. If the route is the whole answer, hand off once to `think-forge`; its route-only answer ends the turn and must not return here.
 
 ## Domain Ownership Table
 
@@ -152,6 +153,7 @@ Stop and revise when any of these appears:
 - a skill was matched on incidental vocabulary rather than the request's real subject;
 - a required companion is listed after the owner it constrains, or dropped for brevity;
 - a handoff is scheduled in parallel with the step that produces its input;
+- a `think-forge` route-only answer returns to `using-forge` in the same user turn;
 - an uninstalled skill is presented as available, loaded, or already run;
 - the mode was upgraded to Change because a fix looked obvious, without the user asking for a change;
 - a route that ends in a readiness or completion claim has no evidence step;

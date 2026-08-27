@@ -2,6 +2,9 @@
   "schema_version": "1.0",
   "case_id": "replace-with-case-id",
   "repository_revision": "0000000000000000000000000000000000000000",
+  "condition": "skill-enabled",
+  "installed_skills": ["replace-with-skill-id"],
+  "prompt_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
   "runtime": {
     "name": "replace-with-runtime",
     "version": "replace-with-runtime-version",
@@ -9,6 +12,7 @@
     "identity_source": "runtime-reported"
   },
   "trial": 1,
+  "duration_ms": 0,
   "status": "inconclusive",
   "raw_output": {
     "path": "evals/results/raw/replace-with-output-file.txt",

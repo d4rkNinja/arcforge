@@ -15,7 +15,7 @@ Production guidance for running systems. Each reference paper captures what sepa
 
 ```text
 NO PRODUCTION-OPERATIONS CHANGE WITHOUT:
-1. the primary paper(s) for the practice read in full first;
+1. the minimum required primary paper(s) for the practice selected from the context table;
 2. the user journey or failure the signal protects named first;
 3. "Existing-codebase checks" run when changing existing telemetry;
 4. every applicable MUST mapped to an enforcement point (emitter, alert,
@@ -80,6 +80,14 @@ If the user names a mode, use it. Otherwise infer the mode from intent and state
 | Multi-region routing, replication, conflicts | [132 Multi-Region Systems](references/papers/132-multi-region-systems.md) |
 | Residency constraints and boundaries | [133 Data Residency](references/papers/133-data-residency.md) |
 
+Load context in stages:
+
+1. For the minimum required primary paper(s), read the executive engineering summary, pre-implementation questions, and the applicable normative requirements, failure modes, and verification checks needed to establish the obligations.
+2. Then read only the named request-specific sections needed to decide or verify this practice; record those section names in the output.
+3. Treat every other owner paper or section as optional depth. Load it only when the request, a newly discovered dependency, risk, or unresolved evidence gap requires it; promote that depth to required when it becomes necessary.
+
+Never load every paper in this skill by default.
+
 ## Workflow
 
 Use the domain workflow as shared gates, then branch by the selected mode:
@@ -90,7 +98,7 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 - **Verify:** run the relevant checks, report observed results, and label every unavailable or unrun check.
 
 1. Name the user journey or failure mode the operational work protects; select primary papers (a new async feature touches 056 + 057 + 137; a DR plan touches 076 + 077 + 078).
-2. Read the primary papers fully, including failure modes and checklists.
+2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. For existing systems, run the existing-codebase checks: inspect current emitters, cardinality, dashboards, and whether alerts have owners and runbooks.
 5. Convert each MUST/SHOULD/AVOID/NEVER into concrete artifacts: emitter schemas, alerts tied to user impact, runbook steps, and scheduled drills — each with evidence.

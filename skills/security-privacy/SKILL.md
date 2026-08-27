@@ -15,7 +15,7 @@ Production guidance for protective controls. Each reference paper captures the f
 
 ```text
 NO SECURITY OR PRIVACY CHANGE WITHOUT:
-1. the primary paper(s) for the control read in full first;
+1. the minimum required primary paper(s) for the control selected from the context table;
 2. the asset, actor, and trust boundary named before choosing a control;
 3. "Existing-codebase checks" run when changing existing protections;
 4. every applicable MUST/NEVER mapped to an enforcement point, a test,
@@ -72,6 +72,14 @@ If the user names a mode, use it. Otherwise infer the mode from intent and state
 | Expiring tokens, temp files, purge paths | [126 Temporary Data](references/papers/126-temporary-data.md) |
 | CSPRNG use, token entropy, ID unpredictability | [127 Randomness & Token Generation](references/papers/127-randomness-and-token-generation.md) |
 
+Load context in stages:
+
+1. For the minimum required primary paper(s), read the executive engineering summary, pre-implementation questions, and the applicable normative requirements, failure modes, and verification checks needed to establish the obligations.
+2. Then read only the named request-specific sections needed to decide or verify this control; record those section names in the output.
+3. Treat every other owner paper or section as optional depth. Load it only when the request, a newly discovered dependency, risk, or unresolved evidence gap requires it; promote that depth to required when it becomes necessary.
+
+Never load every paper in this skill by default.
+
 ## Workflow
 
 Use the domain workflow as shared gates, then branch by the selected mode:
@@ -82,7 +90,7 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 - **Verify:** run the relevant checks, report observed results, and label every unavailable or unrun check.
 
 1. Name the asset, the actors, and the trust boundary; select primary papers (a password-reset flow touches 064 + 127 + 067 + 066).
-2. Read the primary papers fully, including attack patterns and common bugs.
+2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. For existing systems, run the existing-codebase checks: grep for secrets in config/logs, verify verification is not disabled, and map every sensitive field's real retention.
 5. Convert each MUST/SHOULD/AVOID/NEVER into an enforcement point (validation, redaction middleware, rotation job, deletion propagation) with a test that proves the negative (secret absent, plaintext absent, verification on).

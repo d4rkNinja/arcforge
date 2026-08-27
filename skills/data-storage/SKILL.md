@@ -15,7 +15,7 @@ Production guidance for data modeling and storage. Each reference paper captures
 
 ```text
 NO DATA OR STORAGE CHANGE WITHOUT:
-1. the primary paper(s) for the data being modeled read in full first;
+1. the minimum required primary paper(s) for the data being modeled selected from the context table;
 2. the paper's pre-change questions
    answered, or each open point labeled as an assumption;
 3. "Existing-codebase checks" run when changing an existing schema or store;
@@ -84,6 +84,14 @@ If the user names a mode, use it. Otherwise infer the mode from intent and state
 | Drift detection and repair across stores | [124 Data Reconciliation](references/papers/124-data-reconciliation.md) |
 | Scheduled purge/cleanup ownership | [125 Cleanup Jobs](references/papers/125-cleanup-jobs.md) |
 
+Load context in stages:
+
+1. For the minimum required primary paper(s), read the executive engineering summary, pre-implementation questions, and the applicable normative requirements, failure modes, and verification checks needed to establish the obligations.
+2. Then read only the named request-specific sections needed to decide or verify this data; record those section names in the output.
+3. Treat every other owner paper or section as optional depth. Load it only when the request, a newly discovered dependency, risk, or unresolved evidence gap requires it; promote that depth to required when it becomes necessary.
+
+Never load every paper in this skill by default.
+
 ## Workflow
 
 Use the domain workflow as shared gates, then branch by the selected mode:
@@ -94,7 +102,7 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 - **Verify:** run the relevant checks, report observed results, and label every unavailable or unrun check.
 
 1. Identify the entities and stores involved; select primary papers (a money column touches 020 + 022 + 026; a file upload touches 040 + 033 + 026).
-2. Read the primary papers fully, including invariants and failure modes.
+2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer each paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. For existing schemas, run the existing-codebase checks: inspect deployed constraints, indexes, isolation settings, and real query shapes rather than trusting repository names.
 5. Convert each MUST/SHOULD/AVOID/NEVER into schema and access decisions with enforcement points (constraints, indexes, policies) and tests.

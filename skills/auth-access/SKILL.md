@@ -15,7 +15,7 @@ Production guidance for identity, authentication, authorization, and tenancy. Ea
 
 ```text
 NO AUTH OR ACCESS CHANGE WITHOUT:
-1. the primary paper(s) for the feature read in full first;
+1. the minimum required primary paper(s) for the feature selected from the context table;
 2. the paper's pre-change questions
    answered, or each open point labeled as an assumption;
 3. "Existing-codebase checks" run when changing an existing system;
@@ -74,6 +74,14 @@ If the user names a mode, use it. Otherwise infer the mode from intent and state
 | Service-to-service and workload authentication | [113 Machine-to-Machine Authentication](references/papers/113-machine-to-machine-authentication.md) |
 | Admin tooling, impersonation, privileged operations | [112 Internal Admin Operations](references/papers/112-internal-admin-operations.md) |
 
+Load context in stages:
+
+1. For the minimum required primary paper(s), read the executive engineering summary, pre-implementation questions, and the applicable normative requirements, failure modes, and verification checks needed to establish the obligations.
+2. Then read only the named request-specific sections needed to decide or verify this feature; record those section names in the output.
+3. Treat every other owner paper or section as optional depth. Load it only when the request, a newly discovered dependency, risk, or unresolved evidence gap requires it; promote that depth to required when it becomes necessary.
+
+Never load every paper in this skill by default.
+
 ## Workflow
 
 Use the domain workflow as shared gates, then branch by the selected mode:
@@ -84,7 +92,7 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 - **Verify:** run the relevant checks, report observed results, and label every unavailable or unrun check.
 
 1. Identify the feature and select the primary paper from the table; load papers for every touched boundary (a login change usually touches 004 + 007 + 127 mechanics).
-2. Read the primary paper fully, including its normative requirements and failure modes.
+2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's "Questions that must be answered before implementation." When working autonomously, choose conservative assumptions, label them, and show how each answer changes the decision or code.
 4. For existing code, run the paper's "Existing-codebase checks": map every entry point (APIs, jobs, admin tools, tests), trace identity/tenant propagation, and find bypass paths before editing.
 5. Convert each MUST/SHOULD/AVOID/NEVER into a domain decision with an enforcement point (constraint, middleware, policy check, or test), plus migration and rollout notes for existing users.

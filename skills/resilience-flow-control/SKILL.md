@@ -15,7 +15,7 @@ Production guidance for surviving load and dependency failure. Each reference pa
 
 ```text
 NO RESILIENCE OR FLOW-CONTROL CHANGE WITHOUT:
-1. the primary paper(s) for the control read in full first;
+1. the minimum required primary paper(s) for the control selected from the context table;
 2. the failure being defended against named (timeout, overload, staleness,
    provider outage) before choosing a mechanism;
 3. "Existing-codebase checks" run when changing existing controls;
@@ -72,6 +72,14 @@ If the user names a mode, use it. Otherwise infer the mode from intent and state
 | Degradation modes, bulkheads, containment | [055 Resilience](references/papers/055-resilience.md) |
 | Queue/worker backpressure, shedding, admission control | [104 Backpressure](references/papers/104-backpressure.md) |
 
+Load context in stages:
+
+1. For the minimum required primary paper(s), read the executive engineering summary, pre-implementation questions, and the applicable normative requirements, failure modes, and verification checks needed to establish the obligations.
+2. Then read only the named request-specific sections needed to decide or verify this control; record those section names in the output.
+3. Treat every other owner paper or section as optional depth. Load it only when the request, a newly discovered dependency, risk, or unresolved evidence gap requires it; promote that depth to required when it becomes necessary.
+
+Never load every paper in this skill by default.
+
 ## Workflow
 
 Use the domain workflow as shared gates, then branch by the selected mode:
@@ -82,7 +90,7 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 - **Verify:** run the relevant checks, report observed results, and label every unavailable or unrun check.
 
 1. Name the failure being defended against and the user journey it protects; select primary papers (a third-party checkout call touches 051 + 053 + 052 + 054).
-2. Read the primary papers fully, including failure matrices and common bugs.
+2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. For existing controls, run the existing-codebase checks: measure actual call patterns, current limits, and what happens today when the dependency is down.
 5. Convert each MUST/SHOULD/AVOID/NEVER into bounded decisions with explicit semantics (window, scope, thresholds, fail-open/closed) and failure-injection tests.

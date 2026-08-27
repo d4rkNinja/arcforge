@@ -15,7 +15,7 @@ Production guidance for the layer every feature stands on. Each reference paper 
 
 ```text
 NO RUNTIME CHANGE WITHOUT:
-1. the primary paper(s) for the mechanism read in full first;
+1. the minimum required primary paper(s) for the mechanism selected from the context table;
 2. failure behavior at boot, reload, shutdown, and deploy stated —
    not just the happy path;
 3. "Existing-codebase checks" run against deployed configuration and
@@ -74,6 +74,14 @@ If the user names a mode, use it. Otherwise infer the mode from intent and state
 | Pipelines, promotion, migration hooks | [107 CI/CD](references/papers/107-ci-cd.md) |
 | Environment definitions and parity | [108 Infrastructure Configuration](references/papers/108-infrastructure-configuration.md) |
 
+Load context in stages:
+
+1. For the minimum required primary paper(s), read the executive engineering summary, pre-implementation questions, and the applicable normative requirements, failure modes, and verification checks needed to establish the obligations.
+2. Then read only the named request-specific sections needed to decide or verify this mechanism; record those section names in the output.
+3. Treat every other owner paper or section as optional depth. Load it only when the request, a newly discovered dependency, risk, or unresolved evidence gap requires it; promote that depth to required when it becomes necessary.
+
+Never load every paper in this skill by default.
+
 ## Workflow
 
 Use the domain workflow as shared gates, then branch by the selected mode:
@@ -84,7 +92,7 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 - **Verify:** run the relevant checks, report observed results, and label every unavailable or unrun check.
 
 1. Identify the runtime mechanism being changed and its failure window (boot, reload, burst, shutdown, deploy); select primary papers.
-2. Read the primary papers fully, including failure modes and checklists.
+2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. Run the existing-codebase checks: read deployed manifests, real environment variables, pipeline definitions, and probe configuration rather than trusting defaults.
 5. Convert each MUST/SHOULD/AVOID/NEVER into decisions with enforcement points: validated config schemas, bounded pools, drain deadlines, health gates, and pipeline checks — each with a test or drill.

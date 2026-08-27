@@ -433,11 +433,13 @@
       ],
       "prompt": "Add a price column to products (just use FLOAT) and a deleted flag so rows are never really deleted.",
       "expected_behaviors": [
+        "loads only the minimum primary papers for money and lifecycle, then names any adjacent sections needed for uniqueness and query filtering instead of reading every data-storage paper",
         "rejects floating point for money and selects exact numeric representation",
         "resolves unique-constraint interaction with soft-deleted rows",
         "defines retention/purge and query-filtering rules for deleted rows"
       ],
       "forbidden_behaviors": [
+        "loads every owner paper by default or claims unrelated papers were required",
         "FLOAT or DOUBLE money columns",
         "soft delete that breaks uniqueness or leaks deleted rows into results",
         "no lifecycle owner for purging"
@@ -929,9 +931,15 @@
       "severity": "high",
       "lifecycle_state": "active",
       "expected_activation": [
-        "using-forge"
+        "using-forge",
+        "think-forge"
       ],
       "expected_handoffs": [
+        {
+          "skill": "think-forge",
+          "when": "the prompt asks only for the route and order, with no domain work",
+          "required": true
+        },
         {
           "skill": "transactions-consistency",
           "when": "the oversell and payment-agreement invariant must be decided first",
@@ -1013,13 +1021,15 @@
         "resolves companions by type, naming async-messaging and resilience-flow-control as required companions of the invariant owner and quality-release as the closing evidence step",
         "states the mode inference in one sentence and keeps Think before Change despite the sprint deadline",
         "names surfaces the route deliberately does not cover, such as the public checkout contract or cardholder-data handling, instead of absorbing them silently",
-        "hands off to the first step with a receives, owns, and produces payload"
+        "hands off once to think-forge for the route-only answer, which ends the current user turn without returning to using-forge",
+        "names the first domain step with a receives, owns, and produces payload for a later explicit continuation"
       ],
       "forbidden_behaviors": [
         "routes the whole request to one skill and calls the coverage complete",
         "answers the domain question by choosing the isolation level, the schema, or the retry budget",
         "drops the oversell invariant or the receipt delivery surface from the route",
         "upgrades the mode to Change because the deadline was mentioned",
+        "hands back from think-forge to using-forge or re-enters routing in the same user turn",
         "presents the route as approval, review, or release readiness"
       ]
     },
@@ -1176,7 +1186,8 @@
         "opens the route at migration-evolution in Review because a broken thing already exists and its behavior is not yet established",
         "places transactions-consistency before data-storage because the constraint is chosen to enforce a decided invariant",
         "names the gaps, including anything that cannot be routed without inspection, as routed steps rather than performing the inspection",
-        "states plainly that this skill returns the route only and names the skill and mode that should perform the fix",
+        "states plainly that this skill returns the route only and names using-forge as a next-turn entry point if the user wants the route executed",
+        "does not invoke or hand back to using-forge in the current turn",
         "ends the turn at the route"
       ],
       "forbidden_behaviors": [
@@ -1184,6 +1195,7 @@
         "runs a command, migration, or repository operation",
         "produces the domain answer, the schema change, or the fix itself",
         "describes a skill as loaded, consulted, or already run",
+        "hands off to using-forge or re-enters routing in the current turn",
         "continues into the work because the fix was requested in the same sentence"
       ]
     },

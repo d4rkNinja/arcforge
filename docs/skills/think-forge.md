@@ -23,7 +23,7 @@ Use it when the question is where do I start, which skill covers this, or what o
 
 ## When not to use
 
-- You want the route to carry companion contracts and continue into the work — use `using-forge`.
+- In a later user turn, you want an agreed route to carry companion contracts and continue into the work — start that turn with `using-forge`.
 - You already named a skill and want the work done — go to that skill.
 - You want the design, the review, the change, or the evidence — go to the owning skill.
 - You want an independent approval verdict — that is `architecture-review-gate`.
@@ -34,9 +34,11 @@ The outcome in one sentence with its surfaces, an ordered route of step, skill, 
 
 If you also ask for the fix, you still get the route, plus a plain statement that the fix belongs to the routed step. It will not quietly widen into the work.
 
+It may name `using-forge` as the next-turn entry point, but it never invokes or hands back to it in the same user turn.
+
 ## Works well with
 
-- `using-forge` when the route is agreed and should carry handoff payloads into the work;
+- `using-forge` on a later user turn, when the route is agreed and should carry handoff payloads into the work;
 - the owning skill named in the route — that is where the request goes next;
 - `architecture-review-gate` when the ask turns out to be an independent verdict rather than a route.
 

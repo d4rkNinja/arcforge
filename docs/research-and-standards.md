@@ -37,10 +37,10 @@ The installation and discovery guidance follows the current agent documentation:
 The README therefore recommends explicit per-agent installation instead of relying on auto-detection:
 
 ```bash
-npx skills add d4rkNinja/arcforge --skill '*' -a claude-code -a codex --copy -y
+npx --yes skills@1.5.22 add d4rkNinja/arcforge --skill '*' -a claude-code -a codex --copy -y
 ```
 
-Run that command from the target project for project-scoped installation. Use `-g` when the skills should be available across projects, then verify with `npx skills ls -g -a claude-code -a codex`.
+Run that command from the target project for project-scoped installation. Use `-g` when the skills should be available across projects, then verify with `npx --yes skills@1.5.22 ls -g -a claude-code -a codex`.
 
 ## Architecture knowledge
 

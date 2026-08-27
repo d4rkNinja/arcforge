@@ -15,7 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npx --yes skills add . --list
+      - name: Verify repository integrity and portable skill contracts
+        run: node scripts/validate-repository.mjs
+      - run: npx --yes skills@1.5.22 add . --list
         env:
           DISABLE_TELEMETRY: "1"
       - name: Verify explicit Claude Code and Codex installation
@@ -23,7 +25,7 @@ jobs:
         run: |
           target="$(mktemp -d)"
           cd "$target"
-          npx --yes skills add "$GITHUB_WORKSPACE" --skill '*' -a claude-code -a codex --copy -y
+          npx --yes skills@1.5.22 add "$GITHUB_WORKSPACE" --skill '*' -a claude-code -a codex --copy -y
           for skill_dir in "$GITHUB_WORKSPACE"/skills/*/; do
             skill="$(basename "$skill_dir")"
             test -f ".claude/skills/$skill/SKILL.md"

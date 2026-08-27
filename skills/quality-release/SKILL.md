@@ -15,7 +15,7 @@ Production guidance for verification. Each reference paper captures the gap betw
 
 ```text
 NO 'DONE' CLAIM WITHOUT:
-1. the primary paper(s) for the verification type read in full first;
+1. the minimum required primary paper(s) for the verification type selected from the context table;
 2. a named workload, failure, or interleaving the tests must force;
 3. the pre-release checklist walked for the changed surface;
 4. every claim assigned an evidence state and bound to the exact subject tested;
@@ -73,6 +73,14 @@ If the user names a mode, use it. Otherwise infer the mode from intent and state
 | Payload/storage compression trade-offs | [117 Compression](references/papers/117-compression.md) |
 | Final pre-release gate for any backend change | [146 Cross-Cutting Implementation Checklist](references/papers/146-cross-cutting-implementation-checklist.md) |
 
+Load context in stages:
+
+1. For the minimum required primary paper(s), read the executive engineering summary, pre-implementation questions, and the applicable normative requirements, failure modes, and verification checks needed to establish the obligations.
+2. Then read only the named request-specific sections needed to decide or verify this claim; record those section names in the output.
+3. Treat every other owner paper or section as optional depth. Load it only when the request, a newly discovered dependency, risk, or unresolved evidence gap requires it; promote that depth to required when it becomes necessary.
+
+Never load every paper in this skill by default.
+
 ## Workflow
 
 Use the domain workflow as shared gates, then branch by the selected mode:
@@ -83,7 +91,7 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 - **Verify:** run the relevant checks, report observed results, and label every unavailable or unrun check.
 
 1. Identify the readiness claim and changed surface: entry points, data, side effects, dependencies, deployment, rollback, and operations.
-2. Select and read the primary papers; for any release, paper 146 is mandatory as the final gate.
+2. Apply the staged loading contract above; for any release, the applicable gate sections of paper 146 are mandatory as the final gate.
 3. Answer the paper's pre-implementation questions; write the workload/failure model the tests will use.
 4. Review existing tests with the existing-codebase checks: what interleaving, outage, or load shape is currently never exercised?
 5. Convert each MUST/SHOULD/AVOID/NEVER into concrete tests, measurements, or drills with pass/fail criteria tied to the claim being made.

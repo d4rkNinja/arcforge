@@ -15,7 +15,7 @@ Production guidance for asynchronous work. Each reference paper captures what br
 
 ```text
 NO ASYNC WORK OR MESSAGING CHANGE WITHOUT:
-1. the primary paper(s) for the mechanism read in full first;
+1. the minimum required primary paper(s) for the mechanism selected from the context table;
 2. delivery, ordering, idempotency, retry, and replay semantics stated
    for every queue, job, and event;
 3. "Existing-codebase checks" run when changing existing workers;
@@ -74,6 +74,14 @@ If the user names a mode, use it. Otherwise infer the mode from intent and state
 | Provider failure, bounces, idempotent sends | [128 Email Delivery Infrastructure](references/papers/128-email-delivery-infrastructure.md) |
 | Multi-channel notifications, preferences, quiet hours | [129 Notification Infrastructure](references/papers/129-notification-infrastructure.md) |
 
+Load context in stages:
+
+1. For the minimum required primary paper(s), read the executive engineering summary, pre-implementation questions, and the applicable normative requirements, failure modes, and verification checks needed to establish the obligations.
+2. Then read only the named request-specific sections needed to decide or verify this mechanism; record those section names in the output.
+3. Treat every other owner paper or section as optional depth. Load it only when the request, a newly discovered dependency, risk, or unresolved evidence gap requires it; promote that depth to required when it becomes necessary.
+
+Never load every paper in this skill by default.
+
 ## Workflow
 
 Use the domain workflow as shared gates, then branch by the selected mode:
@@ -84,7 +92,7 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 - **Verify:** run the relevant checks, report observed results, and label every unavailable or unrun check.
 
 1. Identify each asynchronous unit of work and its failure semantics; select primary papers (an order-confirmation email touches 043 + 128 + 047).
-2. Read the primary papers fully, including delivery/retry matrices and common bugs.
+2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. For existing workers, run the existing-codebase checks: find every consumer, the real acknowledgment mode, poison-path handling, and current lag visibility.
 5. Convert each MUST/SHOULD/AVOID/NEVER into bounded decisions: attempts, backoff with jitter, payload limits, concurrency, retention, DLQ policy, and lag alerts — each with a test.

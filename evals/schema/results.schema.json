@@ -7,6 +7,8 @@
     "schema_version",
     "case_id",
     "repository_revision",
+    "condition",
+    "installed_skills",
     "runtime",
     "trial",
     "status",
@@ -25,6 +27,24 @@
     "repository_revision": {
       "type": "string",
       "pattern": "^[0-9a-f]{7,64}$"
+    },
+    "condition": {
+      "enum": [
+        "baseline",
+        "skill-enabled"
+      ]
+    },
+    "installed_skills": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "uniqueItems": true
+    },
+    "prompt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     },
     "runtime": {
       "type": "object",
@@ -59,6 +79,10 @@
     "trial": {
       "type": "integer",
       "minimum": 1
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
     },
     "status": {
       "enum": [

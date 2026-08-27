@@ -1,7 +1,8 @@
 # Production-Grade Backend Engineering Knowledge Base
 
 **Corpus version:** 1.1.0
-**Generated / verified through:** 2026-08-20
+**Generated:** 2026-08-20
+**Integrity verified through:** 2026-08-27
 **Papers:** 147
 **Canonical subtopics covered:** 1901
 **Approximate paper word count:** 938,492

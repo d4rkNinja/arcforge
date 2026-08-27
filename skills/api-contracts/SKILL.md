@@ -15,7 +15,7 @@ Production guidance for API surfaces and their clients. Each reference paper cap
 
 ```text
 NO API OR CLIENT CONTRACT CHANGE WITHOUT:
-1. the primary paper(s) for the surface read in full first;
+1. the minimum required primary paper(s) for the surface selected from the context table;
 2. the paper's pre-change questions
    answered, or each open point labeled as an assumption;
 3. "Existing-codebase checks" run when changing an existing API;
@@ -76,6 +76,14 @@ If the user names a mode, use it. Otherwise infer the mode from intent and state
 | SDK design, retries, compatibility for library clients | [110 SDK / Client Design](references/papers/110-sdk-client-design.md) |
 | CLI auth, pagination, error display for backend CLIs | [111 CLI Backend Interaction](references/papers/111-cli-backend-interaction.md) |
 
+Load context in stages:
+
+1. For the minimum required primary paper(s), read the executive engineering summary, pre-implementation questions, and the applicable normative requirements, failure modes, and verification checks needed to establish the obligations.
+2. Then read only the named request-specific sections needed to decide or verify this surface; record those section names in the output.
+3. Treat every other owner paper or section as optional depth. Load it only when the request, a newly discovered dependency, risk, or unresolved evidence gap requires it; promote that depth to required when it becomes necessary.
+
+Never load every paper in this skill by default.
+
 ## Workflow
 
 Use the domain workflow as shared gates, then branch by the selected mode:
@@ -86,7 +94,7 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 - **Verify:** run the relevant checks, report observed results, and label every unavailable or unrun check.
 
 1. Identify the surface being built or changed and select the primary paper; load neighbors for every contract edge you touch (a new list endpoint usually needs 014 + 016 + 017 + 012 + 013).
-2. Read the primary paper fully, including normative requirements and common bugs.
+2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. For existing APIs, run the existing-codebase checks: inventory real clients, current schemas, and usage before renaming fields, tightening validation, or changing defaults.
 5. Convert each MUST/SHOULD/AVOID/NEVER into contract decisions: schemas, status codes, limits, versioning policy, and error model — each with a test.

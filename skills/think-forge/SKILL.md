@@ -34,7 +34,7 @@ Use this skill when:
 
 ## When Not to Use
 
-- When the route should carry companion contracts, handoff payloads, and continue into the work, use `using-forge`.
+- When a later user turn should carry an agreed route into the work, start that turn with `using-forge`. If this skill is already active, name that next-turn entry point and stop; do not invoke it now.
 - When the user already named a skill and wants the work done, go to that skill. Do not spend a turn confirming a settled route.
 - When one domain plainly owns the request and neither the mode nor the order is in question, name that skill directly. Routing a single unambiguous request adds a step and no coverage.
 - When the user wants the design, the review, the change, or the evidence, route to the owning skill instead of answering here.
@@ -53,6 +53,7 @@ This skill's value depends on stopping where it says it stops.
 - Saying which skill owns a decision is allowed; making that decision is not.
 - If the request cannot be routed without inspecting state, say exactly what must be inspected and which skill and mode should inspect it. That unresolved dependency is the answer.
 - If the user asks for the work as well, return the route, state plainly that this skill does not perform the work, and name the skill and mode that should take it. Do not silently widen into the work.
+- `using-forge` may be named as the next-turn entry point, but this skill never hands back to it in the current user turn. A route-only answer is terminal for the turn.
 
 A route delivered alongside an unrequested change destroys the review point the user asked for.
 
@@ -64,7 +65,7 @@ A route delivered alongside an unrequested change destroys the review point the 
 4. **Name the mode** for each step: Think to decide, Review to assess what exists, Change to apply an approved decision, Verify to prove behavior.
 5. **Order the steps.** Invariants before what derives from them; identity and secrets before the flows that consume them; migration and delivery after the target shape; evidence last.
 6. **Name the gaps.** Any surface with no clear owner, any skill not installed, and anything that cannot be routed without inspection.
-7. **Stop.** Emit the output contract and end the turn.
+7. **Stop.** Emit the output contract and end the turn. Do not invoke `using-forge`, even when the prompt also requested execution.
 
 ## Domain Ownership Table
 
@@ -98,7 +99,7 @@ When a routed skill is not installed, name its exact technical ID and the instal
 2. **Route** — an ordered table of step, skill, mode, and why that skill owns that surface.
 3. **Companions** — skills the owners will pull in, and what triggers each.
 4. **Gaps** — surfaces with no clear owner, skills not installed, and anything that needs inspection before it can be routed.
-5. **Not covered here** — the plain statement that this skill returns the route only, and the skill and mode that should perform the work.
+5. **Not covered here** — the plain statement that this skill returns the route only, and the skill and mode that should perform the work in a later user turn.
 
 ## Stop Conditions
 
@@ -109,6 +110,7 @@ Stop and revise when any of these appears:
 - the answer contains the domain decision, the design, the review verdict, or the evidence;
 - a skill is described as loaded, consulted, or already run;
 - the turn continues into the work after the route is stated;
+- `using-forge` is invoked or re-entered in the same user turn;
 - an obvious-looking fix was applied because it was quick;
 - state was inspected in order to route, instead of naming the inspection as a routed step;
 - a surface was dropped from the route because no skill was installed for it;

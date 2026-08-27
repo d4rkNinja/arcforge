@@ -15,7 +15,7 @@ Production guidance for changing running systems safely. Each reference paper ca
 
 ```text
 NO MIGRATION WITHOUT:
-1. the primary paper(s) for the change type read in full first;
+1. the minimum required primary paper(s) for the change type selected from the context table;
 2. current state, target state, and every intermediate state written
    down before the first migration step;
 3. "Existing-codebase checks" run against deployed versions, consumers,
@@ -73,6 +73,14 @@ If the user names a mode, use it. Otherwise infer the mode from intent and state
 | Moving a feature with traffic cutover | [135 Feature Migration](references/papers/135-feature-migration.md) |
 | Strangler patterns and legacy coexistence | [136 Legacy-System Integration](references/papers/136-legacy-system-integration.md) |
 
+Load context in stages:
+
+1. For the minimum required primary paper(s), read the executive engineering summary, pre-implementation questions, and the applicable normative requirements, failure modes, and verification checks needed to establish the obligations.
+2. Then read only the named request-specific sections needed to decide or verify this change; record those section names in the output.
+3. Treat every other owner paper or section as optional depth. Load it only when the request, a newly discovered dependency, risk, or unresolved evidence gap requires it; promote that depth to required when it becomes necessary.
+
+Never load every paper in this skill by default.
+
 ## Workflow
 
 Use the domain workflow as shared gates, then branch by the selected mode:
@@ -83,7 +91,7 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 - **Verify:** run the relevant checks, report observed results, and label every unavailable or unrun check.
 
 1. Write the current state, target state, and each intermediate state, including which versions can read/write each representation.
-2. Select and read the primary papers for the change type fully.
+2. Apply the staged loading contract above to the change type; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. Run the existing-codebase checks: inventory deployed clients, consumers, workers, retained messages/jobs, and data that already violates the target shape.
 5. Convert each MUST/SHOULD/AVOID/NEVER into ordered migration steps with verification gates between them (counts match, behavior compared, usage at zero) and explicit rollback or roll-forward at each step.

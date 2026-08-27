@@ -37,6 +37,7 @@ The routing layer adds a step. These rules keep it from adding a step that buys 
 2. When one domain plainly owns the request and neither the mode nor the order is in question, name that skill directly.
 3. A route is never approval, review, or release readiness. `architecture-review-gate` owns an independent verdict and `quality-release` owns release evidence.
 4. A routing skill never answers the domain question on the owning skill's behalf, and never reports a skill as loaded, consulted, or already run.
+5. A router-to-router handoff happens at most once in a user turn. `think-forge` ends the turn after its route; `using-forge` may begin only after a later explicit request to continue.
 
 ## Routing layer
 
@@ -52,7 +53,7 @@ The routing layer adds a step. These rules keep it from adding a step that buys 
 - **Owns:** read-only routing answer: which skill, which mode, which order.
 - **Route here when:** which skill covers this, where do I start, which mode, what order, route only, do not change anything, check my plan, second opinion on the route.
 - **Do not route here for:** perform the work; apply the change; user already named a skill; single unambiguous domain with the mode settled; independent approval verdict; inspect the repository.
-- **Companions:** handoff `using-forge` when the route must carry companion contracts and continue into the work · handoff `architecture-review-gate` when an independent approval verdict is requested.
+- **Companions:** handoff `architecture-review-gate` when an independent approval verdict is requested. If the user later asks to execute the route, start that later turn with `using-forge`; do not hand back in the route-only turn.
 
 ## Architecture layer
 

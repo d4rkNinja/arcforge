@@ -15,7 +15,7 @@ Production guidance for correctness under concurrency and distribution. Each ref
 
 ```text
 NO CONCURRENCY OR CONSISTENCY CHANGE WITHOUT:
-1. the primary paper(s) for the mechanism read in full first;
+1. the minimum required primary paper(s) for the mechanism selected from the context table;
 2. the invariant, its authoritative owner, and all concurrent writers
    named before choosing a control;
 3. the paper's pre-change questions
@@ -77,6 +77,14 @@ If the user names a mode, use it. Otherwise infer the mode from intent and state
 | Leases, fencing tokens, stale holders | [103 Distributed Locks](references/papers/103-distributed-locks.md) |
 | Ordering scope, causality, sequence semantics | [121 Ordering Guarantees](references/papers/121-ordering-guarantees.md) |
 
+Load context in stages:
+
+1. For the minimum required primary paper(s), read the executive engineering summary, pre-implementation questions, and the applicable normative requirements, failure modes, and verification checks needed to establish the obligations.
+2. Then read only the named request-specific sections needed to decide or verify this mechanism; record those section names in the output.
+3. Treat every other owner paper or section as optional depth. Load it only when the request, a newly discovered dependency, risk, or unresolved evidence gap requires it; promote that depth to required when it becomes necessary.
+
+Never load every paper in this skill by default.
+
 ## Workflow
 
 Use the domain workflow as shared gates, then branch by the selected mode:
@@ -87,7 +95,7 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 - **Verify:** run the relevant checks, report observed results, and label every unavailable or unrun check.
 
 1. Write the invariant in business terms and name its authoritative owner and every concurrent writer (requests, jobs, webhooks, admins, retries, old binaries).
-2. Select the primary paper for the control mechanism and read it fully.
+2. Apply the staged loading contract above to the control mechanism; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. For existing code, run the existing-codebase checks: verify the deployed engine/version/isolation, constraint reality, and every write path — not just the visible handler.
 5. Choose the narrowest authoritative enforcement (constraint, conditional update, transaction, CAS, fenced lock, durable workflow) and define the observable outcome for losers, duplicates, conflicts, timeouts, and ambiguous results.

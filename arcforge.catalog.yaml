@@ -75,7 +75,6 @@ skills:
     negative_triggers: [perform the work, apply the change, user already named a skill, single unambiguous domain with the mode settled, independent approval verdict, inspect the repository]
     owner_papers: []
     companions:
-      - {type: handoff, skill: using-forge, when: "the route must carry companion contracts and continue into the work", transfers: "the route, modes, order, and named gaps", missing: "return the route and state that execution routing is unavailable"}
       - {type: handoff, skill: architecture-review-gate, when: "an independent approval verdict is requested", transfers: "the artifact to review and the evidence available", missing: "do not present a route as approval or readiness"}
     install_groups: [skill-routing]
     paths: {skill: skills/think-forge/SKILL.md, metadata: skills/think-forge/agents/openai.yaml, guide: docs/skills/think-forge.md, references: skills/think-forge/references, examples: skills/think-forge/examples}
