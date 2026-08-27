@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — next minor
+## 0.4.3 — 2026-08-27
 
 ### Changed
 
@@ -22,7 +22,7 @@
 
 ### Compatibility
 
-- All seventeen technical skill IDs, portable frontmatter fields, output-contract headings, and stop-condition headings remain stable. The changed routing turn boundary and staged reference-loading contract are intentional behavior changes intended for the next minor release. The published tag remains v0.4.2 until that release is explicitly cut.
+- All seventeen technical skill IDs, portable frontmatter fields, output-contract headings, and stop-condition headings remain stable. The staged loading and one-way route-only handoff rules clarify existing safety and context-management behavior without changing installation or stable skill identities.
 
 ## 0.4.2 — 2026-08-22
 

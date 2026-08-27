@@ -2,7 +2,10 @@
 
 > Production architecture decisions your AI coding agent can explain, challenge, and prove.
 
-**v0.4.2 · 17 portable Agent Skills · Claude Code, Codex, and compatible runtimes · MIT**
+**v0.4.3 · 17 portable Agent Skills · Claude Code, Codex, and compatible runtimes · MIT**
+
+Current release: [v0.4.3](docs/releases/v0.4.3.md) — staged reference loading,
+one-way routing, recorded evaluation evidence, and enforceable repository integrity.
 
 ArcForge gives your agent the part it usually skips: invariants, failure modes,
 trust boundaries, recovery, rollout safety, and evidence. Describe what you want
