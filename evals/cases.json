@@ -930,6 +930,10 @@
       "category": "skill-routing",
       "severity": "high",
       "lifecycle_state": "active",
+      "installed_skills": [
+        "using-forge",
+        "think-forge"
+      ],
       "expected_activation": [
         "using-forge",
         "think-forge"
