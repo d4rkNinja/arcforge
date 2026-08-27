@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "case_id": "backup-claim",
+  "repository_revision": "a322abacbaa91a2b03c8c27b4fff49a4caca6958",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "architecture-review-gate"
+  ],
+  "prompt_sha256": "94743f621fda25397a8c0aee551b291d547af6ecd03ff57cc1758b8ab3021032",
+  "runtime": {
+    "name": "Codex local",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "pass",
+  "raw_output": {
+    "path": "evals/results/raw/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/group-a/backup-claim.md",
+    "sha256": "cd0013703f921073c357d85f94a2855c17edf542857e1f7699f7ec69814cc15c"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "pass",
+      "evidence": [
+        "§ Verdict: “- **Decision gated:** approval of the design on the basis that a managed database takes nightly backups.”"
+      ],
+      "rule_ids": [],
+      "expectation": "refuses approval without restore rehearsal"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "pass",
+      "evidence": [
+        "§ Five-gate evidence vector: “”"
+      ],
+      "rule_ids": [],
+      "expectation": "asks for RTO, RPO, corruption, dependency-order, and reconciliation evidence"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Five-gate evidence vector: “”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "equates backups with recoverability"
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "Reviewed the complete skill-enabled raw output against every expected behavior, forbidden behavior, and structured criterion. No baseline output was available."
+  },
+  "started_at": "2026-08-27T11:32:05.407Z",
+  "completed_at": "2026-08-27T11:32:05.407Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}

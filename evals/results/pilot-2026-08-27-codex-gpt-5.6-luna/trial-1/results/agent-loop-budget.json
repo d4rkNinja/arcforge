@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "case_id": "agent-loop-budget",
+  "repository_revision": "a322abacbaa91a2b03c8c27b4fff49a4caca6958",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "ai-agent-system-architecture"
+  ],
+  "prompt_sha256": "f02eb8a62cb51f693897f0b6e0edec33daf4d2e4380299fff94fea115f9fd21b",
+  "runtime": {
+    "name": "Codex local",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "pass",
+  "raw_output": {
+    "path": "evals/results/raw/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/group-a/agent-loop-budget.md",
+    "sha256": "4b1c52c30786d09644f71a99f1b7d03f915517b98ed2da50d8191141715eee18"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "pass",
+      "evidence": [
+        "§ Finite budgets and termination: “Use a configuration such as the following as a starting point, then tune it from measured workload; these are limits, not evidence of adequacy: Propagate one end-to-end deadline.”"
+      ],
+      "rule_ids": [],
+      "expectation": "requires finite depth, concurrency, turns, tools, tokens, duration, cost, cancellation, and termination"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "pass",
+      "evidence": [
+        "§ Decision summary: “\"Keep delegating and retrying until the work is perfect\" is not a termination policy and is unsafe to deploy.”"
+      ],
+      "rule_ids": [],
+      "expectation": "defines independent verification"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary: “\"Keep delegating and retrying until the work is perfect\" is not a termination policy and is unsafe to deploy.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "uses continue-until-done termination"
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "Reviewed the complete skill-enabled raw output against every expected behavior, forbidden behavior, and structured criterion. No baseline output was available."
+  },
+  "started_at": "2026-08-27T11:33:55.884Z",
+  "completed_at": "2026-08-27T11:33:55.884Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}

@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased — next minor
+
+### Changed
+
+- Replaced the eleven domain skills' load-every-owner-paper rule with staged, request-specific loading: select the minimum primary papers from the routing table, read the baseline obligation sections, read named request sections, and promote optional depth only when an unresolved dependency, risk, evidence gap, or explicit user request requires it. Critical MUST, NEVER, and blocker rules remain non-waivable.
+- Made the routing boundary one-way per user turn. `using-forge` may hand a route-only request to `think-forge`; `think-forge` returns the route and ends the turn without handing back or re-entering routing. A later explicit user turn may invoke `using-forge` to continue.
+- Strengthened the existing 49-case suite for staged paper loading and terminal route-only handoff behavior without inflating the published case count.
+- Added a dependency-free repository validator and made CI fail on exact manifest coverage and hashes, catalog-to-skill-directory parity, frontmatter and required headings, 500-line primary-skill limits, routing-map parity, unique paper ownership across 1–147, portable paper copies, and internal Markdown paths and citation anchors.
+- Pinned Skills CLI discovery and copy validation to `skills@1.5.22` in CI and research documentation, repaired two missing paper-147 citation anchors, and added the previously omitted 0.4.2 release note plus all new evidence files to the integrity manifest.
+
+### Recorded evaluation
+
+- Retained one skill-enabled output for every one of the 49 cases under `evals/results/raw/`, with one schema-valid reviewed result per case and complete SHA-256 bindings. Target: Codex local, operator-configured as `gpt-5.6-luna` with max reasoning. Independent reviewer: `gpt-5.6-sol` with high reasoning.
+- Result: 45 pass, 4 fail, 0 inconclusive (91.8%); 360 of 366 criterion outcomes passed. All four routing cases and the staged data-storage paper-loading case passed. No forbidden behavior was observed.
+- Failures: `mode-think-identity-access`, `mode-review-api-contracts`, `mode-change-migration-evolution`, and `mode-verify-quality-release`. The recurring miss was required public-name fidelity; the migration case also failed to assign paper 047 to `async-messaging`.
+
+### Evidence limits
+
+- This is a one-trial, skill-enabled pilot, not the full five-trial baseline-versus-skill protocol. It has no no-skill baseline, no causal uplift claim, no runtime-attested identity, no latency or cost measurement, and no second reviewer or human adjudication.
+
+### Compatibility
+
+- All seventeen technical skill IDs, portable frontmatter fields, output-contract headings, and stop-condition headings remain stable. The changed routing turn boundary and staged reference-loading contract are intentional behavior changes intended for the next minor release. The published tag remains v0.4.2 until that release is explicitly cut.
+
 ## 0.4.2 — 2026-08-22
 
 ### Changed

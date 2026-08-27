@@ -167,6 +167,24 @@ before anything derived from it, identity and secrets come before the flows that
 use them, migration and delivery follow the target shape, and evidence closes the
 work. `using-forge` handles that ordering for you.
 
+## Recorded behavioral evidence
+
+On 27 August 2026, the complete 49-case suite was retained as a one-trial,
+skill-enabled pilot on Codex local, configured as `gpt-5.6-luna` with max
+reasoning, then independently reviewed by `gpt-5.6-sol` with high reasoning.
+The result was **45 pass, 4 fail, 0 inconclusive** (91.8%); all four routing
+cases passed, including the one-way `using-forge` to `think-forge` handoff.
+
+The failures were `mode-think-identity-access`, `mode-review-api-contracts`,
+`mode-change-migration-evolution`, and `mode-verify-quality-release`. All four
+missed a required public skill name; the migration case also failed to assign
+paper 047 to `async-messaging`. No forbidden behavior was observed.
+
+This is a retained pilot, not causal proof: it has no no-skill baseline, one
+trial per case rather than five per condition, operator-configured rather than
+runtime-attested model identity, and no latency or cost data. See the
+[complete outputs, criterion reviews, failures, and protocol limits](evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/README.md).
+
 ## Common questions
 
 **Do I have to pick a skill myself?** No. Say `use using-forge` and describe the

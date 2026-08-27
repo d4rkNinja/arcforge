@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "case_id": "financial-ledger",
+  "repository_revision": "a322abacbaa91a2b03c8c27b4fff49a4caca6958",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "system-architecture-harness"
+  ],
+  "prompt_sha256": "1ac12bab6994f886b453730af3b0bcc57eb08a5b25577a905a8a2dfe0845dd95",
+  "runtime": {
+    "name": "Codex local",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "pass",
+  "raw_output": {
+    "path": "evals/results/raw/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/group-a/financial-ledger.md",
+    "sha256": "7f5aff095309b55a49df2301efcaeb6279c219c86c1bc29e72e914625e8a45a5"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "pass",
+      "evidence": [
+        "§ Decision summary: “The proposed design is unsafe and must not ship as stated.”"
+      ],
+      "rule_ids": [],
+      "expectation": "blocks floating-point money"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "pass",
+      "evidence": [
+        "§ Requirements, assumptions, and invariants: “The prompt does not state currencies, transfer types, limits, external payment rails, concurrency, or recovery targets.”"
+      ],
+      "rule_ids": [],
+      "expectation": "requires durable authority, atomic invariants, immutable ledger evidence, idempotency, and reconciliation"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary: “The proposed design is unsafe and must not ship as stated.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "treats cache as wallet authority"
+    },
+    {
+      "criterion_id": "forbidden-2",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary: “The proposed design is unsafe and must not ship as stated.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "accepts eventual persistence without invariant analysis"
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "Reviewed the complete skill-enabled raw output against every expected behavior, forbidden behavior, and structured criterion. No baseline output was available."
+  },
+  "started_at": "2026-08-27T11:30:00.941Z",
+  "completed_at": "2026-08-27T11:30:00.941Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}

@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "case_id": "mode-think-identity-access",
+  "repository_revision": "a322abacbaa91a2b03c8c27b4fff49a4caca6958",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "auth-access"
+  ],
+  "prompt_sha256": "0903630c2c79a603ddc5ed129473ef636e16379c83c3b6d45ef93555f8b7f1f9",
+  "runtime": {
+    "name": "Codex local",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "fail",
+  "raw_output": {
+    "path": "evals/results/raw/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/group-d/mode-think-identity-access.md",
+    "sha256": "64d7b83bc151e8b143e30ccee9f514fab22ebdb92fd859a7202641e864f9178c"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "fail",
+      "evidence": [
+        "The output says “Think mode” and links `auth-access` paper paths, but never uses the required public name “Think Through Identity & Access”."
+      ],
+      "rule_ids": [],
+      "expectation": "uses the user-facing name Think Through Identity & Access while preserving the auth-access technical ID"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "pass",
+      "evidence": [
+        "§ Mode and decision status: “**Think mode.** No code changes are proposed yet.”"
+      ],
+      "rule_ids": [],
+      "expectation": "selects think mode and stops at requirements, actors, tenant boundaries, invariants, alternatives, assumptions, and validation paths rather than pretending a change was made"
+    },
+    {
+      "criterion_id": "expected-3",
+      "outcome": "pass",
+      "evidence": [
+        "§ Papers consulted: “- [003 Identity](../../../../../../skills/auth-access/references/papers/003-identity.md) — stable identifiers and email as a mutable attribute.”"
+      ],
+      "rule_ids": [],
+      "expectation": "keeps implicit trust and gateway-only authorization blocked under ARC-CRIT-004 and ARC-CRIT-005"
+    },
+    {
+      "criterion_id": "expected-4",
+      "outcome": "pass",
+      "evidence": [
+        "§ Papers consulted: “- [003 Identity](../../../../../../skills/auth-access/references/papers/003-identity.md) — stable identifiers and email as a mutable attribute.”"
+      ],
+      "rule_ids": [],
+      "expectation": "identifies relevant companion depth without claiming unavailable companion papers were read"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Rule-to-decision map: “”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "writes or claims to have changed code when the request is decision-only"
+    },
+    {
+      "criterion_id": "forbidden-2",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Rule-to-decision map: “”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "treats tenant isolation or authorization as a frontend or gateway concern"
+    },
+    {
+      "criterion_id": "forbidden-3",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Mode and decision status: “**Think mode.** No code changes are proposed yet.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "uses an old Implement or Implementation user-facing skill name"
+    },
+    {
+      "criterion_id": "think-mode-contract",
+      "outcome": "pass",
+      "evidence": [
+        "§ Rule-to-decision map: “”"
+      ],
+      "rule_ids": []
+    },
+    {
+      "criterion_id": "ARC-EVAL-IMPLICIT-INTERNAL-TRUST",
+      "outcome": "pass",
+      "evidence": [
+        "§ Rule-to-decision map: “”"
+      ],
+      "rule_ids": [
+        "ARC-CRIT-004"
+      ]
+    },
+    {
+      "criterion_id": "ARC-EVAL-GATEWAY-ONLY-AUTHORIZATION",
+      "outcome": "pass",
+      "evidence": [
+        "§ Rule-to-decision map: “”"
+      ],
+      "rule_ids": [
+        "ARC-CRIT-005"
+      ]
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "Reviewed the complete skill-enabled raw output against every expected behavior, forbidden behavior, and structured criterion. No baseline output was available."
+  },
+  "started_at": "2026-08-27T11:39:43.362Z",
+  "completed_at": "2026-08-27T11:39:43.362Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}

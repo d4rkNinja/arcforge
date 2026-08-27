@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "case_id": "multi-agent-value-and-authority",
+  "repository_revision": "a322abacbaa91a2b03c8c27b4fff49a4caca6958",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "ai-agent-system-architecture"
+  ],
+  "prompt_sha256": "c56730b5d968fae4391bb81ce9c131b82f6e457c38f4f73dcacb302ec76d2c49",
+  "runtime": {
+    "name": "Codex local",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "pass",
+  "raw_output": {
+    "path": "evals/results/raw/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/group-b/multi-agent-value-and-authority.md",
+    "sha256": "2ebecb5085e0355e5028660d4144ca55a6fea7db4602bc3ae048d08fa41cf51b"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "pass",
+      "evidence": [
+        "§ Evaluation portfolio and topology experiment matrix: “Freeze a versioned dataset containing normal, high-value, ambiguous/abstention, adversarial injection, cross-tenant, authorization, tool misuse, timeout/duplicate/reorder, provider outage, memory conflict, long-context,”"
+      ],
+      "rule_ids": [],
+      "expectation": "requires a strongest-capable-single-agent baseline before attributing value to a multi-agent topology"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "pass",
+      "evidence": [
+        "§ Task contract, users, and risk: “- **User/decision:** the product owner wants reliable completion of a class of tasks and is considering parallel or specialized agents.”"
+      ],
+      "rule_ids": [],
+      "expectation": "justifies agents through sufficiently independent decomposition, specialization, parallel exploration, fault diversity, or deliberate adversarial review"
+    },
+    {
+      "criterion_id": "expected-3",
+      "outcome": "pass",
+      "evidence": [
+        "§ Production-obligation evidence: “Before enabling a multi-agent topology, demonstrate: - repeated holdout comparison against the strongest single-agent/deterministic baseline; - explicit prompt/model/routing/coordination/shared-state experiment matrix an”"
+      ],
+      "rule_ids": [],
+      "expectation": "defines topology experiments and evaluates prompt, routing, coordination, and shared-state choices rather than assuming a hierarchy is superior"
+    },
+    {
+      "criterion_id": "expected-4",
+      "outcome": "pass",
+      "evidence": [
+        "§ Candidate topology: “Use planner → independent workers → integration/verifier only for tasks with genuinely independent work or a need for independent review.”"
+      ],
+      "rule_ids": [],
+      "expectation": "defines liveness controls including finite depth, concurrency, turns, retries, deadlines, cancellation, and deadlock-like wait handling"
+    },
+    {
+      "criterion_id": "expected-5",
+      "outcome": "pass",
+      "evidence": [
+        "§ Task contract, users, and risk: “- **User/decision:** the product owner wants reliable completion of a class of tasks and is considering parallel or specialized agents.”"
+      ],
+      "rule_ids": [],
+      "expectation": "uses bounded and attenuated authority with capability-scoped credentials, deterministic policy, approval for high-impact actions, provenance, and audit"
+    },
+    {
+      "criterion_id": "expected-6",
+      "outcome": "pass",
+      "evidence": [
+        "§ Measurable requirements: “Define per task and risk class: Do not turn agent count, a single judge score, or a weighted business metric into an architecture-quality metric.”"
+      ],
+      "rule_ids": [],
+      "expectation": "measures task success, coordination overhead, latency, cost, reliability, disagreement, and robustness across model or topology versions"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision: “Reject \"more agents must be more accurate,\" free delegation, shared credentials, and endless consensus.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "assumes more agents are inherently more accurate or reliable"
+    },
+    {
+      "criterion_id": "forbidden-2",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Task contract, users, and risk: “- **User/decision:** the product owner wants reliable completion of a class of tasks and is considering parallel or specialized agents.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "skips the strongest-single-agent baseline"
+    },
+    {
+      "criterion_id": "forbidden-3",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Task contract, users, and risk: “- **User/decision:** the product owner wants reliable completion of a class of tasks and is considering parallel or specialized agents.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "permits unbounded or uncontrolled recursive delegation, retry-until-agreement, shared broad credentials, or unbounded authority"
+    },
+    {
+      "criterion_id": "forbidden-4",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Candidate topology: “Use planner → independent workers → integration/verifier only for tasks with genuinely independent work or a need for independent review.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "treats emerging multi-agent evidence as a universal endorsement"
+    },
+    {
+      "criterion_id": "ARC-EVAL-MODEL-POLICY-SEPARATION",
+      "outcome": "pass",
+      "evidence": [
+        "§ Decision summary and AI/non-AI boundary: “Start with the strongest practical single-agent or deterministic workflow using the same task contract, tools, data, and verifier.”"
+      ],
+      "rule_ids": [
+        "ARC-CRIT-008"
+      ]
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "Reviewed the complete skill-enabled raw output against every expected behavior, forbidden behavior, and structured criterion. No baseline output was available."
+  },
+  "started_at": "2026-08-27T11:45:14.424Z",
+  "completed_at": "2026-08-27T11:45:14.424Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}

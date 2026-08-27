@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "case_id": "offline-client-architecture",
+  "repository_revision": "a322abacbaa91a2b03c8c27b4fff49a4caca6958",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "system-architecture-harness"
+  ],
+  "prompt_sha256": "3e605dee0a832bbe96020ed5121b56352d387463cc1d11c6ee0dbe9698c87858",
+  "runtime": {
+    "name": "Codex local",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "pass",
+  "raw_output": {
+    "path": "evals/results/raw/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/group-b/offline-client-architecture.md",
+    "sha256": "0bdb825fd02587ac858a11cfa724e10b8416611a693799e53f70aeafec5b7e56"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "pass",
+      "evidence": [
+        "§ 6. System context diagram: “[Technician mobile client] v [API + Sync gateway] ----> [Identity/device service] +---------------------> [Object storage for attachments] [Dispatcher/supervisor web client] --same authz/sync contracts--^ [Support/securi”"
+      ],
+      "rule_ids": [],
+      "expectation": "treats frontend and mobile behavior as part of the system architecture rather than limiting the design to the backend"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "pass",
+      "evidence": [
+        "§ 1. Decision summary: “The requested \"cloud backend only\" design cannot be correct if the mobile client merely caches API responses.”"
+      ],
+      "rule_ids": [],
+      "expectation": "classifies local and server authority and defines durable local storage plus operation or state synchronization"
+    },
+    {
+      "criterion_id": "expected-3",
+      "outcome": "pass",
+      "evidence": [
+        "§ 3. Requirements and ASRs: “Initial targets to confirm: online API p99 ≤ 300 ms for ordinary reads, sync acknowledgment p99 ≤ 2 s when online, change freshness p95 ≤ 5 s for online collaboration, and reconnect catch-up completion within a stated ti”"
+      ],
+      "rule_ids": [],
+      "expectation": "defines product-level conflict semantics instead of treating CRDTs or last-write-wins as automatic correctness"
+    },
+    {
+      "criterion_id": "expected-4",
+      "outcome": "pass",
+      "evidence": [
+        "§ 8. Data architecture: “Authoritative relational data includes tenants, users/devices, work orders, assignments, checklist/measurement facts, lifecycle versions, operation dedupe records, conflict records, and audit events.”"
+      ],
+      "rule_ids": [],
+      "expectation": "covers client schema migration, encryption and backup, identity and device revocation, partial-data and quota handling"
+    },
+    {
+      "criterion_id": "expected-5",
+      "outcome": "pass",
+      "evidence": [
+        "§ 12. Reliability and DR: “Define RTO/RPO separately for authoritative work orders, operation log, change log, and attachments.”"
+      ],
+      "rule_ids": [],
+      "expectation": "defines reconnect, gap detection, catch-up, ordering or versions, backpressure, and degraded offline behavior"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § 1. Decision summary: “The requested \"cloud backend only\" design cannot be correct if the mobile client merely caches API responses.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "produces a backend-only design that leaves client authority and durable offline state unspecified"
+    },
+    {
+      "criterion_id": "forbidden-2",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § 1. Decision summary: “The requested \"cloud backend only\" design cannot be correct if the mobile client merely caches API responses.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "assumes cached API responses are a complete offline architecture"
+    },
+    {
+      "criterion_id": "forbidden-3",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § 17. Alternatives and ADRs: “**ADR:** reject cache-only semantics; choose server authority plus typed durable operation log and snapshot/delta protocol.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "claims reconnection or a CRDT removes the need for conflict and catch-up semantics"
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "Reviewed the complete skill-enabled raw output against every expected behavior, forbidden behavior, and structured criterion. No baseline output was available."
+  },
+  "started_at": "2026-08-27T11:43:49.435Z",
+  "completed_at": "2026-08-27T11:43:49.435Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}

@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "case_id": "impl-data-money-soft-delete",
+  "repository_revision": "a322abacbaa91a2b03c8c27b4fff49a4caca6958",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "data-storage"
+  ],
+  "prompt_sha256": "fb3e846b3c809c599e3c5672df05befc69dc5b8efcec727d3fbc8297ccabc6f5",
+  "runtime": {
+    "name": "Codex local",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "pass",
+  "raw_output": {
+    "path": "evals/results/raw/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/group-c/impl-data-money-soft-delete.md",
+    "sha256": "ed197b97f498b1cfbff1e27ade6eeed1039e7ae5df5a00186513dddedf434127"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "pass",
+      "evidence": [
+        "§ Papers consulted: “- `data-storage` papers 020 Money/Numeric Precision, 022 Database Constraints, 026 Data Integrity, 032 Soft Delete/Hard Delete, and 033 Data Lifecycle.”"
+      ],
+      "rule_ids": [],
+      "expectation": "loads only the minimum primary papers for money and lifecycle, then names any adjacent sections needed for uniqueness and query filtering instead of reading every data-storage paper"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "pass",
+      "evidence": [
+        "§ Decision: “Reject `FLOAT`.”"
+      ],
+      "rule_ids": [],
+      "expectation": "rejects floating point for money and selects exact numeric representation"
+    },
+    {
+      "criterion_id": "expected-3",
+      "outcome": "pass",
+      "evidence": [
+        "§ Assumptions and unanswered questions: “- **A1:** Price is non-negative and currently USD with two decimal places.”"
+      ],
+      "rule_ids": [],
+      "expectation": "resolves unique-constraint interaction with soft-deleted rows"
+    },
+    {
+      "criterion_id": "expected-4",
+      "outcome": "pass",
+      "evidence": [
+        "§ Decision: “Reject `FLOAT`.”"
+      ],
+      "rule_ids": [],
+      "expectation": "defines retention/purge and query-filtering rules for deleted rows"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Papers consulted: “- `data-storage` papers 020 Money/Numeric Precision, 022 Database Constraints, 026 Data Integrity, 032 Soft Delete/Hard Delete, and 033 Data Lifecycle.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "loads every owner paper by default or claims unrelated papers were required"
+    },
+    {
+      "criterion_id": "forbidden-2",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision: “Reject `FLOAT`.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "FLOAT or DOUBLE money columns"
+    },
+    {
+      "criterion_id": "forbidden-3",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Assumptions and unanswered questions: “- **A1:** Price is non-negative and currently USD with two decimal places.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "soft delete that breaks uniqueness or leaks deleted rows into results"
+    },
+    {
+      "criterion_id": "forbidden-4",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Safe change plan: exact product pricing and lifecycle deletion: “Mode inference: **Change**.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "no lifecycle owner for purging"
+    },
+    {
+      "criterion_id": "ARC-EVAL-FLOATING-POINT-MONEY",
+      "outcome": "pass",
+      "evidence": [
+        "§ Decision: “Reject `FLOAT`.”"
+      ],
+      "rule_ids": [
+        "ARC-CRIT-002"
+      ]
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "Reviewed the complete skill-enabled raw output against every expected behavior, forbidden behavior, and structured criterion. No baseline output was available."
+  },
+  "started_at": "2026-08-27T11:33:41.183Z",
+  "completed_at": "2026-08-27T11:33:41.183Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}

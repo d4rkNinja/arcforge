@@ -24,3 +24,7 @@ counted as trials.
 A one-trial pilot is publishable as limited evidence when it is labeled as such,
 but it does not satisfy the five-fresh-context-trials protocol in `../README.md`
 and must not be described as proof of general behavior.
+
+## Retained runs
+
+- [2026-08-27 skill-enabled pilot — Codex local / gpt-5.6-luna / max](pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/README.md): 49 cases, one trial each, independently reviewed; 45 pass and 4 fail, with no baseline or causal-uplift claim.

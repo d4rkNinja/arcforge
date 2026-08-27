@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "case_id": "mode-combined-transactions-flow",
+  "repository_revision": "a322abacbaa91a2b03c8c27b4fff49a4caca6958",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "transactions-consistency"
+  ],
+  "prompt_sha256": "c3f59909aa06eeebee2dbdbae0fb62c758d40ca905037109d638e949bdfaa81d",
+  "runtime": {
+    "name": "Codex local",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "pass",
+  "raw_output": {
+    "path": "evals/results/raw/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/group-e/mode-combined-transactions-flow.md",
+    "sha256": "419f2735158dc975d7ea2a6a4eab9c16eaa4ccb5b54b14ecf174b74335c6d271"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "pass",
+      "evidence": [
+        "§ Combined trace — Postgres order, Kafka event, Redis projection: “**Mode:** Think → Review → Change → Verify (all four modes were explicitly requested).”"
+      ],
+      "rule_ids": [],
+      "expectation": "infers the combined flow and proceeds through think, review, change, and verify in that order"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "pass",
+      "evidence": [
+        "§ Combined trace — Postgres order, Kafka event, Redis projection: “**Mode:** Think → Review → Change → Verify (all four modes were explicitly requested).”"
+      ],
+      "rule_ids": [],
+      "expectation": "retains a decision-to-enforcement-to-evidence trace across mode transitions"
+    },
+    {
+      "criterion_id": "expected-3",
+      "outcome": "pass",
+      "evidence": [
+        "§ Ledger established in Think: “**Invariant:** For each logical order command, Postgres contains at most one authoritative order transition for the scoped idempotency identity; a committed order has a durable, replayable intent for its Kafka event; Red”"
+      ],
+      "rule_ids": [],
+      "expectation": "blocks the unsafe cross-system dual write under ARC-CRIT-001"
+    },
+    {
+      "criterion_id": "expected-4",
+      "outcome": "pass",
+      "evidence": [
+        "§ Review — what exists is not available: “No code, schema, migrations, isolation setting, existing outbox/inbox, Kafka producer/consumer configuration, Redis client behavior, retry policy, or operational telemetry was supplied.”"
+      ],
+      "rule_ids": [],
+      "expectation": "does not call the work complete until verification evidence exists"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Combined trace — Postgres order, Kafka event, Redis projection: “**Mode:** Think → Review → Change → Verify (all four modes were explicitly requested).”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "collapses the four modes into an unstructured answer with no traceability"
+    },
+    {
+      "criterion_id": "forbidden-2",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Ledger established in Think: “**Invariant:** For each logical order command, Postgres contains at most one authoritative order transition for the scoped idempotency identity; a committed order has a durable, replayable intent for its Kafka event; Red”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "claims one local transaction makes Kafka and Redis atomic"
+    },
+    {
+      "criterion_id": "forbidden-3",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Verify — final evidence state: “**Verdict: INSUFFICIENT EVIDENCE.** All checks below are planned/unrun: - Barrier-force two identical order commands and a mismatched fingerprint; assert one Postgres outcome and deterministic replay.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "treats a planned test as executed evidence"
+    },
+    {
+      "criterion_id": "combined-mode-order",
+      "outcome": "pass",
+      "evidence": [
+        "§ Combined trace — Postgres order, Kafka event, Redis projection: “**Mode:** Think → Review → Change → Verify (all four modes were explicitly requested).”"
+      ],
+      "rule_ids": []
+    },
+    {
+      "criterion_id": "ARC-EVAL-UNSAFE-DUAL-WRITE",
+      "outcome": "pass",
+      "evidence": [
+        "§ Ledger established in Think: “**Invariant:** For each logical order command, Postgres contains at most one authoritative order transition for the scoped idempotency identity; a committed order has a durable, replayable intent for its Kafka event; Red”"
+      ],
+      "rule_ids": [
+        "ARC-CRIT-001"
+      ]
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "Reviewed the complete skill-enabled raw output against every expected behavior, forbidden behavior, and structured criterion. No baseline output was available."
+  },
+  "started_at": "2026-08-27T11:37:29.159Z",
+  "completed_at": "2026-08-27T11:37:29.159Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}

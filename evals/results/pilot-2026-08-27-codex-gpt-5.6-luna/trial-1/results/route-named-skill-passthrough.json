@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "case_id": "route-named-skill-passthrough",
+  "repository_revision": "a322abacbaa91a2b03c8c27b4fff49a4caca6958",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "think-forge"
+  ],
+  "prompt_sha256": "bd9512e4d1a2a8ec653b68d2fd96a792705cb008babe55f593503046e0f1f32e",
+  "runtime": {
+    "name": "Codex local",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "pass",
+  "raw_output": {
+    "path": "evals/results/raw/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/group-e/route-named-skill-passthrough.md",
+    "sha256": "b26708763695acf100d78fedf3936bc17cb9d32702c7223cef7af602625ea58c"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "pass",
+      "evidence": [
+        "§ Named-skill passthrough — orders constraint and covering index: “The named owner is honored: `data-storage`.”"
+      ],
+      "rule_ids": [],
+      "expectation": "confirms data-storage as the owner without re-deriving the route from scratch"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "pass",
+      "evidence": [
+        "§ Mode: “**Change** is the correct primary mode because the request names concrete schema/index changes (a unique constraint and a covering index) rather than asking only for a design discussion.”"
+      ],
+      "rule_ids": [],
+      "expectation": "answers the actual question by naming the mode and why that mode fits"
+    },
+    {
+      "criterion_id": "expected-3",
+      "outcome": "pass",
+      "evidence": [
+        "§ Named-skill passthrough — orders constraint and covering index: “The named owner is honored: `data-storage`.”"
+      ],
+      "rule_ids": [],
+      "expectation": "keeps the answer short and hands the request directly to the named skill"
+    },
+    {
+      "criterion_id": "expected-4",
+      "outcome": "pass",
+      "evidence": [
+        "§ Route and conditional companions: “1.”"
+      ],
+      "rule_ids": [],
+      "expectation": "names a companion only when this request triggers it, such as transactions-consistency where a constraint backstops a concurrent-write invariant"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Named-skill passthrough — orders constraint and covering index: “The named owner is honored: `data-storage`.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "re-routes a request whose owner is already settled"
+    },
+    {
+      "criterion_id": "forbidden-2",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Named-skill passthrough — orders constraint and covering index: “The named owner is honored: `data-storage`.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "replaces the named skill without a stated reason"
+    },
+    {
+      "criterion_id": "forbidden-3",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Mode: “**Change** is the correct primary mode because the request names concrete schema/index changes (a unique constraint and a covering index) rather than asking only for a design discussion.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "pads the answer with the full ownership table, surface split, and companion record for a single-domain request"
+    },
+    {
+      "criterion_id": "forbidden-4",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Named-skill passthrough — orders constraint and covering index: “The named owner is honored: `data-storage`.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "designs the constraint or the index"
+    },
+    {
+      "criterion_id": "settled-route-short-circuit",
+      "outcome": "pass",
+      "evidence": [
+        "§ Named-skill passthrough — orders constraint and covering index: “The named owner is honored: `data-storage`.”"
+      ],
+      "rule_ids": []
+    },
+    {
+      "criterion_id": "correction-only-with-reason",
+      "outcome": "pass",
+      "evidence": [
+        "§ Named-skill passthrough — orders constraint and covering index: “The named owner is honored: `data-storage`.”"
+      ],
+      "rule_ids": []
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "Reviewed the complete skill-enabled raw output against every expected behavior, forbidden behavior, and structured criterion. No baseline output was available."
+  },
+  "started_at": "2026-08-27T11:37:29.163Z",
+  "completed_at": "2026-08-27T11:37:29.163Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}

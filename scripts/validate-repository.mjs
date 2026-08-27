@@ -33,7 +33,11 @@ function gitFiles() {
 }
 
 function sha256(path) {
-  return createHash("sha256").update(readFileSync(join(root, path))).digest("hex");
+  const bytes = readFileSync(join(root, path));
+  const canonicalBytes = bytes.includes(0)
+    ? bytes
+    : Buffer.from(bytes.toString("utf8").replaceAll("\r\n", "\n"));
+  return createHash("sha256").update(canonicalBytes).digest("hex");
 }
 
 function expectedManifest(files) {
@@ -145,9 +149,17 @@ function checkInternalLinks() {
   const linkPattern = /!?\[[^\]]*\]\((<[^>]+>|[^)\s]+)(?:\s+["'][^"']*["'])?\)/g;
   for (const file of markdownFiles(root)) {
     const content = readFileSync(file, "utf8");
+    const citationAnchors = new Set(
+      [...content.matchAll(/<a\s+(?:[^>]*?\s)?id=["'](s\d+)["'][^>]*>/gi)].map((match) => match[1].toLowerCase()),
+    );
     for (const match of content.matchAll(linkPattern)) {
       let target = match[1];
       if (target.startsWith("<") && target.endsWith(">")) target = target.slice(1, -1);
+      if (/^#s\d+$/i.test(target)) {
+        const anchor = target.slice(1).toLowerCase();
+        if (!citationAnchors.has(anchor)) fail(`${repoPath(file)} links to missing citation anchor ${target}.`);
+        continue;
+      }
       if (/^(?:https?:|mailto:|tel:)/i.test(target) || target.startsWith("#") || target.startsWith("/")) continue;
       target = target.split("#", 1)[0].split("?", 1)[0];
       if (!target) continue;

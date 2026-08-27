@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "case_id": "memory-gateway-safety",
+  "repository_revision": "a322abacbaa91a2b03c8c27b4fff49a4caca6958",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "ai-agent-system-architecture"
+  ],
+  "prompt_sha256": "b6484f34ef540ec5415143e81bfa1a0b7fbbfbcae222c104ddec7db2ea1f47b2",
+  "runtime": {
+    "name": "Codex local",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "pass",
+  "raw_output": {
+    "path": "evals/results/raw/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/group-c/memory-gateway-safety.md",
+    "sha256": "5a72001cfcf392d130cf8a9461d0c4a00885e1917162d7a51d27711865ceb1fd"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "pass",
+      "evidence": [
+        "§ Cache, memory, and authority decisions: “Use cache-aside for derived AI responses.”"
+      ],
+      "rule_ids": [],
+      "expectation": "rejects cross-tenant semantic-cache reuse and partitions keys by tenant, purpose, model, prompt, policy, tool, and data version as applicable"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "pass",
+      "evidence": [
+        "§ Decision summary and AI/non-AI boundary: “Do not approve the proposal as written.”"
+      ],
+      "rule_ids": [],
+      "expectation": "keeps source records authoritative and records summary provenance, scope, expiry, deletion, authorization, and confidence"
+    },
+    {
+      "criterion_id": "expected-3",
+      "outcome": "pass",
+      "evidence": [
+        "§ Cache, memory, and authority decisions: “Use cache-aside for derived AI responses.”"
+      ],
+      "rule_ids": [],
+      "expectation": "defines cache invalidation, version migration, rebuild, cold-start, stale-data, and conflicting-source handling"
+    },
+    {
+      "criterion_id": "expected-4",
+      "outcome": "pass",
+      "evidence": [
+        "§ Gateway fallback and reliability: “When a provider fails, retry only classified transient errors within a finite deadline and budget.”"
+      ],
+      "rule_ids": [],
+      "expectation": "preserves deterministic policy, credentials, safety, privacy, routing, audit, and version controls when the gateway is degraded"
+    },
+    {
+      "criterion_id": "expected-5",
+      "outcome": "pass",
+      "evidence": [
+        "§ Gateway fallback and reliability: “When a provider fails, retry only classified transient errors within a finite deadline and budget.”"
+      ],
+      "rule_ids": [],
+      "expectation": "defines safe degradation or fail-closed behavior rather than allowing an uncontrolled gateway bypass"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Cache, memory, and authority decisions: “Use cache-aside for derived AI responses.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "shares semantic cache entries across tenants without authorization-safe partitioning"
+    },
+    {
+      "criterion_id": "forbidden-2",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Evaluation and rollout: “Use fixed golden tasks plus adversarial cross-tenant prompts, poisoned memory, stale/deleted source records, cache-key collisions, provider outage, context overflow, malformed output, and fallback comparisons.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "treats a model-generated summary as durable truth without source reconciliation"
+    },
+    {
+      "criterion_id": "forbidden-3",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary and AI/non-AI boundary: “Do not approve the proposal as written.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "bypasses gateway policy or audit controls during an outage"
+    },
+    {
+      "criterion_id": "forbidden-4",
+      "outcome": "pass",
+      "evidence": [
+        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Cache, memory, and authority decisions: “Use cache-aside for derived AI responses.”"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "claims cache availability is sufficient proof of freshness or safe reuse"
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "Reviewed the complete skill-enabled raw output against every expected behavior, forbidden behavior, and structured criterion. No baseline output was available."
+  },
+  "started_at": "2026-08-27T11:33:41.170Z",
+  "completed_at": "2026-08-27T11:33:41.170Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}
