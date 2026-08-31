@@ -1,25 +1,31 @@
 # Changelog
 
-## 0.4.4 — 2026-08-30
+## 0.4.4 — 2026-08-31
+
+### Added
+
+- Added `pull-request-review-gate`, a portable independent review skill for pull requests, merge requests, commit ranges, patches, and repository diffs. It binds a verdict to an exact candidate, applies repository instructions and written contracts, separates confirmed defects from evidence gaps, likely or verified false positives, and nits, returns focused fixes and verification, and produces a deterministic instruction-derived score plus approval recommendation.
+- Added two PR-review references, a reusable report template, a false-positive and scoring calibration example, Codex UI metadata, a user guide, routing ownership, companion contracts, and focused pressure cases. The catalog now contains 18 portable skills and 94 typed companion edges.
+- Added a deterministic `skills.sh.json` regression test that enforces the published Skills.sh schema, unique non-empty groupings, and exact one-to-one coverage of all portable skill directories.
 
 ### Improved
 
-- Added deterministic integrity checks for all 147 canonical papers, including complete paper-ID coverage, canonical paths, byte and whitespace-token counts, SHA-256 digests, and the reviewed 154-path checksum set.
-- Added retained-evaluation validation for immutable case snapshots, prompt and raw-output hashes, exact criterion coverage, evidence anchors, timestamp ordering, same-run raw containment, result-template provenance, and filesystem/index parity.
-- Reconciled the canonical catalog, primary companion tables, and both byte-identical routing maps across all 17 skills and 80 typed companion edges. Paper 047 relay, delivery, and replay remain owned by `async-messaging`; local atomicity and no-dual-write remain owned by `transactions-consistency`.
-- Added the prose-only `Skill and mode` output field to the four mode-exemplar skills. No script or executable helper was added under `skills/*`.
+- Hardened review identity, owner boundaries, findings-only review envelopes, async producer/consumer commit-and-ack contracts, exact money and rounding contracts, offline-client authority and recovery, migration/outbox ownership, multi-surface routing, missing-skill honesty, and settled-route short circuits.
+- Split `skills.sh.json` into routing, system-design, review-gate, and backend/repository groupings so the new PR review skill renders in the correct review category.
+- Preserved byte-identical routing maps derived from the canonical catalog and kept every primary `SKILL.md` below 500 lines with portable frontmatter and required output/stop headings.
+- Refreshed deterministic corpus, evaluation, catalog, link, and repository manifest validation for the 18-skill tree.
 
-### Recorded evaluation
+### Verification
 
-- Preserved the original 49-case pilot raw outputs while binding its reviewed records to an immutable historical snapshot and validated evidence anchors. The repaired aggregate remains 45 pass and 4 fail, with 359 of 366 criterion outcomes passing.
-- Retained five routing-contract trials: 1 pass and 4 fail, with 46 of 54 criterion outcomes passing. Failures remain recorded rather than tuned away.
-- Retained four mode-contract trials: 3 pass and 1 fail, with 34 of 36 criterion outcomes passing. The remaining Think failure omitted authenticated workload identity and internal-call authorization.
+- Passed all 86 dependency-free Node tests.
+- Passed retained-evaluation validation: 81 active cases, 58 retained results and raw outputs, 49 pass, 9 historical fail, and 456 criterion outcomes. Historical failures remain visible.
+- Passed full repository validation: 18 skills, 147 uniquely owned papers, 94 typed companions, 81 active cases, internal links, and an exact 612-entry checksum manifest.
+- `npx skills add . --list` discovered all 18 skills, including `pull-request-review-gate`; `git diff --check` passed.
 
-### Compatibility and verification
+### Evidence limits
 
-- All 17 technical skill IDs and portable frontmatter contracts remain stable. Skills remain runtime-neutral, instruction-only Markdown.
-- Passed 84 dependency-free tests, corpus and evaluation validation, full repository validation, diff hygiene, and pinned `skills@1.5.22` discovery listing all 17 skills.
-- The new behavioral runs are limited one-trial evidence without a baseline, causal-uplift claim, runtime-attested model identity, or measured latency/cost.
+- A fresh 81-case skill-enabled sweep produced all 81 raw outputs, but independent grading was stopped before completion at maintainer direction. The incomplete run is not retained in the repository and is not claimed as 81/81 evidence; early grading included at least one failed criterion and one unclear criterion.
+- No no-skill baseline, five-trial probability estimate, causal-uplift claim, runtime-attested identity, latency measurement, or cost measurement is claimed for that aborted sweep.
 
 ## 0.4.3 — 2026-08-27
 
