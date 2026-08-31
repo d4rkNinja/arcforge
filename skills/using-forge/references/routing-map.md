@@ -22,7 +22,7 @@ The routing table for the ArcForge skill set. Every entry names one skill, the s
 
 ## Ordering rules
 
-1. The owner of an **invariant** precedes anything derived from it. Authoritative state before post-commit work, notifications, or caches.
+1. The owner of an **invariant** precedes anything derived from it. Authoritative state before post-commit work, notifications, or caches. Do not collapse storage representation or enforcement into the invariant surface: stock or reservations, money precision, durable intent, uniqueness, constraints, indexes, and conditional writes remain a separately named `data-storage` surface after the invariant decision.
 2. A **required** companion whose decision constrains the owner runs first. Identity and authorization precede the contract exposing them; secret and key policy precedes the flow consuming it.
 3. **Evolution and delivery follow the target design.** Migration sequencing and deploy ordering are decided after the shape they migrate toward.
 4. **Evidence closes the route.** `quality-release` runs last on any route ending in a readiness or completion claim.
@@ -33,7 +33,7 @@ The routing table for the ArcForge skill set. Every entry names one skill, the s
 
 The routing layer adds a step. These rules keep it from adding a step that buys no coverage.
 
-1. When the user already named a skill, confirm that owner and hand off. Do not re-derive the route, and do not replace the named skill without stating the reason.
+1. When the user already named a skill and asks only which mode or handoff, `think-forge` confirms that owner, names the mode with one reason, hands off, and stops without the full route. When the user requests domain work, use the named skill directly. Do not replace the named skill without stating the reason.
 2. When one domain plainly owns the request and neither the mode nor the order is in question, name that skill directly.
 3. A route is never approval, review, or release readiness. `architecture-review-gate` owns an independent architecture verdict, `pull-request-review-gate` owns a concrete changeset verdict, and `quality-release` owns release evidence.
 4. A routing skill never answers the domain question on the owning skill's behalf, and never reports a skill as loaded, consulted, or already run.
@@ -52,7 +52,7 @@ The routing layer adds a step. These rules keep it from adding a step that buys 
 
 - **Owns:** read-only routing answer: which skill, which mode, which order.
 - **Route here when:** which skill covers this, where do I start, which mode, what order, route only, do not change anything, check my plan, second opinion on the route, is anything missing.
-- **Do not route here for:** route and continue; route then inspect; route then review; route then change; route then verify; perform the work; apply the change; user already named a skill; single unambiguous domain with the mode settled; independent architecture approval verdict; direct independent review with a settled owner; inspect the repository.
+- **Do not route here for:** route and continue; route then inspect; route then review; route then change; route then verify; perform the work; apply the change; user already named a skill and requests domain work; single unambiguous domain with the mode settled; independent architecture approval verdict; direct independent review with a settled owner; inspect the repository.
 - **Companions:** handoff `architecture-review-gate` when an independent architecture approval verdict is requested.
 
 ## Architecture layer
@@ -113,7 +113,7 @@ The routing layer adds a step. These rules keep it from adding a step that buys 
 - **Owns:** transactions, concurrency, idempotency, distributed coordination, and ordering.
 - **Route here when:** transaction, lost update, write skew, lock, state machine, idempotency, saga, consistency, replication, sharding, fencing.
 - **Do not route here for:** queue delivery mechanics; retry pacing; schema design; whole-system boundaries.
-- **Companions:** required `async-messaging` when post-commit events, outbox or inbox, jobs, or email are in scope · required `resilience-flow-control` when remote retries, timeouts, breakers, or overload are in scope · recommended `data-storage` when constraints or indexes backstop the invariant · recommended `quality-release` when race, duplicate, or ambiguous-outcome claims need proof.
+- **Companions:** required `async-messaging` when post-commit events, outbox or inbox, jobs, or email are in scope · required `resilience-flow-control` when remote retries, timeouts, breakers, or overload are in scope · recommended `data-storage` when the invariant depends on storage representation or enforcement such as stock or reservations, money precision, durable intent, uniqueness, constraints, indexes, or conditional writes · recommended `quality-release` when race, duplicate, or ambiguous-outcome claims need proof.
 
 ### `async-messaging` — Think Through Async Work & Messaging
 

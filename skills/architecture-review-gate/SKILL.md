@@ -11,6 +11,14 @@ Perform an independent, adversarial architecture review. Reconstruct the system 
 
 **Core principle:** Review architecture as an evidence-backed vector of qualities and obligations. No scalar summary can waive a critical failure.
 
+Every response MUST begin with this exact identity shape, before any other prose:
+
+```text
+Skill and mode: Review Software Architecture (`architecture-review-gate`) — <Think|Review|Change|Verify>.
+```
+
+Replace the angle-bracketed value with the selected mode. Do not paraphrase the public name or technical ID. The next sentence must state that `architecture-review-gate` owns the architecture-artifact verdict and `pull-request-review-gate` owns any concrete code-changeset verdict.
+
 ```text
 NO APPROVAL WITHOUT FRESH EVIDENCE THAT:
 - requirements and assumptions are explicit;
@@ -49,6 +57,8 @@ For findings on the concrete contents of a pull request, merge request, commit r
 | **Verify** | A finding or approval condition is claimed resolved | fresh evidence, reassessment, and residual risks |
 
 If the user names a mode, use it. Otherwise default to Review for an existing artifact and state the inference in one sentence. Combined work proceeds **Think → Review → Change → Verify**, but the independent verdict remains distinguishable from authoring and remediation. Think may stop with the review contract; Review may stop with findings. Change must not claim completion before Verify, and Verify must never convert missing evidence into a pass.
+
+State the public name **Review Software Architecture**, technical ID `architecture-review-gate`, and selected mode. State the owner boundary explicitly: this skill owns the independent approval verdict for an architecture artifact; `pull-request-review-gate` owns the concrete code-changeset/content verdict for a pull request, merge request, commit range, patch, or repository diff. If both surfaces exist, keep the two verdicts separate.
 
 ## Reviewer Independence
 
@@ -263,20 +273,21 @@ Scale the output to the active mode: Think returns a frozen review contract; Rev
 
 Produce sections in this order:
 
-1. **Verdict, confidence, model disclosure, and decision being gated.**
-2. **Architecture reconstruction** — concise current/target model.
-3. **Five-gate evidence vector** — dimension, protected condition, evidence state, evidence quality, finding, and required proof.
-4. **Critical blockers** — evidence, impact, failure scenario, required condition.
-5. **High and medium findings** — ranked, deduplicated, actionable.
-6. **Requirement-to-decision and Complexity Ledger gaps.**
-7. **Invariant, data, workflow, scale, and overload findings.**
-8. **Reliability, recovery, and post-incident causal findings.**
-9. **Security, privacy, tenancy, and abuse findings.**
-10. **Operations, delivery, migration, cost, and metric-governance findings.**
-11. **Evidence reviewed, evidence challenged, and evidence missing.**
-12. **Adversarial and sensitivity second-pass findings** — challenges run, result changes, and verdict sensitivity.
-13. **Approval conditions** with owner, proof, and due/review trigger.
-14. **Positive evidence** worth preserving.
+1. **Skill, mode, and owner boundary** — exact public name and technical ID, selected mode, architecture-artifact owner, and concrete-changeset owner.
+2. **Verdict, confidence, model disclosure, and decision being gated.**
+3. **Architecture reconstruction** — concise current/target model.
+4. **Five-gate evidence vector** — dimension, protected condition, evidence state, evidence quality, finding, and required proof.
+5. **Critical blockers** — evidence, impact, failure scenario, required condition.
+6. **High and medium findings** — ranked, deduplicated, actionable.
+7. **Requirement-to-decision and Complexity Ledger gaps.**
+8. **Invariant, data, workflow, scale, and overload findings.**
+9. **Reliability, recovery, and post-incident causal findings.**
+10. **Security, privacy, tenancy, and abuse findings.**
+11. **Operations, delivery, migration, cost, and metric-governance findings.**
+12. **Evidence reviewed, evidence challenged, and evidence missing.**
+13. **Adversarial and sensitivity second-pass findings** — challenges run, result changes, and verdict sensitivity.
+14. **Approval conditions** with owner, proof, and due/review trigger.
+15. **Positive evidence** worth preserving.
 
 Use [review report template](assets/architecture-review-report-template.md) for a file artifact. Use [post-incident review template](assets/post-incident-architecture-review-template.md) for an incident. Use [review checklist](assets/architecture-review-checklist.md) for a compact gate artifact. Read [the contextual review example](examples/contextual-review-example.md) or [post-incident structural review example](examples/post-incident-structural-review-example.md) when calibrating a first review.
 
@@ -284,6 +295,7 @@ Use [review report template](assets/architecture-review-report-template.md) for 
 
 Stop and request/recover evidence rather than inventing it when:
 
+- the mandatory first-line skill/mode identity or the explicit architecture-artifact versus code-changeset owner boundary is absent;
 - the reviewed artifact is unavailable or materially incomplete;
 - diagrams omit labels, ownership, protocols, or trust boundaries needed for the decision;
 - repository behavior cannot be reconciled with the architecture claim;

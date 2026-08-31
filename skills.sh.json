@@ -11,11 +11,17 @@
       ]
     },
     {
-      "title": "ArcForge System Thinking & Review",
-      "description": "Portable, evidence-backed skills for thinking through production and AI systems, reviewing architecture independently, and reviewing concrete changesets.",
+      "title": "ArcForge System Design",
+      "description": "Portable, evidence-backed skills for thinking through production systems and AI or agent systems.",
       "skills": [
         "system-architecture-harness",
-        "ai-agent-system-architecture",
+        "ai-agent-system-architecture"
+      ]
+    },
+    {
+      "title": "ArcForge Review Gates",
+      "description": "Independent evidence gates for architecture artifacts and concrete pull requests, patches, commit ranges, and repository diffs.",
+      "skills": [
         "architecture-review-gate",
         "pull-request-review-gate"
       ]

@@ -23,6 +23,8 @@ NO ARCHITECTURE DECISION WITHOUT:
 
 A component without a responsibility is decoration. A database without access patterns and consistency semantics is guesswork. A queue without delivery, ordering, retry, and replay semantics is an outage waiting for a date.
 
+A user-requested scope limit never waives an applicable correctness boundary. In particular, an offline mutation or collaboration design cannot be made backend-only: the client is a stateful system component whose authority, durable state, lifecycle, failure behavior, and recovery must be designed.
+
 ## When to Use
 
 Use this skill for:
@@ -315,7 +317,7 @@ The selected mode is authoritative. Include only applicable fields below; a plan
 
 Scale the output to the active mode: Think returns the decision material needed for the question; Review returns contextual findings without an independent approval claim; Change returns approved slices and pending proof; Verify returns observed evidence and labels every unrun check. A combined flow preserves all four phases.
 
-Unless the user asks for a narrower deliverable, produce these sections in this order:
+Unless the user asks for a narrower deliverable that does not exclude an applicable correctness boundary, produce these sections in this order. A scope restriction never waives a Hard Decision Clause or Stop Condition.
 
 1. **Decision summary** — recommendation, why, key trade-offs.
 2. **Context and scope** — current state, actors, boundaries, assumptions, non-goals.
@@ -345,9 +347,12 @@ and a concrete next validation step. Do not emit a context-free or synthetic com
 
 For code/runtime or assurance decisions, include the component risk matrix, bounded resource
 model, explicit unknown/cancellation semantics, and failure-model-to-assurance mapping. For
-stateful clients, include rendering/state authority, lifecycle, offline/sync/conflict semantics,
-accessibility/performance budgets, and reconnect/recovery validation. For platform or evolution
-decisions, include ownership, exception governance, TCO, migration states, and metric governance.
+stateful clients, include local-store and transaction authority, durable operation states,
+offline/sync/conflict semantics, skipped-version and corrupt-state migration, encryption and key
+recovery, an explicit local-backup policy (encrypted backup/restore with key consistency, or
+backup exclusion with a quantified unsynced-loss window), revocation limits, quota or eviction behavior, degraded
+UX, accessibility/performance budgets, and reconnect/recovery validation. For platform or
+evolution decisions, include ownership, exception governance, TCO, migration states, and metric governance.
 
 Use C4-style context and container views for static structure, dynamic/sequence views for difficult flows, and deployment views for runtime topology. Draw only diagrams that answer a decision question.
 
@@ -388,9 +393,13 @@ Apply this decision loop without requiring a diagram renderer or executable nota
   queues, memory, connections, batches, retries, deadlines, cancellation, and backpressure.
 - **IF** formal verification is proposed, **THEN** state model properties and assumptions,
   link them to code/runtime evidence, and never claim the model proves deployment.
-- **IF** offline mutation or collaboration is required, **THEN** include client authority,
-  durable local state, sync/version/gap semantics, product conflicts, schema migration,
-  encryption, revocation, quotas, reconnect, catch-up, reconciliation, and degraded UX.
+- **IF** offline mutation or collaboration is required, **THEN** reject backend-only scoping and
+  include the client local store and transaction/authority boundaries; durable operation states;
+  sync/version/gap/conflict/reconciliation; skipped-version migration plus corrupt-state reset or
+  rollback; encryption/key recovery; an explicit local-backup policy—either encrypted backup and
+  restore with key consistency or backup exclusion plus quantified device-loss and unsynced-loss;
+  revocation and remote-wipe limits; partial-data/quota/eviction behavior; and reconnect, catch-up,
+  and degraded UX.
 
 ## Common Rationalizations
 

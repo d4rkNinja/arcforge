@@ -143,6 +143,7 @@ Scale the output to the active mode: Think returns current, target, and transiti
 
 1. **Skill and mode** — the mandatory first line with exact public display name, technical ID, and selected or inferred mode.
 2. **Papers consulted** — numbers and the sections relied on.
+   When transactional outbox paper 047 is in scope, follow this immediately with **Companion ownership**: state explicitly that `async-messaging` owns paper 047 relay publication, delivery, acknowledgment or redelivery, replay, and retained-consumer coexistence, while `transactions-consistency` owns the local business-write-plus-outbox commit invariant and forbids independent database/broker writes. Keep this routing explicit when companions are unavailable and label their outputs unresolved; do not claim paper 047 was consulted when it was not.
 3. **State plan** — current, target, and intermediate states with version read/write matrices.
 4. **Assumptions and unanswered questions** — labeled, with their design impact.
 5. **Rule-to-decision map** — each applicable MUST → migration step, verification gate, and rollback/roll-forward action.

@@ -118,9 +118,11 @@ If a companion is unavailable, complete only the safe local contract decision, n
 
 ## Output Contract
 
-The selected mode is authoritative. Include only applicable fields below; a planned check is a validation path, not verification evidence.
+The selected mode is authoritative. Include only applicable fields below, but never omit the mandatory identity or Review envelope; a planned check is a validation path, not verification evidence.
 
 Scale the output to the active mode: Think returns contract decisions; Review returns evidence-backed findings; Change returns the repository-aware change plus pending proof; Verify returns observed compatibility and failure evidence with unrun checks labeled. A combined flow preserves all four phases.
+
+For **Review**, including a request for “findings only,” the output order is mandatory: first the exact skill-and-mode line; then a separate **Assumptions / unverified risks** section that states the evidence boundary or `None`; then severity-prioritized findings whose demonstrated issues are labeled **Observed defect**. The identity and assumptions section is part of the findings-only review envelope, not optional introductory prose.
 
 1. **Skill and mode** — the mandatory exact first line defined above.
 2. **Papers consulted** — numbers and the sections relied on.

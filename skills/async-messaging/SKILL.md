@@ -16,8 +16,12 @@ Production guidance for asynchronous work. Each reference paper captures what br
 ```text
 NO ASYNC WORK OR MESSAGING CHANGE WITHOUT:
 1. the minimum required primary paper(s) for the mechanism selected from the context table;
-2. delivery, ordering, idempotency, retry, and replay semantics stated
-   for every queue, job, and event;
+2. before solution details, the five-entry contract completed for every async
+   unit — even for a consumer-focused request: producer durable intent or
+   acceptance plus publication recovery; consumer durable effect and
+   idempotency; post-effect acknowledgment; lease/loss/redelivery protection;
+   and ambiguous-outcome lookup or reconciliation. Mark an unprovided producer
+   path `unknown` with impact; broker delivery is not publication-durability evidence;
 3. "Existing-codebase checks" run when changing existing workers;
 4. every applicable MUST mapped to a decision with bounds (attempts,
    payload, concurrency, retention), a test, or a documented exception.

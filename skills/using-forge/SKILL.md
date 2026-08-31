@@ -59,10 +59,11 @@ Read [ArcForge routing map](references/routing-map.md) before naming a route. It
 1. **State the requested outcome.** One sentence, in the user's terms. If the outcome is unclear, resolve that first — an unclear outcome cannot be routed, and guessing a skill hides the ambiguity.
 2. **Split the request into surfaces.** Identity, contract, data, invariant, async work, flow control, secret, operations, migration, evidence, runtime, repository. A single sentence often carries three surfaces; a single skill covers one.
 3. **Assign an owner per surface.** Use the ownership table below. Match on the surface's real subject, not on vocabulary that appears in passing. Check the exclusions column before settling.
+   Do not collapse an invariant and its storage representation or enforcement into one surface. Stock or reservations, money precision, identifiers, durable intent, uniqueness, constraints, indexes, or conditional-write backstops create a `data-storage` surface. Put `transactions-consistency` first when it owns the invariant, then `data-storage` to model and enforce it.
 4. **Choose the mode.** Decide what the user wants done, using the mode table. When the request combines them, order the modes Think → Review → Change → Verify and keep one ledger across the whole sequence.
-5. **Resolve companions by type.** For each owner, read its companion list. Required companions enter the route. Recommended companions enter when their condition is met by this request. Handoff companions become a later step, not a parallel one. Optional depth enters only when the request asks for that depth.
+5. **Resolve companions by type.** For each owner, read its companion list. Required companions enter the route. Recommended companions enter when their condition is met by either the request or an obligation or payload the route itself commits to; once the route depends on that condition, admit the companion before installation checking. Unknown implementation detail makes the companion's decision unresolved, not its ownership conditional. Handoff companions become a later step, not a parallel one. Optional depth enters only when the request asks for that depth.
 6. **Order the route.** Apply the ordering rules below. An owner that depends on a required companion's decision runs after it.
-7. **Write the handoff payload.** For every step, state what it receives and what it must produce for the next step. A route without payloads is a list, not a plan.
+7. **Write the handoff payload.** For every step, state what it receives and what output category the next step needs. A route without payloads is a list, not a plan. For an uninstalled step, keep Receives/Owns/Produces at the boundary-contract level; do not choose its mechanism, schema, state model, parameters, test matrix, or domain plan.
 8. **Check installation.** Name any routed skill that is not installed, give its exact technical ID and installation group, and state what the route loses without it. Never present an uninstalled skill as if it ran.
 9. **Emit the route, then perform step one's first action.** Produce the routing output below before any domain action. Then transfer control to the routed owner and actually perform the first safe, authorized action in the same turn. Report the action, the observed result, and concrete evidence such as inspected paths, commands, symbols, or the exact blocker. Future-tense prose such as “begin inspection” or “the next step will” is not continuation. If execution is blocked, report the attempted action and observed blocker rather than ending with a proposed action. Do not answer the domain question inside the routing output. A route-only request belongs directly to `think-forge`; do not activate this skill just to hand it to another router.
 
@@ -143,6 +144,8 @@ When a routed skill is not installed:
 
 Never claim an unavailable skill or reference was loaded, never invent evidence from a skill that did not run, and never weaken a blocker because the depth that owns it is missing.
 
+For an uninstalled step, a handoff may name only the input, owned surface, and category of required output. It must not prescribe the missing skill's concrete design, mechanisms, schemas, parameters, state transitions, tests, evidence matrix, or verdict. If the user asks for a “full plan,” stop at the safe route, any result produced by an actually installed first owner, and the unresolved missing-depth contracts.
+
 ## Output Contract
 
 1. **Active routing skill** — the exact mandatory first line: **Active routing skill: Using Forge (`using-forge`) — route-and-continue.**
@@ -165,11 +168,13 @@ Stop and revise when any of these appears:
 - this skill was activated for an unqualified route-only question;
 - the routing output contains the domain answer instead of the route;
 - a multi-surface request is routed to a single skill;
+- an invariant owner absorbs a separately triggered storage representation or enforcement surface;
 - a skill was matched on incidental vocabulary rather than the request's real subject;
 - a required companion is listed after the owner it constrains, or dropped for brevity;
 - a handoff is scheduled in parallel with the step that produces its input;
 - a `think-forge` route-only answer returns to `using-forge` in the same user turn;
 - an uninstalled skill is presented as available, loaded, or already run;
+- an uninstalled skill's concrete design, mechanism, schema, parameters, state model, test matrix, evidence, or verdict is simulated inside its handoff;
 - the mode was upgraded to Change because a fix looked obvious, without the user asking for a change;
 - a route that ends in a readiness or completion claim has no evidence step;
 - the router approves, reviews, or self-certifies work that `architecture-review-gate` or `pull-request-review-gate` owns;

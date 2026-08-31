@@ -1,6 +1,6 @@
 ---
 name: think-forge
-description: "Use for an unqualified ArcForge routing question when the user asks which skill, mode, or order to use and has not explicitly asked to inspect, review, change, or verify yet: name the owning skill, mode, sequence, companions, and coverage gaps, then stop. Read-only by contract. Use using-forge only when the user explicitly asks routing to continue into the work."
+description: "Use for an unqualified ArcForge routing question when the user asks which skill, mode, or order to use and has not explicitly asked to inspect, review, change, or verify yet: name the owning skill, mode, sequence, companions, and coverage gaps, then stop. When the owner is already named and only its mode or handoff is asked, confirm it in a compact short circuit. Read-only by contract. Use using-forge only when the user explicitly asks routing to continue into the work."
 ---
 
 # Think Forge
@@ -66,14 +66,19 @@ This skill's value depends on stopping where it says it stops.
 
 A route delivered alongside an unrequested change destroys the review point the user asked for.
 
+## Settled Route Short Circuit
+
+When the user names an owner and asks only for its mode or handoff, verify the real subject. If it matches, skip the full routing workflow. After the mandatory identity line, return only the owner confirmation, the mode with a one-sentence reason, and the direct handoff; then stop. Do not add a surface split, route table, full Receives/Owns/Produces payload, companion record, gaps, installation status, or later-turn prose. Name a companion only when this request directly triggers it. If the named owner is wrong, give the correction reason in one sentence.
+
 ## Routing Workflow
 
 1. **Restate the outcome** in one sentence, in the user's terms.
 2. **Split it into surfaces.** A single sentence often carries several: identity, contract, data, invariant, async work, flow control, secret, operations, migration, evidence, runtime, repository.
 3. **Name one owner per surface** from the ownership table. Match the real subject, not passing vocabulary. Check the exclusions column.
+   Do not collapse an invariant and its storage representation or enforcement into one surface. Stock or reservations, money precision, identifiers, durable intent, uniqueness, constraints, indexes, or conditional-write backstops create a `data-storage` surface. Put `transactions-consistency` first when it owns the invariant, then `data-storage` to model and enforce it.
 4. **Name the mode** for each step: Think to decide, Review to assess what exists, Change to apply an approved decision, Verify to prove behavior.
 5. **Order the steps.** Invariants before what derives from them; identity and secrets before the flows that consume them; migration and delivery after the target shape; evidence last.
-6. **Write every handoff payload.** For every routed step, including step one, state **Receives**, **Owns**, and **Produces**. Step one's Receives comes from the request and named unknowns; Owns is the exact decision or inspection surface assigned to that skill; Produces is the decision, evidence, constraints, or unresolved gap needed by the next step. This describes later work and never implies that a routed skill ran.
+6. **Write every handoff payload.** Except for the settled-route short circuit, every routed step, including step one, states **Receives**, **Owns**, and **Produces**. Step one's Receives comes from the request and named unknowns; Owns is the exact decision or inspection surface assigned to that skill; Produces is the decision, evidence, constraints, or unresolved gap needed by the next step. This describes later work and never implies that a routed skill ran.
 7. **Name the gaps.** Any surface with no clear owner, any skill not installed, and anything that cannot be routed without inspection.
 8. **Stop.** Emit the output contract and end the turn. Do not invoke `using-forge`. An explicit route-and-continue request should have selected that skill directly; an explicitly named `think-forge` still holds this boundary.
 
@@ -98,13 +103,15 @@ A route delivered alongside an unrequested change destroys the review point the 
 | Bootstrap, configuration, pools, networking, shutdown, artifact provenance/promotion, deploy gates, CI/CD | `runtime-delivery` | Schema semantics; owning telemetry; owning retry policy |
 | Branches, merges, refs, protected refs, tags, versions, history, Git recovery | `git-workflows` | Deployment implementation alone; test strategy alone |
 
-When two owners both fit a surface, the owner of the **invariant** leads and the other follows as a companion. When no owner fits, say so and name the closest owner plus what it will not cover, rather than forcing a match.
+When two owners both fit a surface, the owner of the **invariant** leads and the other follows as a separately named companion or later surface owner; leading never absorbs the other owner's work. When no owner fits, say so and name the closest owner plus what it will not cover, rather than forcing a match.
 
 ## Missing Skill Honesty
 
 When a routed skill is not installed, name its exact technical ID and the installation group that provides it, and state which part of the request loses coverage. Never present an uninstalled skill as available or already consulted, and never drop a surface from the route because the skill that owns it is missing — an unowned surface is a finding.
 
 ## Output Contract
+
+For unresolved routes, use the full contract below. For a settled owner where only mode or handoff is requested, use the compact Settled Route Short Circuit instead.
 
 1. **Active routing skill** — the exact mandatory first line: **Active routing skill: Think Forge (`think-forge`) — route-only.**
 2. **Outcome** — the request in one sentence, and the surfaces it touches.
@@ -120,7 +127,7 @@ Stop and revise when any of these appears:
 
 - a file was created, edited, or deleted;
 - the exact active-router identity line is absent, altered, or appears after other prose;
-- the first routed step lacks an explicit Receives, Owns, or Produces payload;
+- outside the settled-route short circuit, the first routed step lacks an explicit Receives, Owns, or Produces payload;
 - this skill was implicitly activated for an explicit route-and-continue request;
 - a command, migration, deployment, or repository operation ran;
 - the answer contains the domain decision, the design, the review verdict, or the evidence;
@@ -131,6 +138,7 @@ Stop and revise when any of these appears:
 - state was inspected in order to route, instead of naming the inspection as a routed step;
 - a surface was dropped from the route because no skill was installed for it;
 - the user already named a skill and the answer re-litigates that choice without a stated reason;
+- a settled owner-and-mode question expands into the full routing workflow;
 - the route is presented as approval, review, or readiness.
 
 ## References

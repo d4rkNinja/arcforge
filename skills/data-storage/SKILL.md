@@ -20,7 +20,10 @@ NO DATA OR STORAGE CHANGE WITHOUT:
    answered, or each open point labeled as an assumption;
 3. "Existing-codebase checks" run when changing an existing schema or store;
 4. every applicable MUST mapped to a decision (constraint, index, policy),
-   a test, or a documented exception — never silently downgraded.
+   a test, or a documented exception — never silently downgraded;
+5. whenever money is in scope — even a storage-only field — an explicit money
+   contract names exact representation, currency/scale, each rounding or
+   no-rounding boundary and mode, and deterministic boundary tests.
 ```
 
 ## When to Use
@@ -48,6 +51,8 @@ Use this skill when thinking through, reviewing, changing, or verifying:
 - Cache semantics, invalidation, coordination: use `resilience-flow-control` (037, 131).
 - Replication/sharding topology decisions: `transactions-consistency` (100, 101).
 - Whole-system architecture: use `system-architecture-harness`.
+
+Before selecting a mode or papers, apply this scope gate: when the primary outcome is whole-system architecture—regions, service boundaries, platform topology, or cross-domain SLOs—stop data design and hand off to `system-architecture-harness`. Offer only scoped data questions or supporting-paper depth requested for the later architecture; do not propose topology, service decomposition, or platform-wide SLOs first.
 
 ## Select the Operating Mode
 
@@ -129,7 +134,7 @@ Scale the output to the active mode: Think returns data decisions; Review return
 
 1. **Papers consulted** — numbers and the sections relied on.
 2. **Assumptions and unanswered questions** — labeled, with their design impact.
-3. **Money contract when applicable** — exact representation and currency/scale policy; where every calculation, aggregation, allocation, conversion, persistence, and serialization boundary rounds; each mode or explicit no-rounding rule; and deterministic below/at/above, tie, sign, allocation, limit, and round-trip vectors.
+3. **Money contract — mandatory whenever money is in scope** — exact representation and currency/scale policy; where every calculation, aggregation, allocation, conversion, persistence, and serialization boundary rounds; each mode or explicit no-rounding rule; and deterministic below/at/above, tie, sign, allocation, limit, and round-trip vectors.
 4. **Rule-to-decision map** — each applicable MUST/SHOULD → schema/index/policy decision, enforcement point, and test.
 5. **Failure modes addressed** — precision loss, constraint races, orphaned records, index bloat, unrebuildable derived data.
 6. **Verification evidence** — tests mapped to the paper's verification checklist.
@@ -142,6 +147,7 @@ Stop and revise when any of these appears:
 - code is written before the primary paper's pre-implementation questions are answered or labeled;
 - money, quotas, or entitlements stored in floating point;
 - a money path with no explicit currency/scale, no statement of where rounding occurs, no boundary mode or no-rounding rule, or no deterministic immediately-below/at/above boundary tests;
+- whole-system topology, service boundaries, or platform-wide SLOs produced before the `system-architecture-harness` handoff;
 - invariants enforced only in application code with no constraint or conditional-write backstop;
 - indexes designed without the real query predicates, tenant scope, and write-cost analysis;
 - identifiers that are enumerable, collision-prone, or leak internal ordering publicly without intent;

@@ -72,9 +72,9 @@ skills:
   - technical_id: think-forge
     display_name: "Think Forge"
     domain: "read-only routing answer: which skill, which mode, which order"
-    routing_description: "Use for an unqualified ArcForge routing question when the user asks which skill, mode, or order to use and has not explicitly asked to inspect, review, change, or verify yet: name the owning skill, mode, sequence, companions, and coverage gaps, then stop. Read-only by contract. Use using-forge only when the user explicitly asks routing to continue into the work."
+    routing_description: "Use for an unqualified ArcForge routing question when the user asks which skill, mode, or order to use and has not explicitly asked to inspect, review, change, or verify yet: name the owning skill, mode, sequence, companions, and coverage gaps, then stop. When the owner is already named and only its mode or handoff is asked, confirm it in a compact short circuit. Read-only by contract. Use using-forge only when the user explicitly asks routing to continue into the work."
     positive_triggers: [which skill covers this, where do I start, which mode, what order, route only, do not change anything, check my plan, second opinion on the route, is anything missing]
-    negative_triggers: [route and continue, route then inspect, route then review, route then change, route then verify, perform the work, apply the change, user already named a skill, single unambiguous domain with the mode settled, independent architecture approval verdict, direct independent review with a settled owner, inspect the repository]
+    negative_triggers: [route and continue, route then inspect, route then review, route then change, route then verify, perform the work, apply the change, user already named a skill and requests domain work, single unambiguous domain with the mode settled, independent architecture approval verdict, direct independent review with a settled owner, inspect the repository]
     owner_papers: []
     companions:
       - {type: handoff, skill: architecture-review-gate, when: "an independent architecture approval verdict is requested", transfers: "the architecture artifact to review and the evidence available", missing: "do not present a route as architecture approval or readiness"}
@@ -214,7 +214,7 @@ skills:
     companions:
       - {type: required, skill: async-messaging, when: "post-commit events, outbox or inbox, jobs, or email are in scope", transfers: "commit point, idempotency scope, and effect semantics", missing: "produce the safe local transaction decision and mark delivery depth incomplete"}
       - {type: required, skill: resilience-flow-control, when: "remote retries, timeouts, breakers, or overload are in scope", transfers: "ambiguous outcomes and idempotency requirements", missing: "require bounded retries and deadlines without inventing control parameters"}
-      - {type: recommended, skill: data-storage, when: "constraints or indexes backstop the invariant", transfers: "invariant and conditional-write requirements", missing: "identify the required authoritative backstop"}
+      - {type: recommended, skill: data-storage, when: "the invariant depends on storage representation or enforcement such as stock or reservations, money precision, durable intent, uniqueness, constraints, indexes, or conditional writes", transfers: "invariant, representation, and authoritative backstop requirements", missing: "identify the required representation and authoritative backstop"}
       - {type: recommended, skill: quality-release, when: "race, duplicate, or ambiguous-outcome claims need proof", transfers: "interleavings and expected outcomes", missing: "state exact tests and label them unrun"}
     install_groups: [transactional-workflow, production-system-thinking]
     paths: {skill: skills/transactions-consistency/SKILL.md, metadata: skills/transactions-consistency/agents/openai.yaml, guide: docs/skills/transactions-consistency.md, examples: skills/transactions-consistency/examples}
