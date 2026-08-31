@@ -58,6 +58,8 @@ Use this skill when thinking through, reviewing, changing, or verifying:
 
 If the user names a mode, use it. Otherwise infer the mode from intent and state the inference in one sentence. For a combined request, run **Think → Review → Change → Verify** and preserve the trace between phases. Think may stop with a decision; Review may stop with findings. Change must not claim completion before Verify. Verify must never turn a planned or unavailable check into evidence.
 
+The first line of every response, including a findings-only response, must be exactly `Skill and mode: Think Through API & Client Contracts (api-contracts) — <Think|Review|Change|Verify>.` Use one concrete mode in place of the placeholder.
+
 ## Required Context Loading
 
 | Situation | Papers |
@@ -93,6 +95,8 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 - **Change:** apply only approved decisions, then continue to Verify before claiming completion.
 - **Verify:** run the relevant checks, report observed results, and label every unavailable or unrun check.
 
+In every mode, label a material issue **Observed defect** only when current artifact, repository, test, or runtime evidence demonstrates it. Label unsupported but relevant concerns **Assumption / unverified risk** with the evidence needed to resolve them. Findings-only output follows the same distinction; do not present a prompt premise or missing evidence as an observed implementation defect.
+
 1. Identify the surface being built or changed and select the primary paper; load neighbors for every contract edge you touch (a new list endpoint usually needs 014 + 016 + 017 + 012 + 013).
 2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
@@ -118,7 +122,7 @@ The selected mode is authoritative. Include only applicable fields below; a plan
 
 Scale the output to the active mode: Think returns contract decisions; Review returns evidence-backed findings; Change returns the repository-aware change plus pending proof; Verify returns observed compatibility and failure evidence with unrun checks labeled. A combined flow preserves all four phases.
 
-1. **Skill and mode** — exact public display name, technical ID, and selected or inferred mode.
+1. **Skill and mode** — the mandatory exact first line defined above.
 2. **Papers consulted** — numbers and the sections relied on.
 3. **Assumptions and unanswered questions** — labeled, with their design impact.
 4. **Rule-to-decision map** — each applicable MUST/SHOULD → contract decision, enforcement point, and test.
@@ -131,6 +135,7 @@ Scale the output to the active mode: Think returns contract decisions; Review re
 Stop and revise when any of these appears:
 
 - code is written before the primary paper's pre-implementation questions are answered or labeled;
+- the response does not begin with the exact skill-and-mode line, or a claimed defect is not labeled separately from assumptions and unverified risks;
 - endpoints without validation, size limits, and a defined error contract;
 - error responses that leak stack traces, SQL, internal codes, or sensitive data;
 - pagination without stable ordering, maximum page size, or duplicate/miss handling under writes;

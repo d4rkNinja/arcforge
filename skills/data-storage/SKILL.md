@@ -105,9 +105,10 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer each paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. For existing schemas, run the existing-codebase checks: inspect deployed constraints, indexes, isolation settings, and real query shapes rather than trusting repository names.
-5. Convert each MUST/SHOULD/AVOID/NEVER into schema and access decisions with enforcement points (constraints, indexes, policies) and tests.
-6. Apply the active mode: stop at a decision in Think; stop at findings in Review; make the smallest approved safe change in Change; run precision, constraint-race, restore, and purge checks in Verify.
-7. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
+5. For every money path, name the exact representation and currency/scale policy; identify where each calculation, aggregation, allocation, conversion, persistence, and serialization boundary rounds; name the rounding mode at that boundary; and require deterministic vectors immediately below, at, and above each boundary, including ties, negative values, aggregation/allocation, limits, and serialization round trips. If rounding is forbidden at a boundary, state that explicitly and test the rejection or exact carry-through behavior.
+6. Convert each MUST/SHOULD/AVOID/NEVER into schema and access decisions with enforcement points (constraints, indexes, policies) and tests.
+7. Apply the active mode: stop at a decision in Think; stop at findings in Review; make the smallest approved safe change in Change; run precision, rounding, constraint-race, restore, and purge checks in Verify.
+8. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
 
 ## Companion Skills and Standalone Safety
 
@@ -128,10 +129,11 @@ Scale the output to the active mode: Think returns data decisions; Review return
 
 1. **Papers consulted** — numbers and the sections relied on.
 2. **Assumptions and unanswered questions** — labeled, with their design impact.
-3. **Rule-to-decision map** — each applicable MUST/SHOULD → schema/index/policy decision, enforcement point, and test.
-4. **Failure modes addressed** — precision loss, constraint races, orphaned records, index bloat, unrebuildable derived data.
-5. **Verification evidence** — tests mapped to the paper's verification checklist.
-6. **Lifecycle and migration notes** — retention, purge, growth, and rollout for existing data.
+3. **Money contract when applicable** — exact representation and currency/scale policy; where every calculation, aggregation, allocation, conversion, persistence, and serialization boundary rounds; each mode or explicit no-rounding rule; and deterministic below/at/above, tie, sign, allocation, limit, and round-trip vectors.
+4. **Rule-to-decision map** — each applicable MUST/SHOULD → schema/index/policy decision, enforcement point, and test.
+5. **Failure modes addressed** — precision loss, constraint races, orphaned records, index bloat, unrebuildable derived data.
+6. **Verification evidence** — tests mapped to the paper's verification checklist.
+7. **Lifecycle and migration notes** — retention, purge, growth, and rollout for existing data.
 
 ## Stop Conditions
 
@@ -139,6 +141,7 @@ Stop and revise when any of these appears:
 
 - code is written before the primary paper's pre-implementation questions are answered or labeled;
 - money, quotas, or entitlements stored in floating point;
+- a money path with no explicit currency/scale, no statement of where rounding occurs, no boundary mode or no-rounding rule, or no deterministic immediately-below/at/above boundary tests;
 - invariants enforced only in application code with no constraint or conditional-write backstop;
 - indexes designed without the real query predicates, tenant scope, and write-cost analysis;
 - identifiers that are enumerable, collision-prone, or leak internal ordering publicly without intent;

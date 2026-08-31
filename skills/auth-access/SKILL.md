@@ -95,7 +95,7 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's "Questions that must be answered before implementation." When working autonomously, choose conservative assumptions, label them, and show how each answer changes the decision or code.
 4. For existing code, run the paper's "Existing-codebase checks": map every entry point (APIs, jobs, admin tools, tests), trace identity/tenant propagation, and find bypass paths before editing.
-5. Build an identity-context and hop map covering human, workload/service, device, tenant, and delegated identities. At every internal hop to a protected resource or owning component, authenticate the caller or workload, propagate tenant and real/effective actor, and authorize the action against authoritative resource, tenant, ownership, state, and policy context. Gateway admission, network location, mTLS, and service-mesh membership are authentication or transport evidence only, never authorization.
+5. Build an identity-context and hop map with an explicit row for each category: human, workload/service, device, tenant, and delegated identity. For every category, name the identity and authority or mark it `not applicable` or `unknown` with impact; omission is not an answer. At every internal hop to a protected resource or owning component, authenticate the caller or workload, propagate tenant and real/effective actor, and authorize the action against authoritative resource, tenant, ownership, state, and policy context. Gateway admission, network location, mTLS, and service-mesh membership are authentication or transport evidence only, never authorization.
 6. Convert each MUST/SHOULD/AVOID/NEVER into a domain decision with an enforcement point (constraint, middleware, policy check, or test), plus migration and rollout notes for existing users.
 7. Apply the active mode: stop at a decision in Think; stop at findings in Review; make the smallest approved safe change in Change; run the paper's testing and verification requirements in Verify.
 8. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
@@ -122,7 +122,7 @@ Scale the output to the active mode: Think returns decisions and open questions;
 2. **Papers consulted** — numbers and the sections relied on.
 3. **Assumptions and unanswered questions** — labeled, with their design impact.
 4. **Rule-to-decision map** — each applicable MUST/SHOULD → decision, enforcement point, and test.
-5. **Identity-context and hop map** — human, workload/service, device, tenant, and delegated identities; per protected internal hop, the authenticated caller/workload, propagated tenant and real/effective actor, authoritative resource owner, authorization enforcement point, and verification evidence or planned test.
+5. **Identity-context and hop map** — separate human, workload/service, device, tenant, and delegated-identity rows, each populated or explicitly marked `not applicable`/`unknown` with impact; per protected internal hop, the authenticated caller/workload, propagated tenant and real/effective actor, authoritative resource owner, authorization enforcement point, and verification evidence or planned test.
 6. **Failure modes addressed** — from the paper's failure matrix and common-bug lists (enumeration, fixation, reuse, leakage, bypass).
 7. **Verification evidence** — tests mapped to the paper's verification checklist.
 8. **Migration and rollout notes** — for existing users, sessions, tokens, and tenants.
@@ -138,7 +138,7 @@ Stop and revise when any of these appears:
 - reset or recovery tokens that are reusable, unexpiring, or enumerable; account enumeration unexamined;
 - authorization enforced only in UI, controllers, or a gateway — not at the resource, row, field, and tenant boundary;
 - tenant identity missing from any query, cache key, job, event, or file path;
-- a touched boundary leaves human, workload/service, device, tenant, or delegated identity unmapped, or loses or uncritically trusts tenant, real-actor, or effective-actor context;
+- a touched boundary omits any human, workload/service, device, tenant, or delegated-identity category instead of mapping it or explicitly marking it `not applicable`/`unknown`, or loses or uncritically trusts tenant, real-actor, or effective-actor context;
 - an internal resource hop relies on prior-hop approval, gateway admission, network location, mTLS, or service-mesh membership instead of authenticating the caller/workload and authorizing the action at the authoritative resource boundary;
 - MFA without recovery paths, rate limits, and step-up policy;
 - admin or impersonation actions without immutable audit logging;

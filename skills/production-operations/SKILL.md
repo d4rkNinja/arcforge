@@ -101,9 +101,10 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. For existing systems, run the existing-codebase checks: inspect current emitters, cardinality, dashboards, and whether alerts have owners and runbooks.
-5. Convert each MUST/SHOULD/AVOID/NEVER into concrete artifacts: emitter schemas, alerts tied to user impact, runbook steps, and scheduled drills — each with evidence.
-6. Apply the active mode: stop at an operational decision in Think; stop at findings in Review; make the smallest approved safe change in Change; run alert, restore, failover, and runbook checks in Verify.
-7. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
+5. For every failover or DR scenario, name the authority that declares the incident and authorizes failover, the owner that executes and fences it, and the independent business/service authority that validates recovered data invariants and critical business journeys and accepts traffic restoration. Bind the claim to a dated executed drill, the runbook revision used, the tested system/artifact/configuration identity, and observed results. Mark each role or evidence field `unknown` when absent; do not hide it behind a generic drill owner.
+6. Convert each MUST/SHOULD/AVOID/NEVER into concrete artifacts: emitter schemas, alerts tied to user impact, runbook steps, and scheduled drills — each with evidence.
+7. Apply the active mode: stop at an operational decision in Think; stop at findings in Review; make the smallest approved safe change in Change; run alert, restore, failover, and runbook checks in Verify.
+8. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
 
 ## Companion Skills and Standalone Safety
 
@@ -127,7 +128,8 @@ Scale the output to the active mode: Think returns operational decisions and evi
 3. **Assumptions and unanswered questions** — labeled, with their design impact.
 4. **Rule-to-decision map** — each applicable MUST → emitter/alert/runbook/drill decision and enforcement point.
 5. **Failure modes addressed** — undetected lag, silent backup rot, unowned alerts, unaudited privileged actions.
-6. **Verification evidence** — fired alerts, executed runbook steps, restore/recovery drill results with observed RPO/RTO.
+6. **Failover authority map when applicable** — incident/failover declaration authority, execution-and-fencing owner, and independent business/service authority for recovered data invariants, critical journeys, and traffic restoration; use `unknown`, not omission, when unverified.
+7. **Verification evidence** — fired alerts, executed runbook steps, and restore/recovery drill date, runbook revision, exact tested system/artifact/configuration identity, observed RPO/RTO, data-invariant and critical-business-journey results, and traffic-restoration decision.
 
 ## Stop Conditions
 
@@ -141,7 +143,7 @@ Stop and revise when any of these appears:
 - alerts with no owner, threshold rationale, or runbook;
 - a backup with no tested restore, or replication presented as backup;
 - RTO/RPO claimed without a rehearsed drill and observed numbers;
-- failover with no defined authority or fencing;
+- failover with no separately named declaration/authorization authority, execution-and-fencing owner, independent business/service authority for recovered invariants and critical journeys/traffic restoration, or dated runbook-bound drill evidence;
 - multi-region without residency analysis and conflict policy;
 - async queues with no lag or backlog visibility;
 - imports/exports without validation, quarantine, or authorization;

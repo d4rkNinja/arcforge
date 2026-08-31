@@ -279,7 +279,7 @@ Define:
 - **IF** an agent delegates authority, **THEN** attenuate capability and tenant scope and issue revocable, ephemeral per-task credentials.
 - **IF** multiple agents are proposed, **THEN** require repeated evidence against the strongest single-agent baseline; explicitly vary prompt, routing, coordination, and shared-state choices; cap retries; account for wait cycles and duplicate work; and measure robustness across model, prompt, and topology versions.
 - **IF** a model-generated summary is stored, **THEN** treat it as a rebuildable non-authoritative view with source IDs, revisions, conflicts, and deletion semantics.
-- **IF** an AI response is cached, **THEN** include tenant/permission, model, prompt, policy, tool, and data versions in identity as applicable.
+- **IF** an AI response is cached, **THEN** include tenant/permission, model, prompt, policy, tool, data, and cache-key-schema versions in identity as applicable. Reject entries whose tenant/permission context or identity versions no longer match. Default a version change to a new namespace or explicit invalidation/expiry and rebuild; migrate old entries only after proving format, authorization, and source-data compatibility. For every transition define old/new read-write coexistence, cutover, rollback, stale-entry rejection, and cold-start capacity; allow bounded stale serving only when its safety is explicitly proven.
 - **IF** a parser or generic executor processes hostile input, **THEN** isolate it and bound CPU, memory, processes, disk, time, input, output, and egress.
 - **IF** a model provider fails, **THEN** degrade safely rather than silently changing semantics.
 - **IF** a model judge gates release, **THEN** calibrate it against human labels and keep deterministic blockers independent.
@@ -309,7 +309,7 @@ Unless the user requests a narrower artifact, produce:
 2. **Task contract**, users, risk class, and prohibited outcomes.
 3. **Measurable quality, latency, safety, availability, and cost requirements.**
 4. **Control-plane architecture** and trust boundaries.
-5. **Context, RAG, and memory design.**
+5. **Context, RAG, and memory design** — for caches, include versioned identity; the new-namespace or invalidate/expire-and-rebuild default; any proven-compatible migration; and old/new coexistence, cutover, rollback, stale-entry rejection, and cold-start behavior.
 6. **Model routes**, structured outputs, fallbacks, and version policy.
 7. **Tool contracts**, permissions, approval, and reversibility.
 8. **Agent topology**, budgets, state, termination, and recovery.
@@ -341,6 +341,8 @@ Stop and revise the architecture when any of these appears:
 - no manual path, read-only mode, rollback, or kill switch for high-impact workflows;
 - gateway bypass permits direct model/provider or tool access outside policy, tenant, or audit controls;
 - a model-produced summary, embedding, index, or cache silently becomes authoritative state;
+- a cache version changes without a new namespace or explicit invalidation/expiry and rebuild, or old entries are migrated without proven format, authorization, and source-data compatibility;
+- a cache-version transition has no old/new read-write coexistence, cutover, rollback, stale-entry rejection, or cold-start plan;
 - no reconciliation path exists for an unknown remote outcome;
 - multi-agent topology has no measured advantage over the strongest single-agent baseline;
 - multi-agent evaluation omits any prompt, routing, coordination, or shared-state factor, lacks a finite retry cap, or does not measure robustness across model, prompt, and topology versions;

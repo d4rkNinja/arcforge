@@ -238,15 +238,26 @@ function duplicatePairs(rows) {
   return [...duplicates].sort();
 }
 
-export function compareCompanionSets(expected, actual, context) {
+export function compareCompanionSets(expected, actual, context, { compareWhen = false } = {}) {
   const expectedKeys = new Set(expected.map(pairKey));
   const actualKeys = new Set(actual.map(pairKey));
+  const expectedByKey = new Map(expected.map((row) => [pairKey(row), row]));
+  const actualByKey = new Map(actual.map((row) => [pairKey(row), row]));
   const failures = [];
   for (const key of [...expectedKeys].sort()) {
     if (!actualKeys.has(key)) failures.push(`${context} is missing ${key}.`);
   }
   for (const key of [...actualKeys].sort()) {
     if (!expectedKeys.has(key)) failures.push(`${context} has extra ${key}.`);
+  }
+  if (compareWhen) {
+    for (const key of [...expectedKeys].filter((item) => actualKeys.has(item)).sort()) {
+      const expectedWhen = expectedByKey.get(key).when.trim();
+      const actualWhen = actualByKey.get(key).when.trim();
+      if (actualWhen !== expectedWhen) {
+        failures.push(`${context} ${key} condition differs from catalog: expected "${expectedWhen}"; received "${actualWhen}".`);
+      }
+    }
   }
   return failures;
 }
@@ -281,7 +292,12 @@ export function validateRecordProjection(catalogRecord, mapRecord, primaryRows, 
   if (!sameList(mapRecord.positiveTriggers, catalogRecord.positiveTriggers)) failures.push(`${context} map positive triggers differ from catalog.`);
   if (!sameList(mapRecord.negativeTriggers, catalogRecord.negativeTriggers)) failures.push(`${context} map negative triggers differ from catalog.`);
   failures.push(...validateCompanionRows(mapRecord.companions, knownSkills, `${context} map`, { projection: true }));
-  failures.push(...compareCompanionSets(catalogRecord.companions, mapRecord.companions, `${context} map`));
+  failures.push(...compareCompanionSets(
+    catalogRecord.companions,
+    mapRecord.companions,
+    `${context} map`,
+    { compareWhen: true },
+  ));
 
   if (primaryRows) {
     failures.push(...validateCompanionRows(primaryRows, knownSkills, `${context} primary`));

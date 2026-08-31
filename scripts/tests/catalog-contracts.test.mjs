@@ -41,6 +41,24 @@ test("companion set comparison reports missing, extra, and type-changed pairs", 
   ]);
 });
 
+test("routing-map projection rejects a stale companion condition", () => {
+  const catalogRecord = {
+    id: "alpha",
+    displayName: "Alpha",
+    domain: "alpha work",
+    positiveTriggers: ["alpha"],
+    negativeTriggers: ["beta"],
+    companions: [row("required", "beta", { when: "the complete canonical condition applies" })],
+  };
+  const mapRecord = {
+    ...catalogRecord,
+    companions: [row("required", "beta", { when: "a shortened condition applies" })],
+  };
+
+  const failures = validateRecordProjection(catalogRecord, mapRecord, undefined, knownSkills);
+  assert.ok(failures.some((failure) => /required:beta.*condition differs/i.test(failure)));
+});
+
 test("companion validation rejects duplicates, invalid types, unknown skills, and blank contract fields", () => {
   const failures = validateCompanionRows([
     row("required", "alpha"),

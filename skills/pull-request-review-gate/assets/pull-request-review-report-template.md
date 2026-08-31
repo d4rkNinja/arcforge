@@ -65,6 +65,17 @@
 |---|---|---|---|
 |  |  | executed/current, executed/stale, inspected/supplied, claimed, missing, contradicted |  |
 
+## Owner-boundary ledger
+
+| Surface | Triggered owner | Specialist input/evidence | PR-review ownership retained | Unresolved gap |
+|---|---|---|---|---|
+| Git/ref/host state, when triggered | `git-workflows` |  | findings, focused fixes, false-positive disposition, merge verdict, score |  |
+| Candidate quality/release evidence, when triggered | `quality-release` |  | findings, focused fixes, false-positive disposition, merge verdict, score |  |
+| Exact RFC/ADR/diagram/topology artifact, when triggered | `architecture-review-gate` |  | code implications, findings, merge verdict, score; independent artifact approval remains separate |  |
+
+If a row is not triggered, state `not triggered` and why. Do not activate an
+adjacent owner merely because the subject is a pull request.
+
 ## Final decision
 
 - Recommendation: APPROVE / DO NOT APPROVE / INSUFFICIENT EVIDENCE

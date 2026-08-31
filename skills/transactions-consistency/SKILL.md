@@ -99,8 +99,9 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. For existing code, run the existing-codebase checks: verify the deployed engine/version/isolation, constraint reality, and every write path — not just the visible handler.
 5. Choose the narrowest authoritative enforcement (constraint, conditional update, transaction, CAS, fenced lock, durable workflow) and define the observable outcome for losers, duplicates, conflicts, timeouts, and ambiguous results.
-6. Convert each MUST/SHOULD/AVOID/NEVER into an enforcement point plus a test that forces the interleaving with barriers, at real isolation.
-7. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
+6. In a multi-domain flow, inventory every external call or effect. For each, name either bounded attempts, deadline, and backoff policy or an explicit no-retry policy; define terminal/quarantine/reconciliation behavior; and name the owning `resilience-flow-control` and/or `async-messaging` handoff. Words such as `retries`, `retryable`, or `eventually` without these bounds are incomplete. If parameters are unknown, mark them as blocking owned decisions rather than inventing values.
+7. Convert each MUST/SHOULD/AVOID/NEVER into an enforcement point plus a test that forces the interleaving with barriers, at real isolation.
+8. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
 
 ## Companion Skills and Standalone Safety
 
@@ -124,7 +125,8 @@ Scale the output to the active mode: Think returns invariant and consistency dec
 3. **Assumptions and unanswered questions** — labeled, with their design impact.
 4. **Rule-to-decision map** — each applicable MUST/SHOULD → control choice, enforcement point, and interleaving test.
 5. **Failure modes addressed** — lost update, write skew, duplicate effect, stale lock holder, ambiguous outcome, and their resolutions.
-6. **Verification evidence** — barrier-forced concurrency tests, timeout-after-commit handling, rollback/compensation paths.
+6. **External-call/effect inventory when multi-domain** — per call/effect, bounded attempts/deadline/backoff or explicit no-retry, terminal/quarantine/reconciliation behavior, and the owning `resilience-flow-control`/`async-messaging` handoff.
+7. **Verification evidence** — barrier-forced concurrency tests, timeout-after-commit handling, rollback/compensation paths.
 
 ## Stop Conditions
 
@@ -134,6 +136,7 @@ Stop and revise when any of these appears:
 - an invariant with no enforcement point at an authoritative boundary;
 - an uncoordinated dual write across a database and any other system;
 - a transaction held open across network or provider calls;
+- a multi-domain external call or effect described only as `retryable`, `retries`, or `eventually` without bounded attempts/deadline/backoff or explicit no-retry, terminal/quarantine/reconciliation behavior, and the owning flow-control/delivery handoff;
 - an idempotency key without caller/operation scope, request fingerprint, atomic reservation, and terminal-outcome persistence;
 - a distributed lock used for correctness without fencing or lease expiry defense;
 - "exactly once" claimed without a demonstrated boundary and proof;

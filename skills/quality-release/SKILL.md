@@ -93,7 +93,7 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 
 1. Identify the readiness claim and changed surface: entry points, data, side effects, dependencies, deployment, rollback, and operations.
 2. Apply the staged loading contract above; for any release, the applicable gate sections of paper 146 are mandatory as the final gate.
-3. Answer the paper's pre-implementation questions; write the workload/failure model the tests will use.
+3. Answer the paper's pre-implementation questions; write the workload/failure model the tests will use. When an owning domain has not supplied an invariant, legal loser outcome, or critical interleaving, expose each missing value as a named input parameter with an accountable owner and **unavailable** evidence state. Do not invent domain semantics merely to complete a test design.
 4. Review existing tests with the existing-codebase checks: what interleaving, outage, or load shape is currently never exercised?
 5. Convert each MUST/SHOULD/AVOID/NEVER into concrete tests, measurements, or drills with pass/fail criteria tied to the claim being made.
 6. Apply the active mode: stop at a verification strategy in Think; stop at evidence gaps in Review; add approved tests or gates in Change; run the available suite in Verify and inspect its output. Classify unrun, inaccessible, or merely reported checks honestly; specifying a check does not execute it.
@@ -120,7 +120,7 @@ For every changed entry point, state transition, data copy, side effect, depende
 
 ### Exceptions
 
-A permissible exception must record the exact unmet rule, affected scope, rationale, authorized decision owner and governance basis, current compensating controls, their evidence state and inspected result or link, expiry or review trigger, containment and rollback/forward-fix plan, and follow-up owner/date. Do not infer approval authority from a request to waive a gate, and never let the model approve its own exception.
+A permissible exception must record the exact unmet rule, affected scope, rationale, authorized decision owner and governance basis, current compensating controls, their evidence state and inspected result or link, expiry or review trigger, containment and rollback/forward-fix plan, and follow-up owner/date. Render this complete field checklist for every proposed exception, including a rejected exception; use explicit **none**, **unknown**, **not supplied**, or **not authorized** values instead of omitting, abbreviating, or collapsing fields. Do not infer approval authority from a request to waive a gate, and never let the model approve its own exception.
 
 A confirmed contradiction of an applicable `MUST`/`NEVER` or a critical correctness, authorization, tenant-isolation, security/privacy, data-integrity, or recovery condition remains **BLOCKED**. Risk acceptance may document accountability, but it does not change the evidence state or this skill's verdict.
 
@@ -162,10 +162,10 @@ Scale the output to the active mode: Think returns a verification strategy; Revi
 2. **Verdict and evidence disclosure** — READY, CONDITIONAL, BLOCKED, or INSUFFICIENT EVIDENCE; exact subject and evidence states.
 3. **Papers consulted** — numbers and the sections relied on.
 4. **Scope and boundary closure** — touched paths, sibling skills/papers, owners, enforcement points, evidence, and unresolved handoffs.
-5. **Claims and evidence map** — each claim → executed result or explicit planned, claimed, unavailable, or contradicted state.
-6. **Workload/failure model** — shapes, targets, and interleavings the tests force.
+5. **Claims and evidence map** — each claim and exact subject in five separate state rows or groups: **executed**, **planned**, **claimed**, **unavailable**, and **contradicted**; render **none** for every empty state instead of omitting or combining it with another state.
+6. **Workload/failure model** — shapes, targets, and interleavings the tests force; list every unresolved invariant, expected outcome, or interleaving as a named input parameter with owner and evidence state rather than inventing semantics.
 7. **Rule-to-decision map** — each applicable MUST/SHOULD/AVOID/NEVER → test or gate with pass/fail criteria.
-8. **Exception register** — governed fields above; distinguish risk acceptance from evidence and verdict.
+8. **Exception register** — for each accepted, pending, or rejected exception, render every governed field above without abbreviation, including explicit empty/unknown/not-authorized values; distinguish risk acceptance from evidence and verdict.
 9. **Checklist result and gaps** — paper 146 walked; blockers, missing evidence, and bounded follow-ups separated.
 
 ## Stop Conditions
@@ -174,10 +174,13 @@ Stop and revise when any of these appears:
 
 - a "done" or "production-ready" claim with no evidence path behind it;
 - a planned, claimed, unavailable, stale, or mismatched check presented as executed evidence;
+- an evidence map that combines states, omits one of **executed**, **planned**, **claimed**, **unavailable**, or **contradicted**, or fails to render **none** for an empty state;
 - a touched sibling-skill boundary hidden as out of scope, `not applicable` without a traced path, or handed off with no owner and closure evidence;
 - an exception with no authorized owner, governance basis, executed compensating control, expiry/review trigger, containment, and follow-up owner;
+- an accepted, pending, or rejected exception record whose complete governed field checklist is abbreviated or partially omitted;
 - an applicable MUST/NEVER or critical correctness, authorization, tenant-isolation, security/privacy, data-integrity, or recovery contradiction converted into READY or CONDITIONAL;
 - concurrency tests that rely on sleeps instead of forced interleavings at real isolation;
+- a domain invariant, legal loser outcome, or critical interleaving invented to fill a missing owner-supplied input;
 - no failure test for any new external dependency or crash window;
 - load tests with no workload model, targets, or sustained/burst distinction;
 - performance claims without measurements, units, or a comparison baseline;

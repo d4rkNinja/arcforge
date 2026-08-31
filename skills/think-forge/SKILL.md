@@ -11,6 +11,14 @@ It reads the request, names the route, and stops. It does not inspect the reposi
 
 **Core principle:** A route is useful before the work starts. Deciding the route and doing the work in the same breath removes the moment where the user can correct the route.
 
+Every response produced by this skill MUST begin with this exact identity line, before any other prose:
+
+```text
+Active routing skill: Think Forge (`think-forge`) — route-only.
+```
+
+Do not paraphrase or omit it. Naming only the routed domain owner does not prove which router is active.
+
 ## Routing Law
 
 ```text
@@ -65,8 +73,9 @@ A route delivered alongside an unrequested change destroys the review point the 
 3. **Name one owner per surface** from the ownership table. Match the real subject, not passing vocabulary. Check the exclusions column.
 4. **Name the mode** for each step: Think to decide, Review to assess what exists, Change to apply an approved decision, Verify to prove behavior.
 5. **Order the steps.** Invariants before what derives from them; identity and secrets before the flows that consume them; migration and delivery after the target shape; evidence last.
-6. **Name the gaps.** Any surface with no clear owner, any skill not installed, and anything that cannot be routed without inspection.
-7. **Stop.** Emit the output contract and end the turn. Do not invoke `using-forge`. An explicit route-and-continue request should have selected that skill directly; an explicitly named `think-forge` still holds this boundary.
+6. **Write every handoff payload.** For every routed step, including step one, state **Receives**, **Owns**, and **Produces**. Step one's Receives comes from the request and named unknowns; Owns is the exact decision or inspection surface assigned to that skill; Produces is the decision, evidence, constraints, or unresolved gap needed by the next step. This describes later work and never implies that a routed skill ran.
+7. **Name the gaps.** Any surface with no clear owner, any skill not installed, and anything that cannot be routed without inspection.
+8. **Stop.** Emit the output contract and end the turn. Do not invoke `using-forge`. An explicit route-and-continue request should have selected that skill directly; an explicitly named `think-forge` still holds this boundary.
 
 ## Domain Ownership Table
 
@@ -97,17 +106,21 @@ When a routed skill is not installed, name its exact technical ID and the instal
 
 ## Output Contract
 
-1. **Outcome** — the request in one sentence, and the surfaces it touches.
-2. **Route** — an ordered table of step, skill, mode, and why that skill owns that surface.
-3. **Companions** — skills the owners will pull in, and what triggers each.
-4. **Gaps** — surfaces with no clear owner, skills not installed, and anything that needs inspection before it can be routed.
-5. **Not covered here** — the plain statement that this skill returns the route only, and the skill and mode that should perform the work in a later user turn.
+1. **Active routing skill** — the exact mandatory first line: **Active routing skill: Think Forge (`think-forge`) — route-only.**
+2. **Outcome** — the request in one sentence, and the surfaces it touches.
+3. **Route** — an ordered table of step, skill, mode, and why that skill owns that surface.
+4. **Handoff payloads** — Receives, Owns, and Produces for every routed step, including step one.
+5. **Companions** — skills the owners will pull in, and what triggers each.
+6. **Gaps** — surfaces with no clear owner, skills not installed, and anything that needs inspection before it can be routed.
+7. **Not covered here** — the plain statement that this skill returns the route only, and the skill and mode that should perform the work in a later user turn.
 
 ## Stop Conditions
 
 Stop and revise when any of these appears:
 
 - a file was created, edited, or deleted;
+- the exact active-router identity line is absent, altered, or appears after other prose;
+- the first routed step lacks an explicit Receives, Owns, or Produces payload;
 - this skill was implicitly activated for an explicit route-and-continue request;
 - a command, migration, deployment, or repository operation ran;
 - the answer contains the domain decision, the design, the review verdict, or the evidence;

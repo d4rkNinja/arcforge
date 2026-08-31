@@ -11,6 +11,14 @@ Production guidance for changing running systems safely. Each reference paper ca
 
 **Core principle:** A migration is a distributed system that runs while the old and new versions are both live. Every step must tolerate mixed versions, partial failure, and rollback — code rollback never undoes committed data.
 
+Every response MUST begin with this exact identity shape, before any other prose:
+
+```text
+Skill and mode: Think Through Migrations & Evolution (`migration-evolution`) — <Think|Review|Change|Verify>.
+```
+
+Replace the angle-bracketed value with the selected mode, or the ordered combined modes when the request spans phases. Do not paraphrase the public display name or technical ID, and do not move this identity below an introduction.
+
 ## Domain Law
 
 ```text
@@ -103,12 +111,29 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 
 | Type | When | Companion | Missing companion behavior |
 |---|---|---|---|
-| **Required** | Transactional outbox or inbox and relay delivery from paper 047 are in scope | `async-messaging` | Preserve atomic publication and mark relay or delivery depth incomplete; do not misroute paper 047. |
-| **Required** | Local transaction invariants, concurrency, or saga boundaries are in scope | `transactions-consistency` | Preserve authoritative enforcement and no-dual-write requirements. |
-| **Required** | Deployment mechanics, health gates, or CI/CD ordering are in scope | `runtime-delivery` | Stop before prescribing unverified deployment mechanics. |
+| **Required** | Transactional outbox or inbox paper 047, relay delivery, replay, or retained old and new consumers are in scope | `async-messaging` | Keep relay, delivery, replay, and retained-consumer semantics unresolved; do not misroute paper 047 or invent unavailable depth. |
+| **Required** | The local business write plus outbox insert, transition writes, concurrency, or saga boundaries need an authoritative commit invariant | `transactions-consistency` | Keep the local commit invariant, writers, interleavings, and outcomes unresolved; never replace it with independent database and broker writes. |
+| **Required** | Deployment ordering, exact artifacts and versions, startup or readiness gates, rollback, or CI/CD mechanics are in scope | `runtime-delivery` | Stop before prescribing or claiming unverified artifact, pipeline, startup, readiness, deploy, or rollback mechanics. |
 | **Recommended** | Compatibility, backfill, or cutover claims need proof | `quality-release` | State exact tests and label them unrun. |
 
 If a companion is unavailable, complete only the safe local migration sequence, name the missing depth, and recommend the exact technical ID or relevant installation group. Never claim unavailable material was read, route paper 047 to `transactions-consistency`, or weaken mixed-version, rollback, reconciliation, or no-dual-write requirements.
+
+### Required companion handoff payloads
+
+Whenever a required companion condition is met, emit an explicit **Receives / Owns / Produces** handoff. Do not substitute a responsibility list for this payload.
+
+- **`transactions-consistency`**
+  - **Receives:** the current, target, and intermediate write paths; every writer, retry, old binary, backfill, and administrative path; the local business mutation and outbox insert; candidate commit points; and ambiguous/crash interleavings.
+  - **Owns:** the authoritative local commit invariant that the business write and outbox record become durable together in one local transaction or another explicitly proven safe mechanism; enforcement, winner/loser and retry outcomes, and reconciliation when one atomic boundary is impossible. It does not own relay publication, delivery, or consumer replay.
+  - **Produces:** the exact invariant, enforcement point, commit point, writer/interleaving matrix, observable outcomes, and constraints the migration sequence must preserve. If unavailable, all of those semantics remain explicitly unresolved; migration-evolution must not invent them.
+- **`async-messaging`**
+  - **Receives:** the committed outbox/inbox contract and commit point; event identity and schema versions; relay, acknowledgment, retry, and replay boundaries; retained-message horizons; and a complete inventory of retained old and new consumers with their read/processing compatibility.
+  - **Owns:** paper 047 relay claim/publication, delivery, acknowledgment, redelivery, deduplication or inbox behavior, poison handling, replay, and retained-consumer coexistence. It does not own the local business-write commit invariant or migration cutover order.
+  - **Produces:** relay and replay semantics, consumer/version compatibility obligations, reconciliation and retirement criteria, plus the exact failure and coexistence evidence needed before cutover. If unavailable, these outputs and the retained-consumer inventory remain explicitly unresolved.
+- **`runtime-delivery`**
+  - **Receives:** immutable source and artifact identity, including exact commit/ref and artifact digest where available; exact old and new artifact or binary versions; the schema/data/event version matrix; deployment ordering constraints; per-stage migration gates; startup compatibility checks; readiness conditions; rollback triggers; irreversible data boundaries; and roll-forward, reconciliation, and cleanup obligations.
+  - **Owns:** pipeline, promotion, deployment, startup, readiness, canary, abort, rollback, and roll-forward mechanics against the actual runtime and immutable artifacts. It does not redefine migration compatibility or authority semantics.
+  - **Produces:** the exact artifact-bound deployment order, implemented startup/readiness gates, rollback or roll-forward procedure, and observed validation evidence with every unrun check labeled. If unavailable, artifact identity and all runtime mechanics and evidence remain explicitly unresolved.
 
 ## Output Contract
 
@@ -116,7 +141,7 @@ The selected mode is authoritative. Include only applicable fields below; a plan
 
 Scale the output to the active mode: Think returns current, target, and transition decisions; Review returns findings; Change returns the approved migration sequence plus pending proof; Verify returns observed compatibility, reconciliation, cutover, and rollback evidence with unrun checks labeled. A combined flow preserves all four phases.
 
-1. **Skill and mode** — exact public display name, technical ID, and selected or inferred mode.
+1. **Skill and mode** — the mandatory first line with exact public display name, technical ID, and selected or inferred mode.
 2. **Papers consulted** — numbers and the sections relied on.
 3. **State plan** — current, target, and intermediate states with version read/write matrices.
 4. **Assumptions and unanswered questions** — labeled, with their design impact.
@@ -129,6 +154,8 @@ Scale the output to the active mode: Think returns current, target, and transiti
 Stop and revise when any of these appears:
 
 - code is written before current/target/intermediate states are written down;
+- the mandatory first-line skill and mode identity is absent, paraphrased, or appears after other prose;
+- a triggered required companion lacks Receives, Owns, Produces, or explicit unresolved outputs when unavailable;
 - a destructive or renaming change without expand-and-contract sequencing;
 - a backfill without chunking, resumability, idempotency, or protection against overwriting newer writes;
 - a dual write with no reconciliation or precedence rule;

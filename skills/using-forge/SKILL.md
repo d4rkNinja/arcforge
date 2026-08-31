@@ -11,6 +11,14 @@ This skill routes. It does not answer the domain question itself.
 
 **Core principle:** A request has one owner per surface, a mode, and a companion set. Name all three before work starts, or the request gets a partial answer from whichever skill happened to activate.
 
+Every response produced by this skill MUST begin with this exact identity line, before any other prose:
+
+```text
+Active routing skill: Using Forge (`using-forge`) — route-and-continue.
+```
+
+Do not paraphrase or omit it. Naming the routed domain owner without naming this active router is incomplete.
+
 ## Routing Law
 
 ```text
@@ -56,7 +64,7 @@ Read [ArcForge routing map](references/routing-map.md) before naming a route. It
 6. **Order the route.** Apply the ordering rules below. An owner that depends on a required companion's decision runs after it.
 7. **Write the handoff payload.** For every step, state what it receives and what it must produce for the next step. A route without payloads is a list, not a plan.
 8. **Check installation.** Name any routed skill that is not installed, give its exact technical ID and installation group, and state what the route loses without it. Never present an uninstalled skill as if it ran.
-9. **Emit the route, then continue.** Produce the output contract below, then begin step one because explicit continuation is part of this skill's activation. Do not answer the domain question inside the routing output. A route-only request belongs directly to `think-forge`; do not activate this skill just to hand it to another router.
+9. **Emit the route, then perform step one's first action.** Produce the routing output below before any domain action. Then transfer control to the routed owner and actually perform the first safe, authorized action in the same turn. Report the action, the observed result, and concrete evidence such as inspected paths, commands, symbols, or the exact blocker. Future-tense prose such as “begin inspection” or “the next step will” is not continuation. If execution is blocked, report the attempted action and observed blocker rather than ending with a proposed action. Do not answer the domain question inside the routing output. A route-only request belongs directly to `think-forge`; do not activate this skill just to hand it to another router.
 
 ## Domain Ownership Table
 
@@ -122,6 +130,8 @@ Every step in the route states three things:
 
 Carry the ledger across the whole route: requirements, invariants, trust boundaries, authority, observed evidence, and open questions. A later step that silently drops an earlier invariant is a routing failure, not a domain failure.
 
+For step one, the handoff is not complete until its owner has performed or attempted the first authorized action and the response reports the observation. A payload followed only by an imperative or future-tense action statement is still a route-only answer.
+
 ## Missing Skill and Standalone Safety
 
 When a routed skill is not installed:
@@ -135,20 +145,23 @@ Never claim an unavailable skill or reference was loaded, never invent evidence 
 
 ## Output Contract
 
-1. **Requested outcome** — the outcome in one sentence, and the surfaces it touches.
-2. **Route** — ordered steps, each with skill, mode, and the reason that skill owns that surface.
-3. **Companion record** — every companion by type, the condition that admitted it, and any considered and excluded.
-4. **Handoff payloads** — receives, owns, and produces for each step.
-5. **Coverage and gaps** — what the route covers, what it deliberately does not, and any surface with no clear owner.
-6. **Installation status** — routed skills that are missing, their exact technical IDs or installation group, and the coverage lost.
-7. **Open questions** — anything that must be answered before or during step one.
-8. **First action** — the exact first step, stated so it can begin immediately.
+1. **Active routing skill** — the exact mandatory first line: **Active routing skill: Using Forge (`using-forge`) — route-and-continue.**
+2. **Requested outcome** — the outcome in one sentence, and the surfaces it touches.
+3. **Route** — ordered steps, each with skill, mode, and the reason that skill owns that surface.
+4. **Companion record** — every companion by type, the condition that admitted it, and any considered and excluded.
+5. **Handoff payloads** — receives, owns, and produces for each step.
+6. **Coverage and gaps** — what the route covers, what it deliberately does not, and any surface with no clear owner.
+7. **Installation status** — routed skills that are missing, their exact technical IDs or installation group, and the coverage lost.
+8. **Open questions** — anything that must be answered before or during step one.
+9. **First-action result** — after the route, the first action actually performed or attempted by the routed owner, its observed result, and concrete evidence or the exact blocker. A proposed future action does not satisfy this field.
 
 ## Stop Conditions
 
 Stop and revise when any of these appears:
 
 - the requested outcome is still ambiguous and a skill is being chosen anyway;
+- the exact active-router identity line is absent, altered, or appears after other prose;
+- the response ends with a proposed or future-tense first action instead of reporting an action actually performed or attempted and its observed result;
 - this skill was activated for an unqualified route-only question;
 - the routing output contains the domain answer instead of the route;
 - a multi-surface request is routed to a single skill;

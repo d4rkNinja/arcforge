@@ -95,10 +95,11 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. For existing workers, trace producer acceptance through durable intent and publication recovery, then trace each consumer through lease acquisition, the required durable effect, acknowledgment, cancellation or ownership loss, and redelivery; inspect the actual acknowledgment mode, lease/visibility duration and extension, poison handling, and lag visibility.
-5. For every async unit, define the producer durable-intent commit point and publication recovery; the consumer durable-effect and deduplication boundary; acknowledgment only after every required durable effect; and lookup or reconciliation before retrying an ambiguous outcome. Define lease/visibility duration and either a covering extension/cancellation strategy or expiry-safe effects enforced by fencing or atomic idempotency; state redelivery behavior.
-6. Convert each MUST/SHOULD/AVOID/NEVER into bounded decisions: attempts, backoff with jitter, payload limits, concurrency, retention, DLQ policy, and lag alerts — each with a test.
-7. Apply the active mode: stop at a decision in Think; stop at findings in Review; make the smallest approved safe change in Change; run producer-crash, duplicate-delivery, effect-before-ack, lease-expiry, stale-owner, backlog-drain, and poison checks in Verify.
-8. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
+5. For every async unit, complete five explicit entries: (1) producer durable-intent/acceptance point and publication recovery; (2) consumer durable-effect and idempotency point; (3) acknowledgment point after every required durable effect; (4) lease/visibility duration, extension, cancellation/ownership-loss, expiry protection, and redelivery; (5) ambiguous-outcome status lookup or reconciliation before retry/redrive. Use `unknown` with impact instead of omitting an entry.
+6. Inventory every companion triggered by those five entries—especially `transactions-consistency` for the durable-effect invariant and `resilience-flow-control` for lease, retry, timeout, and redelivery bounds—and state its exact technical ID and companion type, trigger, loaded/available state, handoff status, owned decision, and unresolved depth.
+7. Convert each MUST/SHOULD/AVOID/NEVER into bounded decisions: attempts, backoff with jitter, payload limits, concurrency, retention, DLQ policy, and lag alerts — each with a test.
+8. Apply the active mode: stop at a decision in Think; stop at findings in Review; make the smallest approved safe change in Change; run producer-crash, duplicate-delivery, effect-before-ack, lease-expiry, stale-owner, backlog-drain, and poison checks in Verify.
+9. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
 
 ## Companion Skills and Standalone Safety
 
@@ -118,17 +119,19 @@ The selected mode is authoritative. Include only applicable fields below; a plan
 Scale the output to the active mode: Think returns delivery decisions; Review returns findings; Change returns the repository-aware change plus pending proof; Verify returns observed duplicate, retry, lag, and recovery evidence with unrun checks labeled. A combined flow preserves all four phases.
 
 1. **Papers consulted** — numbers and the sections relied on.
-2. **Delivery/effect contract** — per queue/job/event: producer durability and publication recovery; delivery and ordering; consumer durable-effect and deduplication boundary; acknowledgment after required durable effects; lease duration, extension, cancellation or ownership loss, and redelivery; covering-lease or expiry-safe fencing/atomic-idempotency strategy; ambiguous-outcome lookup or reconciliation; retry, retention/replay, and DLQ bounds.
-3. **Assumptions and unanswered questions** — labeled, with their design impact.
-4. **Rule-to-decision map** — each applicable MUST/SHOULD → bounded decision, enforcement point, and test.
-5. **Failure modes addressed** — producer crash, duplicate delivery, effect/ack crash windows, lease expiry or loss, stale-owner execution, poison jobs, missed schedules, backlog storms, and provider outages.
-6. **Verification evidence** — crashes before/after durable intent, effect, and acknowledgment; duplicate/redelivery; lease expiry/extension, cancellation, and stale-owner behavior; ambiguous-outcome recovery; backlog drain and cancel/timeout tests.
+2. **Five-entry delivery/effect contract** — per queue/job/event: (1) producer durable-intent/acceptance and publication recovery; (2) consumer durable-effect/idempotency point; (3) post-effect acknowledgment point; (4) lease/visibility, extension, cancellation/ownership loss, expiry protection, and redelivery; (5) ambiguous-outcome lookup/reconciliation. Mark unknown entries explicitly.
+3. **Triggered companion inventory** — exact technical ID and companion type, trigger, loaded/available state, handoff status, owned decision, and unresolved depth for every triggered companion.
+4. **Assumptions and unanswered questions** — labeled, with their design impact.
+5. **Rule-to-decision map** — each applicable MUST/SHOULD → bounded decision, enforcement point, and test.
+6. **Failure modes addressed** — producer crash, duplicate delivery, effect/ack crash windows, lease expiry or loss, stale-owner execution, poison jobs, missed schedules, backlog storms, and provider outages.
+7. **Verification evidence** — crashes before/after durable intent, effect, and acknowledgment; duplicate/redelivery; lease expiry/extension, cancellation, and stale-owner behavior; ambiguous-outcome recovery; backlog drain and cancel/timeout tests.
 
 ## Stop Conditions
 
 Stop and revise when any of these appears:
 
 - code is written before the delivery and idempotency semantics are stated;
+- any async unit omits one of the five producer/effect/ack/lease/ambiguity entries or its triggered companion inventory instead of marking the gap explicitly;
 - producer acceptance can succeed without durable intent or a recoverable publication path;
 - a consumer can acknowledge before every required durable effect commits;
 - lease/visibility expiry can race processing without either a covering duration/extension/cancellation strategy or expiry-safe effects enforced by fencing or atomic idempotency;

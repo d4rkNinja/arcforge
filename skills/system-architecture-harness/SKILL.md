@@ -90,10 +90,10 @@ gates, or hard blockers. When the input may change a design decision:
    implication → Next validation**.
 4. Classify the source type and preserve its scope. Do not infer causation from correlation or
    universalize a vendor claim, case study, paper, or isolated incident beyond its context.
-5. Open a dimensional complexity ledger for each added mechanism, covering concepts/state/
+5. Open a separate dimensional complexity ledger for each added mechanism, covering concepts/state/
    protocols/components, operations, failure modes, knowledge, dependencies, performance,
-   security/privacy, cost, reversibility, and lifetime. Never replace these dimensions with a
-   synthetic score.
+   security/privacy, cost, reversibility, and lifetime. Name that mechanism's accountable operating
+   and failure-response owner; never replace these dimensions with a synthetic score.
 6. Use the [`Architecture Evidence Map`](assets/architecture-evidence-map-template.md),
    [`Complexity Ledger`](assets/complexity-ledger-template.md), and [`worked example`](examples/complexity-ledger-example.md)
    as output aids. Route any resulting design decision back through the normal workflow gates.
@@ -174,7 +174,7 @@ Start with the smallest architecture that satisfies the ASRs.
 1. Draw a system context: actors, system boundary, external dependencies, trust boundaries.
 2. Define capabilities/domains and the data each owns.
 3. Choose architecture style based on evidence: modular monolith, service-oriented/microservices, event-driven, serverless, edge, pipeline, actor, or hybrid.
-4. Assign one accountable owner for every runtime component, data store, event contract, and operational journey.
+4. Assign one accountable operating and failure-response owner for every selected mechanism, runtime component, data store, event contract, and operational journey.
 5. Define permitted dependencies and forbidden coupling.
 6. Identify control plane vs data plane and synchronous critical path vs asynchronous side effects.
 
@@ -411,6 +411,7 @@ Apply this decision loop without requiring a diagram renderer or executable nota
 
 - technology selected before requirements or access patterns;
 - boxes with no owner, responsibility, or protocol;
+- a selected mechanism with no accountable operating and failure-response owner;
 - shared database used as an accidental integration bus;
 - cross-service dual writes with no atomicity or repair;
 - floating-point money;

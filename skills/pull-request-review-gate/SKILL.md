@@ -267,6 +267,24 @@ preserve every critical rule, name the missing skill and coverage, and use
 `INSUFFICIENT EVIDENCE` when that depth is decisive. Never claim unavailable
 skill material was loaded and never import a companion's score.
 
+Keep these owner boundaries explicit in the review output:
+
+- `git-workflows` is conditional: trigger it only when exact base/head/merge-base,
+  refs, hosted policy/state, protection, publication, or Git recovery needs
+  specialist depth. It supplies identity and hosted/ref evidence; this skill
+  retains the code-content findings, verdict, and score and performs no Git
+  mutation.
+- `quality-release` is conditional: trigger it only when candidate-bound tests,
+  failure/load/performance evidence, rollback proof, or a production-readiness
+  claim needs specialist depth. It owns the release-readiness evidence/verdict;
+  this skill retains the merge-readiness findings, verdict, and score and does
+  not certify a release.
+- `architecture-review-gate` is an artifact-only handoff: trigger it only when
+  the changeset contains, changes, or depends on a specific RFC, ADR, diagram,
+  topology, or other architecture artifact whose independent approval is in
+  scope. Continue reviewing code implications in the diff, but do not claim the
+  architecture artifact was independently approved.
+
 ## Output Contract
 
 The selected mode is authoritative. In Review mode, present findings first and
@@ -285,7 +303,11 @@ the decision last. Include only applicable sections:
 6. **Nits** — optional and clearly non-blocking.
 7. **Positive evidence** — behavior worth preserving.
 8. **Checks executed and not executed** — exact candidate binding and result.
-9. **Final decision** — last section, containing:
+9. **Owner-boundary ledger** — conditional Git and Quality triggers, specialist
+   inputs and evidence received, retained PR-review ownership, and any unresolved
+   gaps; identify the exact architecture artifact for any artifact-only handoff
+   and state that independent approval is separate.
+10. **Final decision** — last section, containing:
    - recommendation: `APPROVE`, `DO NOT APPROVE`, or
      `INSUFFICIENT EVIDENCE`;
    - suggested review action: `APPROVE`, `REQUEST CHANGES`, or `COMMENT`;
@@ -314,6 +336,8 @@ Stop before approval and numeric scoring when:
 - a referenced security, compatibility, migration, failure, or test artifact is
   unavailable and decisive;
 - a required companion is unavailable and its specialist depth is decisive;
+- conditional Git or Quality depth is used without its trigger and ownership
+  being recorded, or an architecture handoff names no exact artifact;
 - the reviewer would need legal, compliance, safety, or domain certification;
 - the author asks to alter severity, deductions, ceilings, or evidence to force
   approval.

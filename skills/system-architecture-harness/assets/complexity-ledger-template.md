@@ -1,9 +1,11 @@
 # Complexity Ledger
 
-Use one entry for each architectural mechanism or boundary that adds a process,
+Use one complete entry for each architectural mechanism or boundary that adds a process,
 network hop, datastore, queue, control plane, protocol, state machine, trust boundary,
 deployment unit, or specialist operating practice. Keep the dimensions separate; do
-not convert this ledger into a universal numeric score.
+not combine several mechanisms into one entry or convert this ledger into a universal
+numeric score. An entry is incomplete until it names the accountable owner who operates
+that mechanism and responds to its failures.
 
 Use with the
 [`evidence and complexity reference`](../references/15-evidence-complexity-and-research.md),
@@ -16,7 +18,7 @@ the [`ADR template`](adr-template.md), and the
 - Requirement / ASR / invariant / risk / constraint: <IDs and measurable need>
 - Capability gained: <what becomes possible or materially better>
 - Scope and affected journey: <where this applies and who is affected>
-- Owner: <accountable team or person>
+- Accountable operating and failure-response owner: <team or person that runs this mechanism and owns degraded behavior, repair, and escalation>
 - Expected lifetime: <temporary / transitional / strategic; state the horizon>
 
 ## Complexity dimensions

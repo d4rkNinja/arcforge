@@ -48,6 +48,12 @@ summary.
 
 ## 3. Count only confirmed unique root causes
 
+A root is scoreable only when it violates a requirement, contract, invariant, or
+critical rule in the frozen applicable instruction ledger. Skill activation,
+companion availability, review effort, and another skill's recommendation or
+score are never point inputs. A missing specialist can create an evidence gap
+and therefore an `N/A` score, but it does not create a deduction by itself.
+
 Let:
 
 - `C` = confirmed unique Critical roots;

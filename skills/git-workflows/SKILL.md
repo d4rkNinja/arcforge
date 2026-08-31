@@ -105,6 +105,17 @@ Treat shared history rewriting as a migration: coordinate or freeze writes, pres
 
 A committed credential is an incident. Revoke or rotate it, contain propagation, and investigate use independently of any revert or rewrite. “Removed from canonical reachability” is not “eradicated from every copy.” Never print the secret while diagnosing or documenting it.
 
+For every proposed, executed, rejected, or partially completed shared rewrite or secret incident, retain one complete record containing:
+
+- canonical backup identity, independence, integrity check, restore procedure, restore rehearsal result, and recovery objective; backup creation without a successful inspected restore is not recovery evidence;
+- every intended and observed **old ref/OID → new ref/OID** mapping, including deleted refs, tags, hosted review refs, release identities, and any unmapped or ambiguous ref;
+- propagation status for the canonical host, mirrors, forks, clones, remote-tracking refs, reflogs, caches, CI artifacts, packages/releases, LFS objects, backups, and other known consumers or copies;
+- the protected-ref actor, exact authority or bypass grant, governing rule, approval, write-freeze or expected-state control, and hosted audit evidence;
+- execution and reconciliation status for rejected, partial, timed-out, or ambiguous updates, plus the authoritative final observations and remaining consumer divergence;
+- separate canonical-reachability and eradication surfaces, including unknown copies, retention/legal-hold constraints, credential revocation/rotation, propagation containment, and investigation status.
+
+Use explicit **none**, **unknown**, **not observed**, or **not applicable** with a reason; never abbreviate this record because the rewrite was rejected or only planned.
+
 ## Bypass and Exception Record
 
 Any permissible non-critical bypass must record the exact unmet rule, affected refs/repositories, rationale, authorized decision owner and governance basis, observed evidence, compensating controls, expiry/review trigger, containment and recovery plan, and follow-up owner/date. Critical secret exposure, unauthorized protected-ref mutation, uncoordinated shared-history loss, or release-identity ambiguity remains blocked.
@@ -125,6 +136,8 @@ Any permissible non-critical bypass must record the exact unmet rule, affected r
 
 If a companion is unavailable, complete only the safe repository-local decision, name the missing depth, and recommend the exact technical ID or installation group. Never claim unavailable material or hosted evidence was used, and never weaken an authority, immutable-release, secret-response, or shared-history blocker because companion depth is missing.
 
+An architecture handoff does not transfer Git's repository-local ownership. When topology or source-platform architecture goes to system-architecture-harness or architecture-review-gate, this skill still retains and reports exact refs and OIDs, compatibility/migration phases, authority, recovery points, restore evidence, concurrency and ambiguous-write reconciliation, consumer propagation, and authoritative verification. The architecture owner decides the wider topology; it does not replace this Git transition record.
+
 ## Output Contract
 
 1. **Outcome and operation classes** — what is requested; what is read-only, local, remote, hosted, release, or destructive.
@@ -135,7 +148,8 @@ If a companion is unavailable, complete only the safe repository-local decision,
 6. **Safety and recovery plan** — unrelated-work preservation, backup/restore, consumers, ambiguous outcomes, abort criteria, and reconciliation.
 7. **Version/release map** — version/tag → commit OID → current CI/review evidence → provenance → immutable artifact digest.
 8. **Actions and verification** — commands or changes actually performed, authoritative result, checks run, audit evidence, and unverified items.
-9. **Boundary handoffs** — applicable sibling skills, owner, enforcement point, evidence, and unresolved obligations.
+9. **Shared rewrite / secret-incident record** — complete recoverable-backup and restore evidence, old-to-new ref/OID map, propagation inventory, protected-ref authority and audit, reconciliation, and separate canonical-reachability versus eradication surfaces; render explicit empty or unknown values even for rejected or planned work.
+10. **Boundary handoffs** — applicable sibling skills, owner, enforcement point, evidence, and unresolved obligations; an architecture handoff must retain the repository-local ref, migration, recovery, reconciliation, and evidence record here.
 
 ## Stop Conditions
 
@@ -150,10 +164,12 @@ Stop and revise when any of these appears:
 - a published tag or released version would be moved, replaced, or rebuilt with different contents;
 - review or CI evidence belongs to an old head/base rather than the exact candidate or merge-queue result;
 - a committed secret is treated as fixed by revert, deletion, or history rewrite without credential response;
+- a shared rewrite or secret-incident record abbreviates backup/restore evidence, old-to-new ref mappings, propagation, protected-ref authority/audit, reconciliation, or reachability-versus-eradication surfaces;
 - untrusted candidate code can access privileged credentials, runners, caches, publication, or deployment authority;
 - branch deletion, reflog, or Git backup is claimed to provide privacy erasure or durable recovery without proof;
 - Git revert is presented as reversal of database, message, external, artifact, or production state;
 - classical Gitflow or environment branches are introduced without release-topology evidence;
+- a topology handoff drops repository-local ref identities, migration compatibility, recovery, reconciliation, or authoritative evidence from Git ownership;
 - hosted policy, approval, signing, release, or deployment facts are inferred from the local clone.
 
 ## References

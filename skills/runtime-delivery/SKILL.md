@@ -99,7 +99,8 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 6. For delivery work, establish one auditable release identity chain: reviewed source revision → immutable artifact digest → provenance evidence (SBOM/signature where applicable) → exact artifact-and-configuration validation subject → same digest promoted and deployed → deployed configuration identity → previous digest/configuration rollback identity. Gaps, rebuilds, or substitutions invalidate downstream evidence.
 7. Fail promotion if a secret appears in logs, build metadata, or artifacts; masking or deleting the visible occurrence is not containment or evidence that the candidate is safe.
 8. Apply the active mode: stop at a runtime decision in Think; stop at findings in Review; make the smallest approved safe change in Change; run bad-config, shutdown-under-load, deployment, and rollback checks in Verify.
-9. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
+9. Evaluate every row in the companion table against the observed change. Enumerate every triggered Required and Recommended companion by exact technical ID and type, the concrete trigger, whether its material was loaded or unavailable, the obligations incorporated, evidence state, accountable owner, and unresolved gap; record Handoffs separately. Do not silently omit a triggered companion or claim unavailable depth.
+10. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
 
 ## Companion Skills and Standalone Safety
 
@@ -129,6 +130,7 @@ Scale the output to the active mode: Think returns runtime and delivery decision
 6. **Promotion decision** — go/no-go, failing gate, and secret-exposure checks across logs, build metadata, and artifacts; exposure is a blocker, not masked success.
 7. **Failure modes addressed** — invalid config at boot, pool exhaustion, dropped in-flight work on shutdown, deploy skipping migrations.
 8. **Verification evidence** — boot/shutdown drills under load, config validation tests, rollback rehearsal.
+9. **Companion coverage** — every triggered Required and Recommended companion by exact technical ID and type, trigger evidence, loaded/unavailable state, incorporated obligation, owner, enforcement point, evidence state, and unresolved gap; list Handoffs separately.
 
 ## Stop Conditions
 
@@ -143,6 +145,7 @@ Stop and revise when any of these appears:
 - deploys without health gates, ordering, and a rollback window;
 - a source revision, immutable artifact digest, provenance record, exact artifact-and-configuration validation subject, promoted/deployed digest, deployed configuration identity, or rollback digest/configuration that is missing, mutable, mismatched, or untraceable;
 - environment drift between staging and production with no parity check;
+- a triggered Required or Recommended companion omitted from the companion-coverage output, or unavailable companion depth presented as loaded;
 - a runtime MUST downgraded to a TODO without a documented exception.
 
 ## References
