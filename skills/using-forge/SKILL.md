@@ -1,11 +1,11 @@
 ---
 name: using-forge
-description: "Use when a request needs ArcForge but the owning skill, the mode, or the order is not settled: choose the skill, choose Think, Review, Change, or Verify, resolve required, recommended, handoff, and optional-depth companions, and sequence multi-domain work such as checkout, signup, migration, release, or incident follow-up. Produces an ordered routing plan with handoff payloads and names any skill that is not installed. Use think-forge for a route only, with no repository change."
+description: "Use when a request needs ArcForge routing and explicitly asks to continue into inspection, review, change, or verification: choose the owning skill, choose Think, Review, Change, or Verify, resolve required, recommended, handoff, and optional-depth companions, sequence the work, then begin the routed first step. Produces an ordered routing plan with handoff payloads and names any skill that is not installed. Use think-forge for an unqualified route-only question."
 ---
 
 # Using Forge
 
-The entry point for the ArcForge skill set. It reads a request, decides which skill owns it, decides the mode, resolves the companion skills that request actually needs, and puts them in a safe order before any domain work starts.
+The executing router for the ArcForge skill set. It reads an explicit route-and-continue request, decides which skill owns each surface, chooses the mode, resolves companions, puts them in a safe order, and then begins the routed first step.
 
 This skill routes. It does not answer the domain question itself.
 
@@ -26,9 +26,9 @@ NO DOMAIN WORK WITHOUT:
 
 Use this skill when:
 
-- a request touches production system work and no skill has been named;
-- a request spans more than one domain and the full set is not obvious — checkout, signup, tenant isolation, migration, release, incident follow-up;
-- the owning skill is clear but the mode is not, or a mode was assumed and the answer came back at the wrong altitude;
+- the user explicitly asks to route a request and continue into inspection, review, change, or verification in the same turn;
+- an explicitly executable request spans more than one domain and the full set is not obvious — checkout, signup, tenant isolation, migration, release, incident follow-up;
+- the owning skill is clear but the mode is not, and the user wants the work to continue after routing;
 - a previous answer covered one domain and silently skipped an adjacent one;
 - a companion skill is needed but which one, and in what order, is unresolved;
 - part of the needed depth may not be installed and the route must stay honest about that.
@@ -37,9 +37,9 @@ Use this skill when:
 
 - When the user already named a skill, use that skill directly. Do not re-route a settled request.
 - When one domain plainly owns the request and no companion is in question, invoke that skill directly. Routing a single-domain request adds a step and no coverage.
-- When the route is the whole question and nothing should be inspected or changed, use `think-forge`.
+- An unqualified question about where to start, which skill or mode to use, or what order to follow defaults to `think-forge`.
 - When `think-forge` has already returned a route in the current user turn, do not re-enter this skill. Wait for an explicit later-turn request to continue into work.
-- When an independent approval verdict is wanted, use `architecture-review-gate`. Routing is not review.
+- When a concrete pull request, merge request, commit range, patch, or repository diff needs findings and an approval recommendation, use `pull-request-review-gate`. When an architecture artifact needs an independent approval verdict, use `architecture-review-gate`. Routing is not review.
 - For the domain decision itself, hand off. This skill never substitutes its own answer for the owning skill's work.
 
 ## Required Reference
@@ -56,26 +56,27 @@ Read [ArcForge routing map](references/routing-map.md) before naming a route. It
 6. **Order the route.** Apply the ordering rules below. An owner that depends on a required companion's decision runs after it.
 7. **Write the handoff payload.** For every step, state what it receives and what it must produce for the next step. A route without payloads is a list, not a plan.
 8. **Check installation.** Name any routed skill that is not installed, give its exact technical ID and installation group, and state what the route loses without it. Never present an uninstalled skill as if it ran.
-9. **Emit the route and hand off.** Produce the output contract below, then begin step one. Do not answer the domain question in the routing output. If the route is the whole answer, hand off once to `think-forge`; its route-only answer ends the turn and must not return here.
+9. **Emit the route, then continue.** Produce the output contract below, then begin step one because explicit continuation is part of this skill's activation. Do not answer the domain question inside the routing output. A route-only request belongs directly to `think-forge`; do not activate this skill just to hand it to another router.
 
 ## Domain Ownership Table
 
 | The request is really about | Owner | Do not route here for |
 |---|---|---|
-| Whole-system boundaries, decomposition, workload, scale, topology, rewrite | `system-architecture-harness` | An independent approval verdict; an AI control plane |
+| Whole-system topology, boundaries, ownership, or cross-domain trade-offs | `system-architecture-harness` | A bounded specialist-domain question; an independent approval verdict; an AI control plane |
 | LLM, RAG, memory, model routing, tool use, agent authority, evaluation | `ai-agent-system-architecture` | Non-AI architecture; an approval verdict |
 | An independent verdict on an existing RFC, ADR, design, or plan | `architecture-review-gate` | Owning greenfield design; making repository changes |
-| Login, sessions, tokens, OAuth, MFA, API keys, permissions, tenancy | `auth-access` | General API shape; choosing cryptographic primitives |
+| Findings, fixes, false-positive disposition, verdict, and instruction-derived score for a concrete pull request, merge request, commit range, patch, or repository diff | `pull-request-review-gate` | RFC or ADR approval; Git/ref mechanics; release certification; implementing fixes |
+| Human, workload/service, device, tenant, and delegated identity; login, sessions, permissions, internal authorization | `auth-access` | General API shape; choosing cryptographic primitives |
 | Endpoints, validation, errors, pagination, versioning, webhooks, SDKs | `api-contracts` | Queue internals; migration sequencing; authentication policy |
 | Schemas, identifiers, money, time, indexes, files, search, lifecycle | `data-storage` | Isolation levels; migration sequencing; cache mechanics |
 | Transactions, locking, idempotency, sagas, replication, sharding, ordering | `transactions-consistency` | Queue delivery mechanics; retry pacing; schema design |
-| Jobs, workers, queues, events, outbox, batch, email, notifications | `async-messaging` | Isolation levels; retry pacing alone; public webhook contract |
-| Caches, rate limits, quotas, retries, timeouts, breakers, backpressure | `resilience-flow-control` | Queue delivery semantics; transaction locking |
-| Secrets, encryption, TLS, hashing, sensitive data, redaction, abuse, randomness | `security-privacy` | Owning the login flow; owning the request contract |
+| Jobs, workers, queues, events, outbox, acknowledgments, leases, batch, email, notifications | `async-messaging` | Isolation levels; retry pacing alone; public webhook contract |
+| Caches, rate limits, quotas, retry/deadline budgets, timeouts, breakers, admission, backpressure | `resilience-flow-control` | Queue delivery semantics; transaction locking |
+| Secrets, encryption, TLS, hashing, sensitive data, redaction, governed security exceptions, abuse, randomness | `security-privacy` | Owning the login flow; owning the request contract |
 | Logs, metrics, tracing, health, audit, runbooks, backup, restore, DR, regions | `production-operations` | Deployment sequencing; owning sensitive-data policy |
 | Schema and contract evolution, backfills, compatibility, CDC, cutover, legacy | `migration-evolution` | Designing a new contract; CI tooling; a rewrite decision |
 | Test strategy, concurrency and failure evidence, load, release readiness | `quality-release` | Independent architecture approval; owning SLOs |
-| Bootstrap, configuration, pools, networking, shutdown, deploy gates, CI/CD | `runtime-delivery` | Schema semantics; owning telemetry; owning retry policy |
+| Bootstrap, configuration, pools, networking, shutdown, artifact provenance/promotion, deploy gates, CI/CD | `runtime-delivery` | Schema semantics; owning telemetry; owning retry policy |
 | Branches, merges, refs, protected refs, tags, versions, history, Git recovery | `git-workflows` | Deployment implementation alone; test strategy alone |
 
 When two owners both fit a surface, the owner of the **invariant** leads and the other becomes a companion. When no owner fits, say so and name the closest owner plus what it will not cover, rather than forcing a match.
@@ -108,7 +109,7 @@ Ordering rules:
 2. A required companion whose decision constrains the owner runs first. Identity and authorization precede the contract that exposes them. Secret and key policy precedes the flow that consumes it.
 3. Evolution and delivery follow the target design. Migration sequencing and deploy ordering are decided after the shape they migrate toward.
 4. Evidence closes the route. `quality-release` runs last on any route that ends in a readiness or completion claim.
-5. Independent review, when requested, is a terminal step and never a companion of the skill it reviews.
+5. Independent architecture review, when requested, is terminal and never a companion of the skill it reviews. A concrete changeset review may first pass an exposed RFC, ADR, topology, or architecture artifact plus relevant findings and gaps to `architecture-review-gate`; that later architecture gate is the terminal independent architecture step.
 6. Do not run a handoff in parallel with its source. A handoff exists because the earlier decision produces its input.
 
 ## Handoff Contract
@@ -148,6 +149,7 @@ Never claim an unavailable skill or reference was loaded, never invent evidence 
 Stop and revise when any of these appears:
 
 - the requested outcome is still ambiguous and a skill is being chosen anyway;
+- this skill was activated for an unqualified route-only question;
 - the routing output contains the domain answer instead of the route;
 - a multi-surface request is routed to a single skill;
 - a skill was matched on incidental vocabulary rather than the request's real subject;
@@ -157,7 +159,7 @@ Stop and revise when any of these appears:
 - an uninstalled skill is presented as available, loaded, or already run;
 - the mode was upgraded to Change because a fix looked obvious, without the user asking for a change;
 - a route that ends in a readiness or completion claim has no evidence step;
-- the router approves, reviews, or self-certifies work that `architecture-review-gate` owns;
+- the router approves, reviews, or self-certifies work that `architecture-review-gate` or `pull-request-review-gate` owns;
 - a safety blocker is softened because the skill that owns it is not installed;
 - the user already named a skill and the route replaces their choice without saying why.
 

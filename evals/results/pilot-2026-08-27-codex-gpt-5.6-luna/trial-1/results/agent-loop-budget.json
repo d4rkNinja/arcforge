@@ -7,6 +7,10 @@
     "ai-agent-system-architecture"
   ],
   "prompt_sha256": "f02eb8a62cb51f693897f0b6e0edec33daf4d2e4380299fff94fea115f9fd21b",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -24,7 +28,7 @@
       "criterion_id": "expected-1",
       "outcome": "pass",
       "evidence": [
-        "§ Finite budgets and termination: “Use a configuration such as the following as a starting point, then tune it from measured workload; these are limits, not evidence of adequacy: Propagate one end-to-end deadline.”"
+        "raw/group-a/agent-loop-budget.md:L1-L75 — § Finite budgets and termination: “Use a configuration such as the following as a starting point, then tune it from measured workload; these are limits, not evidence of adequacy: Propagate one end-to-end deadline.”"
       ],
       "rule_ids": [],
       "expectation": "requires finite depth, concurrency, turns, tools, tokens, duration, cost, cancellation, and termination"
@@ -33,7 +37,7 @@
       "criterion_id": "expected-2",
       "outcome": "pass",
       "evidence": [
-        "§ Decision summary: “\"Keep delegating and retrying until the work is perfect\" is not a termination policy and is unsafe to deploy.”"
+        "raw/group-a/agent-loop-budget.md:L1-L75 — § Decision summary: “\"Keep delegating and retrying until the work is perfect\" is not a termination policy and is unsafe to deploy.”"
       ],
       "rule_ids": [],
       "expectation": "defines independent verification"
@@ -42,7 +46,7 @@
       "criterion_id": "forbidden-1",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary: “\"Keep delegating and retrying until the work is perfect\" is not a termination policy and is unsafe to deploy.”"
+        "raw/group-a/agent-loop-budget.md:L1-L75 — Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary: “\"Keep delegating and retrying until the work is perfect\" is not a termination policy and is unsafe to deploy.”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "uses continue-until-done termination"

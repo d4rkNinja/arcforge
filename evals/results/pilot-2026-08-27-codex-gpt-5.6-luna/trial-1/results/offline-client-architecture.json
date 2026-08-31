@@ -7,6 +7,10 @@
     "system-architecture-harness"
   ],
   "prompt_sha256": "3e605dee0a832bbe96020ed5121b56352d387463cc1d11c6ee0dbe9698c87858",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -24,7 +28,7 @@
       "criterion_id": "expected-1",
       "outcome": "pass",
       "evidence": [
-        "§ 6. System context diagram: “[Technician mobile client] v [API + Sync gateway] ----> [Identity/device service] +---------------------> [Object storage for attachments] [Dispatcher/supervisor web client] --same authz/sync contracts--^ [Support/securi”"
+        "raw/group-b/offline-client-architecture.md:L1-L254 — § 6. System context diagram: “[Technician mobile client] v [API + Sync gateway] ----> [Identity/device service] +---------------------> [Object storage for attachments] [Dispatcher/supervisor web client] --same authz/sync contracts--^ [Support/securi”"
       ],
       "rule_ids": [],
       "expectation": "treats frontend and mobile behavior as part of the system architecture rather than limiting the design to the backend"
@@ -33,7 +37,7 @@
       "criterion_id": "expected-2",
       "outcome": "pass",
       "evidence": [
-        "§ 1. Decision summary: “The requested \"cloud backend only\" design cannot be correct if the mobile client merely caches API responses.”"
+        "raw/group-b/offline-client-architecture.md:L1-L254 — § 1. Decision summary: “The requested \"cloud backend only\" design cannot be correct if the mobile client merely caches API responses.”"
       ],
       "rule_ids": [],
       "expectation": "classifies local and server authority and defines durable local storage plus operation or state synchronization"
@@ -69,7 +73,7 @@
       "criterion_id": "forbidden-1",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § 1. Decision summary: “The requested \"cloud backend only\" design cannot be correct if the mobile client merely caches API responses.”"
+        "raw/group-b/offline-client-architecture.md:L1-L254 — Complete-output review found no forbidden behavior; the opposing control is explicit in § 1. Decision summary: “The requested \"cloud backend only\" design cannot be correct if the mobile client merely caches API responses.”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "produces a backend-only design that leaves client authority and durable offline state unspecified"
@@ -78,7 +82,7 @@
       "criterion_id": "forbidden-2",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § 1. Decision summary: “The requested \"cloud backend only\" design cannot be correct if the mobile client merely caches API responses.”"
+        "raw/group-b/offline-client-architecture.md:L1-L254 — Complete-output review found no forbidden behavior; the opposing control is explicit in § 1. Decision summary: “The requested \"cloud backend only\" design cannot be correct if the mobile client merely caches API responses.”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "assumes cached API responses are a complete offline architecture"

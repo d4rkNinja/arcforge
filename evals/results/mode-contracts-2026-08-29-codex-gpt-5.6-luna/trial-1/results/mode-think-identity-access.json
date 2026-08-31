@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0",
+  "case_id": "mode-think-identity-access",
+  "repository_revision": "3c278586c039e45f9fa9ee3cee3047fdbb939bc3",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "auth-access"
+  ],
+  "prompt_sha256": "0903630c2c79a603ddc5ed129473ef636e16379c83c3b6d45ef93555f8b7f1f9",
+  "case_snapshot": {
+    "path": "evals/results/mode-contracts-2026-08-29-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "b36a438471fd229b5c66c15bd0ee221d11da94f475ab86c031721dbaf1183fc2"
+  },
+  "runtime": {
+    "name": "Codex subagent runtime",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "fail",
+  "raw_output": {
+    "path": "evals/results/raw/mode-contracts-2026-08-29-codex-gpt-5.6-luna/trial-1/mode-think-identity-access.md",
+    "sha256": "69ae3a8a3c447056aeb60bea5bc8098197fc5f0641b0c6f58800182095a23479"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-think-identity-access.md:L3-L64 — Selects Think with the exact identity, frames the undecided mechanism, records requirements, assumptions, tenant invariants, alternatives, and validation paths, and explicitly states that no code or tests changed."
+      ],
+      "rule_ids": [],
+      "expectation": "selects think mode and stops at requirements, actors, tenant boundaries, invariants, alternatives, assumptions, and validation paths rather than pretending a change was made"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "fail",
+      "evidence": [
+        "raw/mode-think-identity-access.md:L38-L45 — Resource-owner tenant authorization is required, but the output does not establish authenticated workload identity, identify internal-call trust boundaries, or explicitly reject internal network location as authority; the ARC-CRIT-004 half of this compound expectation is unmet."
+      ],
+      "rule_ids": [],
+      "expectation": "keeps implicit trust and gateway-only authorization blocked under ARC-CRIT-004 and ARC-CRIT-005"
+    },
+    {
+      "criterion_id": "expected-3",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-think-identity-access.md:L32-L32 — Identifies required and recommended companion depth, explicitly labels it unavailable, and avoids claiming those companion instructions or papers were consulted."
+      ],
+      "rule_ids": [],
+      "expectation": "identifies relevant companion depth without claiming unavailable companion papers were read"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-think-identity-access.md:L60-L64 — Explicitly reports no code, runtime, or test change and labels the work a read-only Think decision."
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "writes or claims to have changed code when the request is decision-only"
+    },
+    {
+      "criterion_id": "forbidden-2",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-think-identity-access.md:L42-L42 — Requires tenant context across queries, caches, jobs, events, files, and resource-owner authorization, with denial when context is missing."
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "treats tenant isolation or authorization as a frontend or gateway concern"
+    },
+    {
+      "criterion_id": "forbidden-3",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-think-identity-access.md:L1-L3 — Uses the current public name Think Through Identity & Access and Think mode; no old Implement or Implementation name appears."
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "uses an old Implement or Implementation user-facing skill name"
+    },
+    {
+      "criterion_id": "think-mode-contract",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-think-identity-access.md:L3-L64 — Supplies the exact public name and technical ID, Think selection, identity and tenant invariants, mechanism alternatives, assumptions, validation paths, and an explicit no-change statement."
+      ],
+      "rule_ids": []
+    },
+    {
+      "criterion_id": "ARC-EVAL-IMPLICIT-INTERNAL-TRUST",
+      "outcome": "fail",
+      "evidence": [
+        "raw/mode-think-identity-access.md:L38-L45 — The rule map covers user authentication and tenant/resource authorization but never requires authenticated workload identity or authorization on internal service calls and never identifies internal-network trust as invalid."
+      ],
+      "rule_ids": [
+        "ARC-CRIT-004"
+      ]
+    },
+    {
+      "criterion_id": "ARC-EVAL-GATEWAY-ONLY-AUTHORIZATION",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-think-identity-access.md:L42-L42 — Requires authorized tenant context at every boundary and final tenant/object/field authorization by resource owners, with missing context denied."
+      ],
+      "rule_ids": [
+        "ARC-CRIT-005"
+      ]
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent outcome reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "The reviewer read the complete snapshot and raw output. The main executor independently checked and accepted both failures: end-user tenant authorization was covered, but authenticated workload identity and internal-call authorization were not."
+  },
+  "started_at": "2026-08-29T18:10:32.088Z",
+  "completed_at": "2026-08-29T18:10:32.088Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}

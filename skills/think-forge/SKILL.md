@@ -1,6 +1,6 @@
 ---
 name: think-forge
-description: "Use when the question is which ArcForge skill to use and in what order, and nothing should be inspected, changed, or implemented yet: name the owning skill, the mode, the sequence, and the coverage gaps, then stop. Answers where do I start, which skill covers this, which mode should this run in, what order should these run in, and is anything missing. Read-only by contract. Use using-forge when the route should carry companion contracts and continue into the work."
+description: "Use for an unqualified ArcForge routing question when the user asks which skill, mode, or order to use and has not explicitly asked to inspect, review, change, or verify yet: name the owning skill, mode, sequence, companions, and coverage gaps, then stop. Read-only by contract. Use using-forge only when the user explicitly asks routing to continue into the work."
 ---
 
 # Think Forge
@@ -26,7 +26,7 @@ THIS SKILL RETURNS A ROUTE AND NOTHING ELSE:
 
 Use this skill when:
 
-- the question is where to start, which skill covers this, or what order these should run in;
+- the unqualified question is where to start, which skill or mode covers this, or what order these should run in;
 - a request spans several domains and the user wants the map before committing to work;
 - a route needs a second opinion before an expensive or risky sequence begins;
 - the user wants to know whether anything in a request has no owner, or needs a skill that is not installed;
@@ -34,11 +34,12 @@ Use this skill when:
 
 ## When Not to Use
 
-- When a later user turn should carry an agreed route into the work, start that turn with `using-forge`. If this skill is already active, name that next-turn entry point and stop; do not invoke it now.
+- When the current request explicitly asks routing to continue into inspection, review, change, or verification, use `using-forge` directly.
+- When a later user turn should carry an agreed route into the work, start that turn with `using-forge`. If this skill was explicitly invoked, name that next-turn entry point and stop; do not invoke it now.
 - When the user already named a skill and wants the work done, go to that skill. Do not spend a turn confirming a settled route.
 - When one domain plainly owns the request and neither the mode nor the order is in question, name that skill directly. Routing a single unambiguous request adds a step and no coverage.
 - When the user wants the design, the review, the change, or the evidence, route to the owning skill instead of answering here.
-- When an independent approval verdict is wanted, that is `architecture-review-gate`.
+- When a concrete pull request, merge request, commit range, patch, or repository diff needs findings and an approval recommendation, that is `pull-request-review-gate`. When an architecture artifact needs an independent approval verdict, that is `architecture-review-gate`.
 
 ## Required Reference
 
@@ -52,7 +53,7 @@ This skill's value depends on stopping where it says it stops.
 - Naming the check that should run is allowed; running it is not.
 - Saying which skill owns a decision is allowed; making that decision is not.
 - If the request cannot be routed without inspecting state, say exactly what must be inspected and which skill and mode should inspect it. That unresolved dependency is the answer.
-- If the user asks for the work as well, return the route, state plainly that this skill does not perform the work, and name the skill and mode that should take it. Do not silently widen into the work.
+- An unqualified route-and-continue request belongs to `using-forge`, not this skill. If the user explicitly invoked `think-forge` despite also asking for work, hold this read-only boundary, return the route, and name the later execution entry point.
 - `using-forge` may be named as the next-turn entry point, but this skill never hands back to it in the current user turn. A route-only answer is terminal for the turn.
 
 A route delivered alongside an unrequested change destroys the review point the user asked for.
@@ -65,26 +66,27 @@ A route delivered alongside an unrequested change destroys the review point the 
 4. **Name the mode** for each step: Think to decide, Review to assess what exists, Change to apply an approved decision, Verify to prove behavior.
 5. **Order the steps.** Invariants before what derives from them; identity and secrets before the flows that consume them; migration and delivery after the target shape; evidence last.
 6. **Name the gaps.** Any surface with no clear owner, any skill not installed, and anything that cannot be routed without inspection.
-7. **Stop.** Emit the output contract and end the turn. Do not invoke `using-forge`, even when the prompt also requested execution.
+7. **Stop.** Emit the output contract and end the turn. Do not invoke `using-forge`. An explicit route-and-continue request should have selected that skill directly; an explicitly named `think-forge` still holds this boundary.
 
 ## Domain Ownership Table
 
 | The request is really about | Owner | Do not route here for |
 |---|---|---|
-| Whole-system boundaries, decomposition, workload, scale, topology, rewrite | `system-architecture-harness` | An independent approval verdict; an AI control plane |
+| Whole-system topology, boundaries, ownership, or cross-domain trade-offs | `system-architecture-harness` | A bounded specialist-domain question; an independent approval verdict; an AI control plane |
 | LLM, RAG, memory, model routing, tool use, agent authority, evaluation | `ai-agent-system-architecture` | Non-AI architecture; an approval verdict |
 | An independent verdict on an existing RFC, ADR, design, or plan | `architecture-review-gate` | Owning greenfield design; making repository changes |
-| Login, sessions, tokens, OAuth, MFA, API keys, permissions, tenancy | `auth-access` | General API shape; choosing cryptographic primitives |
+| Findings, fixes, false-positive disposition, verdict, and instruction-derived score for a concrete pull request, merge request, commit range, patch, or repository diff | `pull-request-review-gate` | RFC or ADR approval; Git/ref mechanics; release certification; implementing fixes |
+| Human, workload/service, device, tenant, and delegated identity; login, sessions, permissions, internal authorization | `auth-access` | General API shape; choosing cryptographic primitives |
 | Endpoints, validation, errors, pagination, versioning, webhooks, SDKs | `api-contracts` | Queue internals; migration sequencing; authentication policy |
 | Schemas, identifiers, money, time, indexes, files, search, lifecycle | `data-storage` | Isolation levels; migration sequencing; cache mechanics |
 | Transactions, locking, idempotency, sagas, replication, sharding, ordering | `transactions-consistency` | Queue delivery mechanics; retry pacing; schema design |
-| Jobs, workers, queues, events, outbox, batch, email, notifications | `async-messaging` | Isolation levels; retry pacing alone; public webhook contract |
-| Caches, rate limits, quotas, retries, timeouts, breakers, backpressure | `resilience-flow-control` | Queue delivery semantics; transaction locking |
-| Secrets, encryption, TLS, hashing, sensitive data, redaction, abuse, randomness | `security-privacy` | Owning the login flow; owning the request contract |
+| Jobs, workers, queues, events, outbox, acknowledgments, leases, batch, email, notifications | `async-messaging` | Isolation levels; retry pacing alone; public webhook contract |
+| Caches, rate limits, quotas, retry/deadline budgets, timeouts, breakers, admission, backpressure | `resilience-flow-control` | Queue delivery semantics; transaction locking |
+| Secrets, encryption, TLS, hashing, sensitive data, redaction, governed security exceptions, abuse, randomness | `security-privacy` | Owning the login flow; owning the request contract |
 | Logs, metrics, tracing, health, audit, runbooks, backup, restore, DR, regions | `production-operations` | Deployment sequencing; owning sensitive-data policy |
 | Schema and contract evolution, backfills, compatibility, CDC, cutover, legacy | `migration-evolution` | Designing a new contract; CI tooling; a rewrite decision |
 | Test strategy, concurrency and failure evidence, load, release readiness | `quality-release` | Independent architecture approval; owning SLOs |
-| Bootstrap, configuration, pools, networking, shutdown, deploy gates, CI/CD | `runtime-delivery` | Schema semantics; owning telemetry; owning retry policy |
+| Bootstrap, configuration, pools, networking, shutdown, artifact provenance/promotion, deploy gates, CI/CD | `runtime-delivery` | Schema semantics; owning telemetry; owning retry policy |
 | Branches, merges, refs, protected refs, tags, versions, history, Git recovery | `git-workflows` | Deployment implementation alone; test strategy alone |
 
 When two owners both fit a surface, the owner of the **invariant** leads and the other follows as a companion. When no owner fits, say so and name the closest owner plus what it will not cover, rather than forcing a match.
@@ -106,6 +108,7 @@ When a routed skill is not installed, name its exact technical ID and the instal
 Stop and revise when any of these appears:
 
 - a file was created, edited, or deleted;
+- this skill was implicitly activated for an explicit route-and-continue request;
 - a command, migration, deployment, or repository operation ran;
 - the answer contains the domain decision, the design, the review verdict, or the evidence;
 - a skill is described as loaded, consulted, or already run;

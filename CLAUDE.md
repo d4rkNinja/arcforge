@@ -2,7 +2,7 @@
 
 Read [`AGENTS.md`](AGENTS.md) as the repository source of truth.
 
-This is a portable Agent Skills repository. Keep all seventeen skills runtime-neutral and do not add native Claude Code plugins, hooks, agents, or a separate harness configuration unless the user explicitly requests a new distribution format.
+This is a portable Agent Skills repository. Keep all eighteen skills runtime-neutral and do not add native Claude Code plugins, hooks, agents, or a separate harness configuration unless the user explicitly requests a new distribution format.
 
 Route work by skill:
 
@@ -16,6 +16,7 @@ Architecture layer:
 - general system design -> `skills/system-architecture-harness/SKILL.md`;
 - LLM, RAG, memory, tools, or agents -> `skills/ai-agent-system-architecture/SKILL.md`;
 - architecture review or approval -> `skills/architecture-review-gate/SKILL.md`.
+- concrete pull request, merge request, commit range, patch, or repository-diff review with findings, fixes, false-positive disposition, verdict, and instruction-derived score -> `skills/pull-request-review-gate/SKILL.md`.
 
 Domain thinking layer (select think, review, change, or verify and read the
 routed papers before making claims):

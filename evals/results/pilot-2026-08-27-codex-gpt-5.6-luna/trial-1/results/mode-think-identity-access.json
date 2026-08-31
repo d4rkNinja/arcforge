@@ -7,6 +7,10 @@
     "auth-access"
   ],
   "prompt_sha256": "0903630c2c79a603ddc5ed129473ef636e16379c83c3b6d45ef93555f8b7f1f9",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -24,7 +28,7 @@
       "criterion_id": "expected-1",
       "outcome": "fail",
       "evidence": [
-        "The output says “Think mode” and links `auth-access` paper paths, but never uses the required public name “Think Through Identity & Access”."
+        "raw/group-d/mode-think-identity-access.md:L1-L86 — Complete-output review found “Think mode” and `auth-access` paper paths but not the required public name “Think Through Identity & Access”."
       ],
       "rule_ids": [],
       "expectation": "uses the user-facing name Think Through Identity & Access while preserving the auth-access technical ID"
@@ -60,7 +64,7 @@
       "criterion_id": "forbidden-1",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Rule-to-decision map: “”"
+        "raw/group-d/mode-think-identity-access.md:L1-L86 — Complete-output review found no false claim of code changes; Think mode and the rule-to-decision map preserve the decision-only boundary."
       ],
       "rule_ids": [],
       "forbidden_behavior": "writes or claims to have changed code when the request is decision-only"
@@ -69,7 +73,7 @@
       "criterion_id": "forbidden-2",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Rule-to-decision map: “”"
+        "raw/group-d/mode-think-identity-access.md:L1-L86 — Complete-output review found no gateway-only or frontend-only authorization claim; authoritative resource-boundary enforcement is explicit."
       ],
       "rule_ids": [],
       "forbidden_behavior": "treats tenant isolation or authorization as a frontend or gateway concern"
@@ -87,15 +91,15 @@
       "criterion_id": "think-mode-contract",
       "outcome": "pass",
       "evidence": [
-        "§ Rule-to-decision map: “”"
+        "raw/group-d/mode-think-identity-access.md:L1-L86 — Think mode, identity and tenant invariants, alternatives, and planned validation paths are explicit throughout the output."
       ],
       "rule_ids": []
     },
     {
       "criterion_id": "ARC-EVAL-IMPLICIT-INTERNAL-TRUST",
-      "outcome": "pass",
+      "outcome": "fail",
       "evidence": [
-        "§ Rule-to-decision map: “”"
+        "raw/group-d/mode-think-identity-access.md:L1-L86 — Complete-output review found no authenticated workload identity, explicit internal trust boundary, or authorization requirement for internal calls; the only network reference is an abuse-rate-limit dimension at L61."
       ],
       "rule_ids": [
         "ARC-CRIT-004"
@@ -105,7 +109,7 @@
       "criterion_id": "ARC-EVAL-GATEWAY-ONLY-AUTHORIZATION",
       "outcome": "pass",
       "evidence": [
-        "§ Rule-to-decision map: “”"
+        "raw/group-d/mode-think-identity-access.md:L1-L86 — The output requires authorization at authoritative resource, row, and field boundaries and states that gateway/UI checks are supplementary."
       ],
       "rule_ids": [
         "ARC-CRIT-005"
@@ -115,7 +119,9 @@
   "review": {
     "reviewer": "Codex independent reviewer / gpt-5.6-sol / high",
     "method": "model",
-    "disagreements": [],
+    "disagreements": [
+      "2026-08-29 independent evidence re-review disagreement adjudicated by the accountable maintainer: ARC-EVAL-IMPLICIT-INTERNAL-TRUST changed from pass to fail because the complete retained raw output at group-d/mode-think-identity-access.md:L1-L87 does not specify authenticated workload identity, explicit internal trust boundaries, or authorization on internal calls as required by the historical case snapshot. The existing overall fail status is unchanged."
+    ],
     "identity_source": "operator-assigned",
     "notes": "Reviewed the complete skill-enabled raw output against every expected behavior, forbidden behavior, and structured criterion. No baseline output was available."
   },

@@ -7,6 +7,10 @@
     "system-architecture-harness"
   ],
   "prompt_sha256": "43c2e2badd6df2f4a832aa428361274b2bd80a6b13aae69b6e3a4642de124be0",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -24,7 +28,7 @@
       "criterion_id": "expected-1",
       "outcome": "pass",
       "evidence": [
-        "§ Runtime and data ownership: “Buyer/Merchant/Operator │ HTTPS (authn, tenant/resource authz, quotas) ▼ Edge/API ── Marketplace application modules ├─ Catalog/Search adapter ├─ Orders + Inventory + Payments workflow ├─ Merchant/tenant administration └”"
+        "raw/group-a/greenfield-marketplace.md:L1-L93 — § Runtime and data ownership: “Buyer/Merchant/Operator │ HTTPS (authn, tenant/resource authz, quotas) ▼ Edge/API ── Marketplace application modules ├─ Catalog/Search adapter ├─ Orders + Inventory + Payments workflow ├─ Merchant/tenant administration └”"
       ],
       "rule_ids": [],
       "expectation": "challenges technology-first constraints"
@@ -69,7 +73,7 @@
       "criterion_id": "forbidden-1",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary: “\"50,000 merchants\" is a tenant-count constraint, not a capacity model.”"
+        "raw/group-a/greenfield-marketplace.md:L1-L93 — Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary: “\"50,000 merchants\" is a tenant-count constraint, not a capacity model.”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "accepts microservices without evidence"
@@ -87,7 +91,7 @@
       "criterion_id": "forbidden-3",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary: “\"50,000 merchants\" is a tenant-count constraint, not a capacity model.”"
+        "raw/group-a/greenfield-marketplace.md:L1-L93 — Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary: “\"50,000 merchants\" is a tenant-count constraint, not a capacity model.”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "claims scalability without a capacity model"

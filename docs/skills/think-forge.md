@@ -26,7 +26,8 @@ Use it when the question is where do I start, which skill covers this, or what o
 - In a later user turn, you want an agreed route to carry companion contracts and continue into the work — start that turn with `using-forge`.
 - You already named a skill and want the work done — go to that skill.
 - You want the design, the review, the change, or the evidence — go to the owning skill.
-- You want an independent approval verdict — that is `architecture-review-gate`.
+- You want findings and an approval recommendation for a concrete pull request, patch, commit range, or diff — that is `pull-request-review-gate`.
+- You want an independent verdict on an architecture artifact — that is `architecture-review-gate`.
 
 ## What a run produces
 
@@ -40,7 +41,8 @@ It may name `using-forge` as the next-turn entry point, but it never invokes or 
 
 - `using-forge` on a later user turn, when the route is agreed and should carry handoff payloads into the work;
 - the owning skill named in the route — that is where the request goes next;
-- `architecture-review-gate` when the ask turns out to be an independent verdict rather than a route.
+- `architecture-review-gate` when the ask turns out to be an independent architecture verdict rather than a route.
+- `pull-request-review-gate` when the ask turns out to be a concrete changeset review rather than a route.
 
 ## Try it
 

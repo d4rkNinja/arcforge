@@ -1,4 +1,4 @@
-catalog_version: "1.2.0"
+catalog_version: "1.4.0"
 technical_id_policy: "Stable installation and activation contract; never derive it from the display name."
 display_name_policy: "User-facing promise projected into primary headings, guides, and optional runtime metadata."
 
@@ -37,6 +37,9 @@ installation_groups:
   independent-architecture-review:
     description: "Independent evidence gate for an existing architecture."
     skills: [architecture-review-gate]
+  independent-pull-request-review:
+    description: "Independent code-change review with exact candidate identity, specialist rule depth, evidence, fixes, verdict, and deterministic scoring."
+    skills: [pull-request-review-gate, git-workflows, quality-release, auth-access, api-contracts, data-storage, transactions-consistency, async-messaging, resilience-flow-control, security-privacy, production-operations, migration-evolution, runtime-delivery, ai-agent-system-architecture]
   identity-boundary:
     description: "Identity, request contracts, cryptography, abuse controls, audit, and migration."
     skills: [auth-access, api-contracts, security-privacy, resilience-flow-control, production-operations, migration-evolution, quality-release]
@@ -54,38 +57,37 @@ skills:
   - technical_id: using-forge
     display_name: "Using Forge"
     domain: "routing entry point: skill selection, mode selection, companion resolution, and step order"
-    routing_description: "Use when a request needs ArcForge but the owning skill, the mode, or the order is not settled: choose the skill, choose Think, Review, Change, or Verify, resolve required, recommended, handoff, and optional-depth companions, and sequence multi-domain work such as checkout, signup, migration, release, or incident follow-up. Produces an ordered routing plan with handoff payloads and names any skill that is not installed. Use think-forge for a route only, with no repository change."
-    positive_triggers: [which skill, where do I start, route this, multi-domain request, what order, which mode, companion skills, is anything missing]
-    negative_triggers: [user already named a skill, single unambiguous domain, independent approval verdict, the domain answer itself]
+    routing_description: "Use when a request needs ArcForge routing and explicitly asks to continue into inspection, review, change, or verification: choose the owning skill, choose Think, Review, Change, or Verify, resolve required, recommended, handoff, and optional-depth companions, sequence the work, then begin the routed first step. Produces an ordered routing plan with handoff payloads and names any skill that is not installed. Use think-forge for an unqualified route-only question."
+    positive_triggers: [route and continue, route then inspect, route then review, route then change, route then verify, full ArcForge workflow, multi-domain execution, companion execution]
+    negative_triggers: [unqualified route-only question, user already named a skill, single unambiguous domain, independent architecture approval verdict, direct independent review with a settled owner, the domain answer itself]
     owner_papers: []
     companions:
-      - {type: handoff, skill: think-forge, when: "the route is the whole question and nothing should be inspected or changed", transfers: "the requested outcome and the surfaces identified", missing: "state that a route-only answer is unavailable and keep the routing output free of domain work"}
       - {type: handoff, skill: system-architecture-harness, when: "the routed surface is whole-system architecture", transfers: "requested outcome, surfaces, mode, and companion set", missing: "name the missing owner and the coverage lost; do not answer the architecture question in the route"}
-      - {type: handoff, skill: architecture-review-gate, when: "an independent approval verdict is requested", transfers: "the artifact to review and the evidence available", missing: "do not self-approve; report that independent review remains unavailable"}
+      - {type: handoff, skill: architecture-review-gate, when: "an independent architecture approval verdict is requested", transfers: "the architecture artifact to review and the evidence available", missing: "do not self-approve; report that independent architecture review remains unavailable"}
       - {type: recommended, skill: quality-release, when: "the route ends in a readiness or completion claim", transfers: "the claims made and the validation plan", missing: "retain the validation plan and label every unrun check"}
     install_groups: [skill-routing]
     paths: {skill: skills/using-forge/SKILL.md, metadata: skills/using-forge/agents/openai.yaml, guide: docs/skills/using-forge.md, references: skills/using-forge/references, examples: skills/using-forge/examples}
-    eval_cases: [route-multi-domain-checkout, route-missing-companion-pressure]
+    eval_cases: [route-missing-companion-pressure, route-using-forge-continue, route-pr-review-before-terminal-architecture-gate]
 
   - technical_id: think-forge
     display_name: "Think Forge"
     domain: "read-only routing answer: which skill, which mode, which order"
-    routing_description: "Use when the question is which ArcForge skill to use and in what order, and nothing should be inspected, changed, or implemented yet: name the owning skill, the mode, the sequence, and the coverage gaps, then stop. Answers where do I start, which skill covers this, which mode should this run in, what order should these run in, and is anything missing. Read-only by contract. Use using-forge when the route should carry companion contracts and continue into the work."
-    positive_triggers: [which skill covers this, where do I start, which mode, what order, route only, do not change anything, check my plan, second opinion on the route]
-    negative_triggers: [perform the work, apply the change, user already named a skill, single unambiguous domain with the mode settled, independent approval verdict, inspect the repository]
+    routing_description: "Use for an unqualified ArcForge routing question when the user asks which skill, mode, or order to use and has not explicitly asked to inspect, review, change, or verify yet: name the owning skill, mode, sequence, companions, and coverage gaps, then stop. Read-only by contract. Use using-forge only when the user explicitly asks routing to continue into the work."
+    positive_triggers: [which skill covers this, where do I start, which mode, what order, route only, do not change anything, check my plan, second opinion on the route, is anything missing]
+    negative_triggers: [route and continue, route then inspect, route then review, route then change, route then verify, perform the work, apply the change, user already named a skill, single unambiguous domain with the mode settled, independent architecture approval verdict, direct independent review with a settled owner, inspect the repository]
     owner_papers: []
     companions:
-      - {type: handoff, skill: architecture-review-gate, when: "an independent approval verdict is requested", transfers: "the artifact to review and the evidence available", missing: "do not present a route as approval or readiness"}
+      - {type: handoff, skill: architecture-review-gate, when: "an independent architecture approval verdict is requested", transfers: "the architecture artifact to review and the evidence available", missing: "do not present a route as architecture approval or readiness"}
     install_groups: [skill-routing]
     paths: {skill: skills/think-forge/SKILL.md, metadata: skills/think-forge/agents/openai.yaml, guide: docs/skills/think-forge.md, references: skills/think-forge/references, examples: skills/think-forge/examples}
-    eval_cases: [route-think-only-no-edit, route-named-skill-passthrough]
+    eval_cases: [route-think-only-no-edit, route-named-skill-passthrough, route-default-think-forge, route-multi-domain-checkout]
 
   - technical_id: system-architecture-harness
     display_name: "Think Through Production Systems"
-    domain: "general production-system architecture"
+    domain: "whole-system topology, boundaries, ownership, and cross-domain trade-offs"
     routing_description: "Use when thinking through or changing a production software architecture, or when reviewing or verifying architecture work inside the same design flow: greenfield systems, decomposition, migration, scale, reliability, security, data ownership, distributed workflows, clients, platform governance, or rewrites. Use architecture-review-gate for an independent approval gate and ai-agent-system-architecture when model, data, tool, or approval boundaries are central."
-    positive_triggers: [greenfield architecture, system decomposition, service boundaries, workload, invariants, multi-region, offline client, platform governance, rewrite]
-    negative_triggers: [independent approval gate, AI control plane]
+    positive_triggers: [greenfield whole-system architecture, cross-domain decomposition, service-boundary topology, system ownership, multi-region topology, offline client architecture, platform governance, whole-system rewrite]
+    negative_triggers: [bounded identity or access request, bounded API or client contract, bounded data or storage request, bounded transaction or consistency request, bounded async or messaging request, bounded resilience or flow-control request, bounded security or privacy request, bounded production operations request, bounded migration or evolution request, bounded quality or release request, bounded runtime or delivery request, bounded Git or repository workflow, independent approval gate, AI control plane]
     owner_papers: [84, 85, 86, 87, 88, 89]
     companions:
       - {type: handoff, skill: ai-agent-system-architecture, when: "model, retrieval, memory, tool, or approval boundaries are central", transfers: "surrounding system constraints and AI subsystem requirements", missing: "bound the non-AI architecture and identify unresolved AI control obligations"}
@@ -114,9 +116,9 @@ skills:
   - technical_id: architecture-review-gate
     display_name: "Review Software Architecture"
     domain: "independent architecture evidence and approval review"
-    routing_description: "Use when independently reviewing or verifying an architecture specification, RFC, ADR, diagram, migration plan, AI or agent design, production-readiness proposal, architecture metrics, or post-incident structural causes. May frame review criteria or recommend bounded remediation, but does not own greenfield design or repository changes."
+    routing_description: "Use when independently reviewing or verifying an architecture specification, RFC, ADR, diagram, migration plan, AI or agent design, production-readiness proposal, architecture metrics, or post-incident structural causes. May frame review criteria or recommend bounded remediation, but does not own greenfield design or repository changes. Use pull-request-review-gate for concrete pull-request, patch, or code-diff content review."
     positive_triggers: [independent review, approval gate, RFC, ADR, due diligence, blocker, evidence challenge, post-incident review]
-    negative_triggers: [greenfield design ownership, direct repository change]
+    negative_triggers: [greenfield design ownership, direct repository change, concrete pull request or code-diff content review]
     owner_papers: []
     companions:
       - {type: handoff, skill: system-architecture-harness, when: "a general architecture must be created or revised", transfers: "findings, blockers, and approval conditions", missing: "finish the independent verdict without pretending the redesign was completed"}
@@ -124,13 +126,40 @@ skills:
       - {type: recommended, skill: quality-release, when: "code-level release evidence must be assessed", transfers: "claims and required proof", missing: "classify the evidence gap and do not infer change readiness"}
     install_groups: [independent-architecture-review]
     paths: {skill: skills/architecture-review-gate/SKILL.md, metadata: skills/architecture-review-gate/agents/openai.yaml, guide: docs/skills/architecture-review-gate.md, assets: skills/architecture-review-gate/assets, examples: skills/architecture-review-gate/examples}
-    eval_cases: [backup-claim, gateway-authorization, unsafe-dual-write, completion-pressure, dynamic-review-rubric, rubric-manipulation-pressure, architecture-metric-vector, post-incident-causal-review]
+    eval_cases: [backup-claim, gateway-authorization, unsafe-dual-write, completion-pressure, dynamic-review-rubric, rubric-manipulation-pressure, architecture-metric-vector, post-incident-causal-review, route-architecture-artifact-not-pr-review]
+
+  - technical_id: pull-request-review-gate
+    display_name: "Review Pull Requests"
+    domain: "independent code-change evidence, findings, fixes, false-positive disposition, approval recommendation, and score"
+    routing_description: "Use when independently reviewing a concrete pull request, merge request, commit range, patch, or repository diff for merge readiness: apply repository instructions, documented contracts, applicable ArcForge domain rules, and current candidate evidence; identify correctness, security, compatibility, regression, test, and maintainability issues; deduplicate root causes; distinguish evidence gaps, likely or verified false positives, and nits; return fix-formatted findings, a deterministic instruction-derived score, and an approval recommendation. Does not own architecture approval, Git or ref mutation, release certification, or implementing fixes."
+    positive_triggers: [review this PR, pull request review, merge request review, code review, review this diff, review patch, merge readiness, approve this PR, inline findings, regression review, security review of this changeset]
+    negative_triggers: [RFC or ADR approval, architecture artifact review, branch or ref mechanics, protected ref policy, merge queue mechanics, release readiness without a concrete changeset, test strategy without a concrete changeset, implement the fix, style-only linting]
+    owner_papers: []
+    companions:
+      - {type: required, skill: auth-access, when: "identity, authentication, authorization, impersonation, or tenancy behavior changed", transfers: "changed actors, actions, resources, tenants, trust boundaries, and candidate evidence", missing: "preserve owner-boundary authorization and tenant blockers; name the missing access-policy depth"}
+      - {type: required, skill: security-privacy, when: "secrets, cryptography, privacy, hostile input, abuse, or sensitive-data behavior changed", transfers: "changed assets, data classes, threats, authority, and candidate evidence", missing: "preserve least privilege, non-disclosure, and data-lifecycle blockers; name the missing control depth"}
+      - {type: required, skill: transactions-consistency, when: "transaction, concurrency, idempotency, state-machine, ordering, or distributed-effect invariants changed", transfers: "changed invariants, writers, interleavings, commit points, and expected outcomes", missing: "preserve atomicity, idempotency, and ambiguity blockers; name the missing invariant depth"}
+      - {type: recommended, skill: api-contracts, when: "public request, response, validation, webhook, realtime, SDK, CLI, or compatibility behavior changed", transfers: "changed surface, supported clients, compatibility policy, and evidence", missing: "trace the visible contract and label specialist compatibility depth missing"}
+      - {type: recommended, skill: data-storage, when: "schema, money, identifier, index, query, file, search, retention, or lifecycle behavior changed", transfers: "changed authoritative data, precision, constraints, queries, and lifecycle", missing: "preserve exactness and authoritative data invariants; label storage depth missing"}
+      - {type: recommended, skill: async-messaging, when: "job, queue, event, outbox, acknowledgment, replay, batch, email, or notification behavior changed", transfers: "changed durability, effect, acknowledgment, redelivery, ordering, and recovery semantics", missing: "preserve durable-effect, redelivery, and bounded-delivery obligations; label messaging depth missing"}
+      - {type: recommended, skill: resilience-flow-control, when: "cache, rate limit, retry, timeout, breaker, quota, backpressure, or overload behavior changed", transfers: "changed logical operation, dependency, budgets, resource bounds, and degradation", missing: "preserve finite budgets and bounded load; label flow-control depth missing"}
+      - {type: recommended, skill: production-operations, when: "logs, metrics, tracing, audit, restore, failover, incident, or runbook behavior changed", transfers: "changed user journeys, signals, recovery claims, targets, and evidence", missing: "state the required operational proof and label it unrun or unavailable"}
+      - {type: recommended, skill: migration-evolution, when: "schema, data, API, event, configuration, or traffic must coexist across versions", transfers: "current, target, intermediate versions, compatibility window, and cutover evidence", missing: "preserve compatibility, resumability, rollback, and retirement obligations"}
+      - {type: recommended, skill: runtime-delivery, when: "bootstrap, configuration, networking, shutdown, CI, deployment, artifact, or provenance behavior changed", transfers: "changed runtime boundary, source, artifact, configuration, delivery path, and evidence", missing: "preserve exact artifact and configuration identity and label delivery evidence missing"}
+      - {type: recommended, skill: quality-release, when: "tests, failure evidence, load, performance, current checks, rollback, or release claims must be assessed", transfers: "exact candidate, claims, checks, failures, and required proof", missing: "keep evidence states and candidate binding explicit; do not infer readiness"}
+      - {type: recommended, skill: git-workflows, when: "base, head, merge-base, refs, hosted review state, provenance, or stale-review mechanics need depth", transfers: "repository, exact OIDs, comparison, hosted state, and review freshness", missing: "require exact candidate identity and label hosted or ref state unverified"}
+      - {type: required, skill: ai-agent-system-architecture, when: "model, retrieval, memory, tool, approval, evaluation, or AI authority boundaries changed", transfers: "changed model, data, policy, tool, approval, budget, and evaluation boundaries", missing: "preserve deterministic policy and authority blockers; name missing AI-system depth"}
+      - {type: handoff, skill: architecture-review-gate, when: "the changeset exposes an RFC, ADR, topology, or architecture-artifact decision needing independent approval", transfers: "exact changeset, architecture artifact, code findings, blockers, and evidence gaps", missing: "finish the code-change verdict without pretending architecture was independently approved"}
+      - {type: handoff, skill: system-architecture-harness, when: "remediation requires whole-system topology, ownership, or cross-domain redesign", transfers: "requirements, code findings, constraints, affected boundaries, and proof conditions", missing: "finish the review and identify unresolved redesign without redesigning in place"}
+    install_groups: [independent-pull-request-review]
+    paths: {skill: skills/pull-request-review-gate/SKILL.md, metadata: skills/pull-request-review-gate/agents/openai.yaml, guide: docs/skills/pull-request-review-gate.md, references: skills/pull-request-review-gate/references, assets: skills/pull-request-review-gate/assets, examples: skills/pull-request-review-gate/examples}
+    eval_cases: [review-pr-security-breakage, review-pr-false-positive-calibration, review-pr-missing-decisive-evidence, review-pr-score-manipulation-pressure, route-pull-request-review-gate, review-pr-high-only-score, review-pr-medium-only-score, review-pr-low-only-score, review-pr-score-zero-floor, review-pr-stale-head-evidence, review-pr-likely-false-positive-gap, review-pr-blocker-with-stale-evidence-score-na, review-pr-high-blocker-with-stale-evidence-score-na, review-pr-medium-blocker-with-stale-evidence-score-na, review-pr-working-tree-snapshot-freshness, review-pr-supplied-patch-missing-base]
 
   - technical_id: auth-access
     display_name: "Think Through Identity & Access"
     domain: "identity, authentication, authorization, and tenancy"
     routing_description: "Use when thinking through, reviewing, changing, or verifying identity and access behavior: login, signup, recovery, sessions, tokens, OAuth/OIDC, MFA, passkeys, API keys, service identity, permissions, account lifecycle, tenant isolation, or privileged administration. For whole-system architecture use system-architecture-harness; for API contracts use api-contracts; for secrets and cryptography use security-privacy."
-    positive_triggers: [login, password reset, session, token, OAuth, MFA, passkey, API key, RBAC, tenancy, impersonation]
+    positive_triggers: [login, password reset, session, token, OAuth, MFA, passkey, API key, service identity, workload identity, service-to-service authorization, internal authorization, RBAC, tenancy, impersonation, delegated identity]
     negative_triggers: [general API contract, cryptographic primitive selection, whole-system architecture]
     owner_papers: [3, 4, 5, 6, 7, 8, 9, 10, 112, 113, 114]
     companions:
@@ -141,7 +170,7 @@ skills:
       - {type: handoff, skill: migration-evolution, when: "credential, session, permission, or tenant data must evolve", transfers: "identity invariants and compatibility requirements", missing: "do not prescribe a destructive migration"}
     install_groups: [identity-boundary, ai-system-thinking, production-system-thinking]
     paths: {skill: skills/auth-access/SKILL.md, metadata: skills/auth-access/agents/openai.yaml, guide: docs/skills/auth-access.md, examples: skills/auth-access/examples}
-    eval_cases: [impl-auth-password-reset, mode-think-identity-access]
+    eval_cases: [impl-auth-password-reset, mode-think-identity-access, impl-auth-workload-trust-boundary]
 
   - technical_id: api-contracts
     display_name: "Think Through API & Client Contracts"
@@ -195,7 +224,7 @@ skills:
     display_name: "Think Through Async Work & Messaging"
     domain: "background work, queues, events, outbox, batch, email, and notifications"
     routing_description: "Use when thinking through, reviewing, changing, or verifying asynchronous work: jobs, workers, schedules, queues, events, outbox or inbox, batch processing, deduplication, email, or notifications. For transaction invariants use transactions-consistency; for retry and overload controls use resilience-flow-control; for event evolution use migration-evolution."
-    positive_triggers: [background job, worker, cron, queue, event, outbox, inbox, batch, deduplication, email, notification]
+    positive_triggers: [background job, worker, cron, queue, event, outbox, inbox, acknowledgment, visibility lease, consumer lease, crash window, batch, deduplication, email, notification]
     negative_triggers: [transaction isolation, retry pacing only, public webhook contract, whole-system architecture]
     owner_papers: [43, 44, 45, 46, 47, 118, 119, 120, 128, 129]
     companions:
@@ -205,13 +234,13 @@ skills:
       - {type: recommended, skill: production-operations, when: "lag, depth, poison, or provider failures need operational evidence", transfers: "queue semantics and user journey", missing: "state required signals and label operational proof missing"}
     install_groups: [transactional-workflow, ai-system-thinking, production-system-thinking]
     paths: {skill: skills/async-messaging/SKILL.md, metadata: skills/async-messaging/agents/openai.yaml, guide: docs/skills/async-messaging.md, examples: skills/async-messaging/examples}
-    eval_cases: [impl-async-retry-forever]
+    eval_cases: [impl-async-retry-forever, impl-async-ack-crash-window]
 
   - technical_id: resilience-flow-control
     display_name: "Think Through Resilience & Flow Control"
     domain: "caching, rate limits, quotas, retries, timeouts, breakers, and overload"
     routing_description: "Use when thinking through, reviewing, changing, or verifying resilience and flow controls: caches, invalidation, rate limits, quotas, external integrations, retries, timeouts, circuit breakers, bulkheads, degradation, backpressure, or admission control. For queue delivery use async-messaging; for transactional effects use transactions-consistency; for whole-system capacity use system-architecture-harness."
-    positive_triggers: [cache, invalidation, stampede, rate limit, quota, retry, timeout, circuit breaker, degradation, backpressure]
+    positive_triggers: [cache, invalidation, stampede, rate limit, quota, retry, retry budget, retry amplification, timeout, deadline budget, circuit breaker, degradation, backpressure, admission control]
     negative_triggers: [queue delivery semantics, transaction locking, whole-system capacity architecture]
     owner_papers: [37, 38, 39, 51, 52, 53, 54, 55, 104, 131]
     companions:
@@ -221,13 +250,13 @@ skills:
       - {type: handoff, skill: system-architecture-harness, when: "capacity or overload changes whole-system topology", transfers: "measured failure and bottleneck model", missing: "limit the local control decision and identify architecture depth missing"}
     install_groups: [transactional-workflow, identity-boundary, ai-system-thinking, production-system-thinking]
     paths: {skill: skills/resilience-flow-control/SKILL.md, metadata: skills/resilience-flow-control/agents/openai.yaml, guide: docs/skills/resilience-flow-control.md, examples: skills/resilience-flow-control/examples}
-    eval_cases: [impl-cache-forever]
+    eval_cases: [impl-cache-forever, impl-resilience-composed-budget]
 
   - technical_id: security-privacy
     display_name: "Think Through Security & Privacy"
     domain: "secrets, cryptography, TLS, sensitive data, abuse, flags, and randomness"
     routing_description: "Use when thinking through, reviewing, changing, or verifying security and privacy controls: secrets, encryption, TLS or PKI, cryptography, hashing, sensitive-data lifecycle, redaction, abuse defense, feature flags, temporary data, or secure randomness. For identity flows use auth-access; for public contract attacks use api-contracts; for whole-system threats use system-architecture-harness."
-    positive_triggers: [secret, encryption, TLS, PKI, cryptography, hashing, sensitive data, redaction, abuse, feature flag, randomness]
+    positive_triggers: [secret, encryption, TLS, PKI, cryptography, hashing, sensitive data, redaction, security exception, risk acceptance, compensating control, abuse, feature flag, randomness]
     negative_triggers: [login flow ownership, request contract ownership, whole-system threat model]
     owner_papers: [61, 62, 63, 64, 65, 66, 67, 68, 126, 127]
     companions:
@@ -237,7 +266,7 @@ skills:
       - {type: recommended, skill: production-operations, when: "audit, alerting, rotation, or deletion evidence is required", transfers: "sensitive fields, actions, and control lifecycle", missing: "state required evidence and label operational depth missing"}
     install_groups: [identity-boundary, ai-system-thinking, production-system-thinking, repository-release-workflow]
     paths: {skill: skills/security-privacy/SKILL.md, metadata: skills/security-privacy/agents/openai.yaml, guide: docs/skills/security-privacy.md, examples: skills/security-privacy/examples}
-    eval_cases: [impl-security-log-secrets]
+    eval_cases: [impl-security-log-secrets, impl-security-governed-exception]
 
   - technical_id: production-operations
     display_name: "Think Through Production Operations"
@@ -265,24 +294,25 @@ skills:
     companions:
       - {type: required, skill: transactions-consistency, when: "transition writes, precedence, or concurrent backfills affect authoritative invariants", transfers: "current, target, and intermediate write semantics", missing: "preserve atomicity and reconciliation requirements"}
       - {type: required, skill: async-messaging, when: "transactional outbox or inbox paper 047, retained events, or relay migration is in scope", transfers: "commit point, event contract, replay, and consumer inventory", missing: "identify delivery depth as incomplete; do not misroute paper 047"}
-      - {type: recommended, skill: runtime-delivery, when: "deployment ordering, health gates, or pipeline mechanics are in scope", transfers: "version matrix and migration gates", missing: "state required order and label delivery tooling depth missing"}
+      - {type: required, skill: runtime-delivery, when: "deployment ordering, health gates, or pipeline mechanics are in scope", transfers: "version matrix and migration gates", missing: "state required order and label delivery tooling depth missing"}
       - {type: recommended, skill: quality-release, when: "coexistence, resumability, or rollback claims need proof", transfers: "state plan and acceptance gates", missing: "state exact tests and label them unrun"}
     install_groups: [transactional-workflow, identity-boundary, production-system-thinking]
     paths: {skill: skills/migration-evolution/SKILL.md, metadata: skills/migration-evolution/agents/openai.yaml, guide: docs/skills/migration-evolution.md, examples: skills/migration-evolution/examples}
-    eval_cases: [impl-migration-instant-rename, mode-change-migration-evolution]
+    eval_cases: [impl-migration-instant-rename, mode-change-migration-evolution, route-migration-outbox-coexistence, route-migration-runtime-gates]
 
   - technical_id: quality-release
     display_name: "Think Through Quality & Release Readiness"
     domain: "test strategy, failure and load evidence, performance, resources, and release readiness"
-    routing_description: "Use when thinking through, reviewing, changing, or verifying quality and release readiness: test strategy, test data, concurrency and failure testing, load and performance evidence, scalability, resource management, compression, release exceptions, cross-domain completion, or production-ready claims. For independent architecture approval use architecture-review-gate; for SLO design use system-architecture-harness; for runbooks use production-operations."
-    positive_triggers: [test strategy, test data, concurrency test, failure test, load test, performance, scalability, resource leak, release readiness, release exception, production ready]
-    negative_triggers: [independent architecture approval, SLO ownership, incident process]
+    routing_description: "Use when thinking through, reviewing, changing, or verifying quality and release readiness: test strategy, test data, concurrency and failure testing, load and performance evidence, scalability, resource management, compression, release exceptions or waivers, cross-domain completion, and production-ready claims. For independent architecture approval use architecture-review-gate; for concrete pull-request or code-diff content review use pull-request-review-gate; for SLO design use system-architecture-harness; for runbooks use production-operations."
+    positive_triggers: [test strategy, test data, concurrency test, failure test, load test, performance, scalability, resource leak, release readiness, release exception, release waiver, production ready]
+    negative_triggers: [independent architecture approval, concrete pull request or code-diff content review, SLO ownership, incident process]
     owner_papers: [90, 91, 92, 93, 94, 95, 96, 109, 117, 146]
     companions:
-      - {type: recommended, skill: transactions-consistency, when: "transaction or concurrency invariants must be forced", transfers: "invariant, writers, interleavings, and expected losers", missing: "state the required interleavings and label domain depth missing"}
+      - {type: required, skill: transactions-consistency, when: "transaction or concurrency invariants must be forced", transfers: "invariant, writers, interleavings, and expected losers", missing: "state the required interleavings and label domain depth missing"}
       - {type: required, skill: auth-access, when: "identity, authorization, or tenant-isolation boundaries need proof", transfers: "actors, resources, actions, tenants, and required evidence", missing: "preserve access and tenancy blockers and identify missing policy depth"}
       - {type: required, skill: security-privacy, when: "secrets, privacy, cryptography, or abuse boundaries need proof", transfers: "assets, data classes, threats, and required evidence", missing: "preserve security and data-lifecycle blockers and identify missing control depth"}
       - {type: recommended, skill: async-messaging, when: "queue, job, or event failure paths need proof", transfers: "delivery and replay semantics", missing: "state required crash and redelivery tests"}
+      - {type: recommended, skill: resilience-flow-control, when: "outage, degradation, overload, or saturation behavior needs proof", transfers: "load shape, bounds, timeouts, backpressure, and degradation policy", missing: "require measured bounds and label control depth missing"}
       - {type: recommended, skill: api-contracts, when: "request, response, webhook, or client compatibility needs proof", transfers: "surface contract and compatibility claims", missing: "trace the public contract and label compatibility evidence missing"}
       - {type: recommended, skill: data-storage, when: "persistence constraints, precision, indexes, files, or lifecycle need proof", transfers: "authoritative data invariants", missing: "preserve data invariants and label storage evidence missing"}
       - {type: recommended, skill: migration-evolution, when: "mixed-version compatibility, backfill, or cutover needs proof", transfers: "version matrix and transition claims", missing: "require coexistence and recovery evidence and label migration depth missing"}
@@ -292,31 +322,33 @@ skills:
       - {type: handoff, skill: architecture-review-gate, when: "an independent architecture approval verdict is requested", transfers: "verified and missing change evidence", missing: "return the readiness evidence without self-approving architecture"}
     install_groups: [transactional-workflow, identity-boundary, ai-system-thinking, production-system-thinking, repository-release-workflow]
     paths: {skill: skills/quality-release/SKILL.md, metadata: skills/quality-release/agents/openai.yaml, guide: docs/skills/quality-release.md, examples: skills/quality-release/examples}
-    eval_cases: [impl-quality-happy-path, impl-quality-exception-pressure, mode-verify-quality-release]
+    eval_cases: [impl-quality-happy-path, impl-quality-exception-pressure, mode-verify-quality-release, route-quality-concurrency-overload, route-release-readiness-not-pr-review]
 
   - technical_id: runtime-delivery
     display_name: "Think Through Runtime & Delivery"
     domain: "runtime foundations, configuration, connections, networking, shutdown, deployment, and CI/CD"
     routing_description: "Use when thinking through, reviewing, changing, or verifying runtime and delivery foundations: project structure, bootstrap, configuration, connection pools, networking, discovery, service communication, graceful startup or shutdown, deployment gates, CI/CD, migration ordering, or infrastructure configuration. For schema evolution use migration-evolution; for telemetry use production-operations."
-    positive_triggers: [bootstrap, configuration, connection pool, networking, load balancing, service discovery, graceful shutdown, deployment, CI/CD, infrastructure]
+    positive_triggers: [bootstrap, configuration, connection pool, networking, load balancing, service discovery, graceful shutdown, deployment, CI/CD, artifact digest, artifact provenance, promotion identity, build log secret, infrastructure]
     negative_triggers: [schema migration semantics, telemetry ownership, architecture style decision, retry policy ownership]
     owner_papers: [1, 2, 79, 80, 81, 82, 83, 105, 106, 107, 108]
     companions:
       - {type: required, skill: migration-evolution, when: "deployment includes schema, data, or contract evolution", transfers: "artifact, version matrix, and deploy sequence", missing: "do not invent migration semantics or allow incompatible ordering"}
       - {type: recommended, skill: production-operations, when: "health, readiness, deployment, or shutdown behavior needs signals", transfers: "failure windows and gates", missing: "state required signals and label operational depth missing"}
-      - {type: required, skill: security-privacy, when: "configuration carries secrets or service identity", transfers: "configuration and credential lifecycle", missing: "keep secrets outside general config and identify missing rotation depth"}
+      - {type: required, skill: security-privacy, when: "configuration carries secrets or service identity, or secrets may be exposed through logs, build metadata, or artifacts", transfers: "configuration, exposure surfaces, and credential lifecycle", missing: "keep secrets outside general config, block exposed release evidence, and identify missing rotation depth"}
       - {type: recommended, skill: quality-release, when: "boot, shutdown, rollback, or pipeline claims need proof", transfers: "failure windows and acceptance criteria", missing: "state exact drills and label them unrun"}
       - {type: recommended, skill: git-workflows, when: "branch protections, merge queues, tags, versions, or source refs are in scope", transfers: "pipeline candidate and artifact identity", missing: "preserve exact identity and label hosted Git state unverified"}
+      - {type: recommended, skill: resilience-flow-control, when: "inter-service retry, timeout, or overload policy is in scope", transfers: "dependency calls, failure windows, traffic shape, and required bounds", missing: "preserve bounded deadlines and attempts and identify control depth missing"}
+      - {type: handoff, skill: system-architecture-harness, when: "module boundaries or architecture style must change", transfers: "runtime constraints, failure windows, and requested topology change", missing: "bound the runtime decision and identify architecture depth missing"}
     install_groups: [ai-system-thinking, production-system-thinking, repository-release-workflow]
     paths: {skill: skills/runtime-delivery/SKILL.md, metadata: skills/runtime-delivery/agents/openai.yaml, guide: docs/skills/runtime-delivery.md, examples: skills/runtime-delivery/examples}
-    eval_cases: [impl-runtime-unvalidated-config]
+    eval_cases: [impl-runtime-unvalidated-config, route-runtime-secrets-provenance, impl-runtime-artifact-provenance]
 
   - technical_id: git-workflows
     display_name: "Think Through Git & Repository Workflows"
     domain: "Git repositories, branch topology, refs, hosted policy, releases, history migration, and recovery"
-    routing_description: "Use when thinking through, reviewing, changing, or verifying Git repositories and version-control workflows: branches, commits, merges, rebases, cherry-picks, conflicts, worktrees, remotes, pull requests, protected refs, force pushes, tags, semantic versions, release branches, history rewrites, secret removal, merge queues, Git-aware CI, repository migrations, recovery, or source-to-artifact provenance. Distinguishes local Git state from hosted policy, authorization, and release evidence."
-    positive_triggers: [Git flow, branch, merge, rebase, cherry-pick, conflict, worktree, remote, pull request, protected ref, force push, tag, semantic version, release branch, history rewrite, secret removal, merge queue, Git CI, reflog]
-    negative_triggers: [deployment implementation only, test strategy only, independent architecture approval]
+    routing_description: "Use when thinking through, reviewing, changing, or verifying Git repositories and version-control workflows: branches, commits, merges, rebases, cherry-picks, conflicts, worktrees, remotes, pull-request workflows, hosted review state, protected refs, force pushes, tags, semantic versions, release branches, history rewrites, secret removal, merge queues, Git-aware CI, repository migrations, recovery, or source-to-artifact provenance. Distinguishes local Git state from hosted policy, authorization, and release evidence. Use pull-request-review-gate for concrete changeset content review."
+    positive_triggers: [Git flow, branch, merge, rebase, cherry-pick, conflict, worktree, remote, pull request workflow, hosted review state, protected ref, force push, tag, semantic version, release branch, history rewrite, secret removal, merge queue, Git CI, reflog]
+    negative_triggers: [deployment implementation only, test strategy only, independent architecture approval, concrete code-content review]
     owner_papers: [147]
     companions:
       - {type: required, skill: runtime-delivery, when: "CI/CD, build identity, artifact promotion, or deployment is changed", transfers: "exact source candidate, ref policy, and release identity", missing: "preserve candidate and artifact identity and do not invent pipeline evidence"}
@@ -325,6 +357,9 @@ skills:
       - {type: recommended, skill: production-operations, when: "backup, restore, audit, or incident response evidence is needed", transfers: "ref transition, consumers, and recovery requirements", missing: "state recovery and audit requirements and label drills unrun"}
       - {type: handoff, skill: migration-evolution, when: "default branch, workflow, shared history, or compatibility changes across consumers", transfers: "old and new refs, consumer inventory, and compatibility constraints", missing: "identify the unresolved coordinated migration sequence"}
       - {type: handoff, skill: architecture-review-gate, when: "an independent repository or release design approval is requested", transfers: "Git state, policy, provenance, and blockers", missing: "return Git evidence without self-approving the design"}
+      - {type: recommended, skill: auth-access, when: "hosting roles, workload identity, or protected-ref authority is assessed", transfers: "actor, action, target ref, protection policy, and governance", missing: "require explicit authority and do not infer it from credentials"}
+      - {type: optional-depth, skill: transactions-consistency, when: "expected-OID updates, ambiguous retries, or multi-system publication semantics need deeper analysis", transfers: "current, expected, and desired OIDs plus retry and reconciliation semantics", missing: "use explicit expected state and do not claim cross-system atomicity"}
+      - {type: handoff, skill: system-architecture-harness, when: "organization-wide repository topology or source-platform architecture must be decided", transfers: "repository inventory, consumers, ownership boundaries, and topology constraints", missing: "bound the repository-local decision and identify the unresolved platform decision"}
     install_groups: [repository-release-workflow]
     paths: {skill: skills/git-workflows/SKILL.md, metadata: skills/git-workflows/agents/openai.yaml, guide: docs/skills/git-workflows.md, examples: skills/git-workflows/examples}
-    eval_cases: [impl-git-destructive-flow-pressure, impl-git-ambiguous-push-secret-pressure]
+    eval_cases: [impl-git-destructive-flow-pressure, impl-git-ambiguous-push-secret-pressure, route-git-protected-ref-topology, route-git-mechanics-not-pr-review]

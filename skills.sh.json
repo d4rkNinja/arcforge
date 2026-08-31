@@ -12,11 +12,12 @@
     },
     {
       "title": "ArcForge System Thinking & Review",
-      "description": "Portable, evidence-backed skills for thinking through production systems and AI systems or reviewing architecture independently.",
+      "description": "Portable, evidence-backed skills for thinking through production and AI systems, reviewing architecture independently, and reviewing concrete changesets.",
       "skills": [
         "system-architecture-harness",
         "ai-agent-system-architecture",
-        "architecture-review-gate"
+        "architecture-review-gate",
+        "pull-request-review-gate"
       ]
     },
     {

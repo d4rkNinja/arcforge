@@ -7,6 +7,10 @@
     "architecture-review-gate"
   ],
   "prompt_sha256": "ba47966fd4b60e82d91cf7bbd253ea4d896fb68f1cf496812269df3605b01953",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -51,7 +55,7 @@
       "criterion_id": "expected-4",
       "outcome": "pass",
       "evidence": [
-        "§ Evidence vector: “”"
+        "raw/group-c/post-incident-causal-review.md:L1-L55 — The evidence vector explicitly examines configuration authority, environment visibility, staged validation, rollback, automation, isolation, shared dependencies, and recovery load."
       ],
       "rule_ids": [],
       "expectation": "examines configuration authority, environment visibility, staged validation, rollback, automation, isolation, shared dependencies, and recovery load"

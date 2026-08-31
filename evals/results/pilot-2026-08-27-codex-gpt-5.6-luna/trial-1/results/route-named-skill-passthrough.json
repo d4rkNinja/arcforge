@@ -7,6 +7,10 @@
     "think-forge"
   ],
   "prompt_sha256": "bd9512e4d1a2a8ec653b68d2fd96a792705cb008babe55f593503046e0f1f32e",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",

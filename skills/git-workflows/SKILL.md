@@ -1,6 +1,6 @@
 ---
 name: git-workflows
-description: "Use when thinking through, reviewing, changing, or verifying Git repositories and version-control workflows: branches, commits, merges, rebases, cherry-picks, conflicts, worktrees, remotes, pull requests, protected refs, force pushes, tags, semantic versions, release branches, history rewrites, secret removal, merge queues, Git-aware CI, repository migrations, recovery, or source-to-artifact provenance. Distinguishes local Git state from hosted policy, authorization, and release evidence."
+description: "Use when thinking through, reviewing, changing, or verifying Git repositories and version-control workflows: branches, commits, merges, rebases, cherry-picks, conflicts, worktrees, remotes, pull-request workflows, hosted review state, protected refs, force pushes, tags, semantic versions, release branches, history rewrites, secret removal, merge queues, Git-aware CI, repository migrations, recovery, or source-to-artifact provenance. Distinguishes local Git state from hosted policy, authorization, and release evidence. Use pull-request-review-gate for concrete changeset content review."
 ---
 
 # Think Through Git & Repository Workflows
@@ -36,6 +36,7 @@ Use this skill when:
 
 ## When Not to Use
 
+- For findings, fixes, false-positive disposition, and an approval recommendation on the concrete code changes in a pull request, patch, commit range, or diff, use `pull-request-review-gate`. This skill may supply exact ref identity, merge-base, hosted review state, and review-freshness evidence.
 - For deployment pipeline implementation and artifact promotion, also use `runtime-delivery`.
 - For the final production-readiness verdict and current test evidence, also use `quality-release`.
 - For secret rotation, credential lifecycle, cryptographic policy, or untrusted CI boundaries, also use `security-privacy`.

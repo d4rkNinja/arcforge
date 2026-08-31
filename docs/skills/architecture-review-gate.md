@@ -5,7 +5,7 @@ An independent, adversarial review of a design that already exists. It reconstru
 ## Modes
 
 - **Think** clarifies requirements, invariants, risks, alternatives, decisions, and validation paths.
-- **Review** inspects an existing artifact, repository, diff, or operating state and returns evidence-backed findings.
+- **Review** inspects an existing architecture artifact, repository-backed architecture state, or operating state and returns evidence-backed findings.
 - **Change** applies approved decisions and keeps verification outstanding until proof is gathered.
 - **Verify** reports tests, measurements, operational evidence, and residual risks without inventing missing proof.
 
@@ -30,6 +30,8 @@ If no mode is named, the skill infers one and states it. Combined work proceeds 
 
 Review mode is independent: it does not rewrite the design or make fixes unless you explicitly ask for that next step. Think frames the review contract; Change is an explicitly authorized remediation handoff; Verify reassesses fresh evidence.
 
+For line-level findings, fixes, false-positive disposition, scoring, and an approval recommendation on a concrete pull request, patch, commit range, or code diff, use `pull-request-review-gate`. If that changeset exposes an RFC or ADR decision, the architecture artifact can be handed here for a separate architecture verdict.
+
 ## What a run produces
 
 The output follows the active mode: Think returns decisions and open questions; Review returns findings without claiming changes; Change records the approved work and pending proof; Verify returns observed evidence and explicitly labels unrun checks.
@@ -43,6 +45,7 @@ The reviewer reads evidence before conclusions, reconstructs critical flows inde
 ## Works well with
 
 - `system-architecture-harness` and `ai-agent-system-architecture` — designs produced by those skills can be reviewed here;
+- `pull-request-review-gate` — concrete changesets can hand off architecture artifacts that need a separate independent decision;
 - `quality-release` — the code-level sibling for verifying a repository change rather than a design.
 
 ## Try it

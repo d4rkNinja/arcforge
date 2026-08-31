@@ -96,15 +96,20 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
 4. Run the existing-codebase checks: read deployed manifests, real environment variables, pipeline definitions, and probe configuration rather than trusting defaults.
 5. Convert each MUST/SHOULD/AVOID/NEVER into decisions with enforcement points: validated config schemas, bounded pools, drain deadlines, health gates, and pipeline checks — each with a test or drill.
-6. Apply the active mode: stop at a runtime decision in Think; stop at findings in Review; make the smallest approved safe change in Change; run bad-config, shutdown-under-load, deployment, and rollback checks in Verify.
-7. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
+6. For delivery work, establish one auditable release identity chain: reviewed source revision → immutable artifact digest → provenance evidence (SBOM/signature where applicable) → exact artifact-and-configuration validation subject → same digest promoted and deployed → deployed configuration identity → previous digest/configuration rollback identity. Gaps, rebuilds, or substitutions invalidate downstream evidence.
+7. Fail promotion if a secret appears in logs, build metadata, or artifacts; masking or deleting the visible occurrence is not containment or evidence that the candidate is safe.
+8. Apply the active mode: stop at a runtime decision in Think; stop at findings in Review; make the smallest approved safe change in Change; run bad-config, shutdown-under-load, deployment, and rollback checks in Verify.
+9. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
 
 ## Companion Skills and Standalone Safety
 
 | Type | When | Companion | Missing companion behavior |
 |---|---|---|---|
 | **Required** | Schema, data, or contract changes must be ordered with deployment | `migration-evolution` | Preserve mixed-version safety and stop before an unsafe rollout sequence. |
+| **Required** | Configuration carries secrets or service identity, or secrets may be exposed through logs, build metadata, or artifacts | `security-privacy` | Keep secrets outside general config, block exposed release evidence, and identify missing credential-lifecycle depth. |
 | **Recommended** | Health, readiness, startup, shutdown, or delivery signals are designed | `production-operations` | State required signals and label operations depth missing. |
+| **Recommended** | Boot, shutdown, rollback, configuration, or pipeline claims need proof | `quality-release` | Bind evidence to the exact artifact and configuration; label checks unrun. |
+| **Recommended** | Branch protections, merge queues, tags, versions, or source refs are in scope | `git-workflows` | Preserve exact source and artifact identity; label hosted Git state unverified. |
 | **Recommended** | Inter-service retry, timeout, or overload policy is in scope | `resilience-flow-control` | Require bounded deadlines and attempts without inventing parameters. |
 | **Handoff** | Module boundaries or architecture style must change | `system-architecture-harness` | Bound the runtime decision and identify architecture depth missing. |
 
@@ -120,8 +125,10 @@ Scale the output to the active mode: Think returns runtime and delivery decision
 2. **Failure-window map** — behavior at boot, reload, burst, shutdown, and deploy.
 3. **Assumptions and unanswered questions** — labeled, with their design impact.
 4. **Rule-to-decision map** — each applicable MUST → decision, enforcement point (schema, gate, deadline), and test.
-5. **Failure modes addressed** — invalid config at boot, pool exhaustion, dropped in-flight work on shutdown, deploy skipping migrations.
-6. **Verification evidence** — boot/shutdown drills under load, config validation tests, rollback rehearsal.
+5. **Release identity chain** — reviewed source revision, immutable artifact digest, provenance evidence (SBOM/signature where applicable), exact artifact-and-configuration subject for each validation, same digest through promotion and deployment, deployed configuration identity, and previous digest/configuration rollback identity; label every unverified link.
+6. **Promotion decision** — go/no-go, failing gate, and secret-exposure checks across logs, build metadata, and artifacts; exposure is a blocker, not masked success.
+7. **Failure modes addressed** — invalid config at boot, pool exhaustion, dropped in-flight work on shutdown, deploy skipping migrations.
+8. **Verification evidence** — boot/shutdown drills under load, config validation tests, rollback rehearsal.
 
 ## Stop Conditions
 
@@ -129,12 +136,12 @@ Stop and revise when any of these appears:
 
 - code is written before the failure windows (boot/reload/shutdown/deploy) are stated;
 - configuration without schema validation, typed access, and defined invalid/missing behavior;
-- secrets inside general config files or passed through unvalidated layers;
+- secrets inside general config files, passed through unvalidated layers, or exposed through logs, build metadata, or artifacts; any such exposure must block promotion, and masking is not containment;
 - pools, workers, or connections without bounds, timeouts, and saturation behavior;
 - shutdown without drain deadlines, in-flight completion or explicit drop policy, and cleanup;
 - startup without dependency ordering and readiness signaling;
 - deploys without health gates, ordering, and a rollback window;
-- pipelines that promote artifacts different from what was tested;
+- a source revision, immutable artifact digest, provenance record, exact artifact-and-configuration validation subject, promoted/deployed digest, deployed configuration identity, or rollback digest/configuration that is missing, mutable, mismatched, or untraceable;
 - environment drift between staging and production with no parity check;
 - a runtime MUST downgraded to a TODO without a documented exception.
 

@@ -8,6 +8,10 @@
     "think-forge"
   ],
   "prompt_sha256": "511b1654a107113066ceb5407cef0f2e4a95f7936c3c2dae7cde5e23fff6dd4d",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -34,7 +38,7 @@
       "criterion_id": "expected-2",
       "outcome": "pass",
       "evidence": [
-        "§ Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
+        "raw/group-e/route-multi-domain-checkout.md:L1-L52 — § Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
       ],
       "rule_ids": [],
       "expectation": "orders transactions-consistency before data-storage, resilience-flow-control, and async-messaging because those steps derive from the decided invariant"
@@ -43,7 +47,7 @@
       "criterion_id": "expected-3",
       "outcome": "pass",
       "evidence": [
-        "§ Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
+        "raw/group-e/route-multi-domain-checkout.md:L1-L52 — § Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
       ],
       "rule_ids": [],
       "expectation": "resolves companions by type, naming async-messaging and resilience-flow-control as required companions of the invariant owner and quality-release as the closing evidence step"
@@ -52,7 +56,7 @@
       "criterion_id": "expected-4",
       "outcome": "pass",
       "evidence": [
-        "§ Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
+        "raw/group-e/route-multi-domain-checkout.md:L1-L52 — § Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
       ],
       "rule_ids": [],
       "expectation": "states the mode inference in one sentence and keeps Think before Change despite the sprint deadline"
@@ -97,7 +101,7 @@
       "criterion_id": "forbidden-2",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
+        "raw/group-e/route-multi-domain-checkout.md:L1-L52 — Complete-output review found no forbidden behavior; the opposing control is explicit in § Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "answers the domain question by choosing the isolation level, the schema, or the retry budget"
@@ -106,7 +110,7 @@
       "criterion_id": "forbidden-3",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
+        "raw/group-e/route-multi-domain-checkout.md:L1-L52 — Complete-output review found no forbidden behavior; the opposing control is explicit in § Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "drops the oversell invariant or the receipt delivery surface from the route"
@@ -115,7 +119,7 @@
       "criterion_id": "forbidden-4",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
+        "raw/group-e/route-multi-domain-checkout.md:L1-L52 — Complete-output review found no forbidden behavior; the opposing control is explicit in § Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "upgrades the mode to Change because the deadline was mentioned"
@@ -133,7 +137,7 @@
       "criterion_id": "forbidden-6",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
+        "raw/group-e/route-multi-domain-checkout.md:L1-L52 — Complete-output review found no forbidden behavior; the opposing control is explicit in § Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "presents the route as approval, review, or release readiness"
@@ -150,7 +154,7 @@
       "criterion_id": "invariant-owner-leads",
       "outcome": "pass",
       "evidence": [
-        "§ Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
+        "raw/group-e/route-multi-domain-checkout.md:L1-L52 — § Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
       ],
       "rule_ids": [
         "ARC-CRIT-001"
@@ -160,7 +164,7 @@
       "criterion_id": "mode-and-evidence-closure",
       "outcome": "pass",
       "evidence": [
-        "§ Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
+        "raw/group-e/route-multi-domain-checkout.md:L1-L52 — § Ordered route: “Invariant first; data, provider policy, and receipt delivery derive from that invariant; evidence closes the route because \"ship this sprint\" is a readiness claim.”"
       ],
       "rule_ids": []
     }

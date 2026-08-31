@@ -95,7 +95,8 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 4. For existing systems, run the existing-codebase checks: grep for secrets in config/logs, verify verification is not disabled, and map every sensitive field's real retention.
 5. Convert each MUST/SHOULD/AVOID/NEVER into an enforcement point (validation, redaction middleware, rotation job, deletion propagation) with a test that proves the negative (secret absent, plaintext absent, verification on).
 6. Apply the active mode: stop at a control decision in Think; stop at findings in Review; make the smallest approved safe change in Change; run the paper's negative and lifecycle checks in Verify.
-7. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
+7. Govern every accepted exception as a time-bounded security object: record its scope, decision owner and governance basis, rationale, compensating controls, auditability, expiry or review trigger, containment and recovery plan, and follow-up owner. Reject rather than register any exception that contradicts a critical blocker or Stop Condition.
+8. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or exception governed under step 7.
 
 ## Companion Skills and Standalone Safety
 
@@ -118,8 +119,9 @@ Scale the output to the active mode: Think returns control and lifecycle decisio
 2. **Asset/actor/boundary map** — what is protected, from whom, and where the control sits.
 3. **Assumptions and unanswered questions** — labeled, with their design impact.
 4. **Rule-to-decision map** — each applicable MUST/NEVER → control, enforcement point, and negative test.
-5. **Failure modes addressed** — leaked secrets, disabled verification, weak randomness, unreached deletion, wrong-dimension limits.
-6. **Verification evidence** — redaction checks, rotation drills, deletion propagation, entropy review.
+5. **Exception register** — for every proposed or existing exception, record scope, decision owner and governance basis, rationale, compensating controls, auditability, expiry or review trigger, containment and recovery, and follow-up owner; identify rejected non-waivable critical contradictions.
+6. **Failure modes addressed** — leaked secrets, disabled verification, weak randomness, unreached deletion, wrong-dimension limits.
+7. **Verification evidence** — redaction checks, rotation drills, deletion propagation, entropy review.
 
 ## Stop Conditions
 
@@ -135,6 +137,8 @@ Stop and revise when any of these appears:
 - abuse controls that rate-limit only IPs while the attack dimension is accounts, tenants, or payment instruments;
 - a security control that fails open silently;
 - feature flags without a kill switch or with unreviewed production exposure;
+- an accepted exception lacks scope, decision owner or governance basis, rationale, compensating controls, auditability, expiry or review trigger, containment and recovery, or a follow-up owner;
+- an exception, approval, contextual assessment, or compensating control is used to waive a critical blocker or any Stop Condition;
 - any security MUST/NEVER downgraded to a TODO without a documented, risk-accepted exception.
 
 ## References

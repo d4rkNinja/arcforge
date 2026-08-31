@@ -41,7 +41,8 @@ Use this skill when thinking through, reviewing, changing, or verifying:
 
 ## When Not to Use
 
-- Transaction/outbox internals for avoiding dual writes: use `transactions-consistency` (047).
+- Transactional outbox/inbox relay, delivery, and replay behavior from paper 047: use `async-messaging`.
+- Local transaction and commit invariants that keep the business write and outbox insert atomic: use `transactions-consistency`.
 - CI/CD pipeline mechanics and deployment tooling: use `runtime-delivery` (106, 107).
 - Whole-system replatforming or rewrite decisions: use `system-architecture-harness` (references 18).
 - Contract design for new APIs: use `api-contracts`.
@@ -115,12 +116,13 @@ The selected mode is authoritative. Include only applicable fields below; a plan
 
 Scale the output to the active mode: Think returns current, target, and transition decisions; Review returns findings; Change returns the approved migration sequence plus pending proof; Verify returns observed compatibility, reconciliation, cutover, and rollback evidence with unrun checks labeled. A combined flow preserves all four phases.
 
-1. **Papers consulted** — numbers and the sections relied on.
-2. **State plan** — current, target, and intermediate states with version read/write matrices.
-3. **Assumptions and unanswered questions** — labeled, with their design impact.
-4. **Rule-to-decision map** — each applicable MUST → migration step, verification gate, and rollback/roll-forward action.
-5. **Failure modes addressed** — interrupted backfill, mixed-version writes, replayed old events, rollback with newer data.
-6. **Verification evidence** — coexistence tests, resumability drills, count/behavior comparisons, rollback rehearsal.
+1. **Skill and mode** — exact public display name, technical ID, and selected or inferred mode.
+2. **Papers consulted** — numbers and the sections relied on.
+3. **State plan** — current, target, and intermediate states with version read/write matrices.
+4. **Assumptions and unanswered questions** — labeled, with their design impact.
+5. **Rule-to-decision map** — each applicable MUST → migration step, verification gate, and rollback/roll-forward action.
+6. **Failure modes addressed** — interrupted backfill, mixed-version writes, replayed old events, rollback with newer data.
+7. **Verification evidence** — coexistence tests, resumability drills, count/behavior comparisons, rollback rehearsal.
 
 ## Stop Conditions
 

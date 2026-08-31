@@ -5,6 +5,10 @@
   "condition": "skill-enabled",
   "installed_skills": ["replace-with-skill-id"],
   "prompt_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "case_snapshot": {
+    "path": "evals/results/replace-with-run/trial-1/cases.snapshot.json",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
   "runtime": {
     "name": "replace-with-runtime",
     "version": "replace-with-runtime-version",
@@ -13,16 +17,18 @@
   },
   "trial": 1,
   "duration_ms": 0,
-  "status": "inconclusive",
+  "status": "fail",
   "raw_output": {
-    "path": "evals/results/raw/replace-with-output-file.txt",
+    "path": "evals/results/raw/replace-with-run/trial-1/replace-with-output-file.md",
     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
   },
   "criterion_outcomes": [
     {
-      "criterion_id": "replace-with-criterion-id",
-      "outcome": "not-reviewed",
-      "evidence": [],
+      "criterion_id": "replace-with-structured-criterion-id",
+      "outcome": "unclear",
+      "evidence": [
+        "§ Replace-with-exact-heading: “replace with a non-empty exact excerpt from the raw output”"
+      ],
       "rule_ids": []
     }
   ],

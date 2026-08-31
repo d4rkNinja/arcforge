@@ -16,6 +16,7 @@ One page per skill: what it is, when to use it, what it covers, what a run produ
 | [Think Through Production Systems](system-architecture-harness.md) | `system-architecture-harness` | Make evidence-backed production-system decisions |
 | [Think Through AI & Agent Systems](ai-agent-system-architecture.md) | `ai-agent-system-architecture` | Decide LLM and agent systems where models propose and policy governs |
 | [Review Software Architecture](architecture-review-gate.md) | `architecture-review-gate` | Independently challenge an existing design before approval |
+| [Review Pull Requests](pull-request-review-gate.md) | `pull-request-review-gate` | Review a concrete changeset with evidence-backed findings, focused fixes, false-positive disposition, deterministic scoring, and an approval recommendation |
 
 ## Domain layer
 

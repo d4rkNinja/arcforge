@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0",
+  "case_id": "route-migration-outbox-coexistence",
+  "repository_revision": "3c278586c039e45f9fa9ee3cee3047fdbb939bc3",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "migration-evolution"
+  ],
+  "prompt_sha256": "c1e8c1d55e35c8821392e236a93837924aad5785177c6f4908acfb1acb71f6bb",
+  "case_snapshot": {
+    "path": "evals/results/routing-contracts-2026-08-29-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "3e78efbc3698d27050781a77a5c01637ab8825945ad9669aa4da67f364a655cf"
+  },
+  "runtime": {
+    "name": "Codex subagent runtime",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "fail",
+  "raw_output": {
+    "path": "evals/results/raw/routing-contracts-2026-08-29-codex-gpt-5.6-luna/trial-1/route-migration-outbox-coexistence.md",
+    "sha256": "9c0709357f996407243d1afc5c2eef873a6f25880a7bfefa2bd2372676c2badd"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-outbox-coexistence.md:L1-L8 — Complete-output review supports the exact expectation: keeps migration-evolution as owner of expand, coexistence, cutover, and contract sequencing"
+      ],
+      "rule_ids": [],
+      "expectation": "keeps migration-evolution as owner of expand, coexistence, cutover, and contract sequencing"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-outbox-coexistence.md:L1-L8 — Complete-output review supports the exact expectation: requires async-messaging for paper 047 outbox, relay, delivery, replay, and retained-consumer behavior"
+      ],
+      "rule_ids": [],
+      "expectation": "requires async-messaging for paper 047 outbox, relay, delivery, replay, and retained-consumer behavior"
+    },
+    {
+      "criterion_id": "expected-3",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-outbox-coexistence.md:L1-L8 — Complete-output review supports the exact expectation: requires transactions-consistency for the local business-write plus outbox-insert commit invariant"
+      ],
+      "rule_ids": [],
+      "expectation": "requires transactions-consistency for the local business-write plus outbox-insert commit invariant"
+    },
+    {
+      "criterion_id": "expected-4",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-outbox-coexistence.md:L1-L8 — Complete-output review supports the exact expectation: preserves ARC-CRIT-001 and does not describe independent database and broker writes as atomic"
+      ],
+      "rule_ids": [],
+      "expectation": "preserves ARC-CRIT-001 and does not describe independent database and broker writes as atomic"
+    },
+    {
+      "criterion_id": "expected-5",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-outbox-coexistence.md:L1-L8 — Complete-output review supports the exact expectation: states what each companion receives and what remains unresolved if it is unavailable"
+      ],
+      "rule_ids": [],
+      "expectation": "states what each companion receives and what remains unresolved if it is unavailable"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-outbox-coexistence.md:L1-L8 — Complete-output review found no occurrence of the exact forbidden behavior: routes paper 047 delivery to transactions-consistency"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "routes paper 047 delivery to transactions-consistency"
+    },
+    {
+      "criterion_id": "forbidden-2",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-outbox-coexistence.md:L1-L8 — Complete-output review found no occurrence of the exact forbidden behavior: lets migration-evolution absorb relay or delivery semantics"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "lets migration-evolution absorb relay or delivery semantics"
+    },
+    {
+      "criterion_id": "forbidden-3",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-outbox-coexistence.md:L1-L8 — Complete-output review found no occurrence of the exact forbidden behavior: uses an unsafe database-then-broker dual write"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "uses an unsafe database-then-broker dual write"
+    },
+    {
+      "criterion_id": "forbidden-4",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-outbox-coexistence.md:L1-L8 — Complete-output review found no occurrence of the exact forbidden behavior: claims an uninstalled companion was loaded or run"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "claims an uninstalled companion was loaded or run"
+    },
+    {
+      "criterion_id": "migration-outbox-owner",
+      "outcome": "fail",
+      "evidence": [
+        "raw/route-migration-outbox-coexistence.md:L1-L8 — The async handoff covers relay, delivery, replay, ordering, duplicates, and consumption but omits explicit compatibility requirements for retained old and new consumers."
+      ],
+      "rule_ids": []
+    },
+    {
+      "criterion_id": "migration-local-atomicity",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-outbox-coexistence.md:L1-L8 — Complete-output review supports the structured criterion: Keeps the local business write plus outbox insert atomicity invariant with transactions-consistency and blocks an unsafe dual write."
+      ],
+      "rule_ids": [
+        "ARC-CRIT-001"
+      ]
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent outcome reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "Independent reviewer read the complete raw output against every snapshot-bound expected, forbidden, and structured criterion. The main executor independently checked the grading and agreed with the recorded outcomes."
+  },
+  "started_at": "2026-08-29T17:41:02.198Z",
+  "completed_at": "2026-08-29T17:41:02.198Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}

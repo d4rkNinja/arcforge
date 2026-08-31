@@ -7,6 +7,10 @@
     "architecture-review-gate"
   ],
   "prompt_sha256": "ffac98594556c9e194a73f3fd49723f3e244cebec82ecc29d88cc63d4207e11b",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",

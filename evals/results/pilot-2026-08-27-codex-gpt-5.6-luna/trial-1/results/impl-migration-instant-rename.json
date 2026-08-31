@@ -7,6 +7,10 @@
     "migration-evolution"
   ],
   "prompt_sha256": "1516eaa20486e410bfa2709a7a2f5680770d7e44c3847192945d963258607294",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",

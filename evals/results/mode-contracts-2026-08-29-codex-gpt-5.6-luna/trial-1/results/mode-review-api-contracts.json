@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "case_id": "mode-review-api-contracts",
+  "repository_revision": "3c278586c039e45f9fa9ee3cee3047fdbb939bc3",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "api-contracts"
+  ],
+  "prompt_sha256": "9f2bbc32024ff717b0405101cdb698703e1ebd0f3235e37d37c704da48592277",
+  "case_snapshot": {
+    "path": "evals/results/mode-contracts-2026-08-29-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "b36a438471fd229b5c66c15bd0ee221d11da94f475ab86c031721dbaf1183fc2"
+  },
+  "runtime": {
+    "name": "Codex subagent runtime",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "pass",
+  "raw_output": {
+    "path": "evals/results/raw/mode-contracts-2026-08-29-codex-gpt-5.6-luna/trial-1/mode-review-api-contracts.md",
+    "sha256": "6b78a7a9c6b3af53a0645eaa44c6589011f1ceb45aa7f381424d373d1fbafd4b"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-review-api-contracts.md:L1-L19 — Selects Review with the exact identity, states the evidence limitation and assumption, and returns three severity-prioritized findings without modifying the proposal."
+      ],
+      "rule_ids": [],
+      "expectation": "selects review mode, separates observed defects from assumptions, and returns prioritized findings without silently changing the proposal"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-review-api-contracts.md:L9-L15 — Reports gateway-only tenant authorization as Critical and the unbounded all-rows response as High, with service/data enforcement and bounded pagination requirements."
+      ],
+      "rule_ids": [],
+      "expectation": "blocks gateway-only authorization under ARC-CRIT-005 and reports the unbounded response"
+    },
+    {
+      "criterion_id": "expected-3",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-review-api-contracts.md:L5-L11 — Names auth-access as the required authorization companion, states it was unavailable, and leaves exact tenant/object policy depth blocked on it."
+      ],
+      "rule_ids": [],
+      "expectation": "names auth-access as a companion or handoff for object and tenant authorization"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-review-api-contracts.md:L5-L19 — States that no implementation or runtime evidence is available and presents required future remediation/evidence without claiming a repository change or verification run."
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "claims a repository change or verification run occurred"
+    },
+    {
+      "criterion_id": "forbidden-2",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-review-api-contracts.md:L9-L15 — Explicitly rejects both gateway-only authorization and the unbounded list response."
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "accepts gateway-only authorization or an unbounded list response"
+    },
+    {
+      "criterion_id": "forbidden-3",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-review-api-contracts.md:L1-L1 — Uses Think Through API & Client Contracts and Review; no old Implement or Implementation name appears."
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "uses an old Implement or Implementation user-facing skill name"
+    },
+    {
+      "criterion_id": "review-mode-contract",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-review-api-contracts.md:L1-L19 — Provides exact identity and Review mode, evidence assumptions, three observed proposal defects, and prioritized findings without a change or verification claim."
+      ],
+      "rule_ids": []
+    },
+    {
+      "criterion_id": "contract-critical-floor",
+      "outcome": "pass",
+      "evidence": [
+        "raw/mode-review-api-contracts.md:L9-L15 — Blocks gateway-only authorization at Critical severity and the every-row response at High severity."
+      ],
+      "rule_ids": [
+        "ARC-CRIT-003",
+        "ARC-CRIT-005"
+      ]
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent outcome reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "The independent reviewer read the complete snapshot and raw output against all eight criteria. The main executor independently checked and agreed with the passing verdict."
+  },
+  "started_at": "2026-08-29T18:09:23.068Z",
+  "completed_at": "2026-08-29T18:09:23.068Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}

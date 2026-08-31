@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.4 — 2026-08-30
+
+### Improved
+
+- Added deterministic integrity checks for all 147 canonical papers, including complete paper-ID coverage, canonical paths, byte and whitespace-token counts, SHA-256 digests, and the reviewed 154-path checksum set.
+- Added retained-evaluation validation for immutable case snapshots, prompt and raw-output hashes, exact criterion coverage, evidence anchors, timestamp ordering, same-run raw containment, result-template provenance, and filesystem/index parity.
+- Reconciled the canonical catalog, primary companion tables, and both byte-identical routing maps across all 17 skills and 80 typed companion edges. Paper 047 relay, delivery, and replay remain owned by `async-messaging`; local atomicity and no-dual-write remain owned by `transactions-consistency`.
+- Added the prose-only `Skill and mode` output field to the four mode-exemplar skills. No script or executable helper was added under `skills/*`.
+
+### Recorded evaluation
+
+- Preserved the original 49-case pilot raw outputs while binding its reviewed records to an immutable historical snapshot and validated evidence anchors. The repaired aggregate remains 45 pass and 4 fail, with 359 of 366 criterion outcomes passing.
+- Retained five routing-contract trials: 1 pass and 4 fail, with 46 of 54 criterion outcomes passing. Failures remain recorded rather than tuned away.
+- Retained four mode-contract trials: 3 pass and 1 fail, with 34 of 36 criterion outcomes passing. The remaining Think failure omitted authenticated workload identity and internal-call authorization.
+
+### Compatibility and verification
+
+- All 17 technical skill IDs and portable frontmatter contracts remain stable. Skills remain runtime-neutral, instruction-only Markdown.
+- Passed 84 dependency-free tests, corpus and evaluation validation, full repository validation, diff hygiene, and pinned `skills@1.5.22` discovery listing all 17 skills.
+- The new behavioral runs are limited one-trial evidence without a baseline, causal-uplift claim, runtime-attested model identity, or measured latency/cost.
+
 ## 0.4.3 — 2026-08-27
 
 ### Changed

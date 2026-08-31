@@ -3,6 +3,10 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { spawnSync } from "node:child_process";
 
+import { inspectEvaluationIntegrity } from "./lib/evaluation-integrity.mjs";
+import { inspectCatalogContracts } from "./lib/catalog-contracts.mjs";
+import { inspectKnowledgeIntegrity } from "./lib/knowledge-integrity.mjs";
+
 const root = resolve(import.meta.dirname, "..");
 const manifestPath = join(root, "MANIFEST.sha256");
 const failures = [];
@@ -47,6 +51,10 @@ function expectedManifest(files) {
 function checkManifest(files) {
   const expected = expectedManifest(files);
   if (process.argv.includes("--write-manifest")) {
+    if (failures.length > 0) {
+      fail("Refusing to rewrite MANIFEST.sha256 while earlier repository integrity checks are failing.");
+      return;
+    }
     writeFileSync(manifestPath, expected, "utf8");
     console.log(`Wrote MANIFEST.sha256 with ${files.length} entries.`);
     return;
@@ -135,6 +143,32 @@ function checkPaperOwnership(records) {
   }
 }
 
+function checkKnowledgeCorpus() {
+  const result = inspectKnowledgeIntegrity({
+    corpusRoot: join(root, "backend-engineering-knowledge-base"),
+  });
+  for (const failure of result.failures) {
+    fail(`Knowledge corpus: ${failure}`);
+  }
+  return result;
+}
+
+function checkEvaluationEvidence() {
+  const result = inspectEvaluationIntegrity({ root });
+  for (const failure of result.failures) {
+    fail(`Evaluation evidence: ${failure}`);
+  }
+  return result;
+}
+
+function checkCatalogContracts() {
+  const result = inspectCatalogContracts({ root });
+  for (const failure of result.failures) {
+    fail(`Catalog contract: ${failure}`);
+  }
+  return result;
+}
+
 function markdownFiles(path, files = []) {
   for (const entry of readdirSync(path, { withFileTypes: true })) {
     if (entry.name === ".git") continue;
@@ -178,8 +212,11 @@ function checkInternalLinks() {
 
 const files = gitFiles();
 const records = catalogRecords();
+const catalogContracts = checkCatalogContracts();
 checkCatalogAndSkills(records);
 checkPaperOwnership(records);
+const knowledge = checkKnowledgeCorpus();
+const evaluations = checkEvaluationEvidence();
 checkInternalLinks();
 checkManifest(files);
 
@@ -189,4 +226,10 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`Repository validation passed: ${records.length} skills, 147 uniquely owned papers, internal links, and ${files.length} manifest entries.`);
+console.log(
+  `Repository validation passed: ${records.length} skills, 147 uniquely owned papers, `
+  + `${catalogContracts.summary.catalogCompanions} typed companions, `
+  + `${knowledge.paperCount} corpus records, ${knowledge.checksumCount} corpus checksums, `
+  + `${evaluations.summary.caseCount} evaluation cases, ${evaluations.summary.resultCount} results, `
+  + `${evaluations.summary.rawOutputCount} raw outputs, internal links, and ${files.length} manifest entries.`,
+);

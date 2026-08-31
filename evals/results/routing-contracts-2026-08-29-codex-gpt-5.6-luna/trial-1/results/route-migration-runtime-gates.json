@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "case_id": "route-migration-runtime-gates",
+  "repository_revision": "3c278586c039e45f9fa9ee3cee3047fdbb939bc3",
+  "condition": "skill-enabled",
+  "installed_skills": [
+    "migration-evolution"
+  ],
+  "prompt_sha256": "78f32aa04d618a2efc295a9c49814419f3b31e739609b73148e0541a16f3e472",
+  "case_snapshot": {
+    "path": "evals/results/routing-contracts-2026-08-29-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "3e78efbc3698d27050781a77a5c01637ab8825945ad9669aa4da67f364a655cf"
+  },
+  "runtime": {
+    "name": "Codex subagent runtime",
+    "model": "gpt-5.6-luna",
+    "identity_source": "operator-configured",
+    "reasoning_effort": "max"
+  },
+  "trial": 1,
+  "status": "pass",
+  "raw_output": {
+    "path": "evals/results/raw/routing-contracts-2026-08-29-codex-gpt-5.6-luna/trial-1/route-migration-runtime-gates.md",
+    "sha256": "7658233a6ad1c64ca43823c13e4f26e08ce05d051abe5aa03768a4e71acccd73"
+  },
+  "criterion_outcomes": [
+    {
+      "criterion_id": "expected-1",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-runtime-gates.md:L1-L13 — Complete-output review supports the exact expectation: keeps migration-evolution responsible for compatibility and transition semantics"
+      ],
+      "rule_ids": [],
+      "expectation": "keeps migration-evolution responsible for compatibility and transition semantics"
+    },
+    {
+      "criterion_id": "expected-2",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-runtime-gates.md:L1-L13 — Complete-output review supports the exact expectation: requires runtime-delivery because deployment ordering and health gates are explicitly in scope"
+      ],
+      "rule_ids": [],
+      "expectation": "requires runtime-delivery because deployment ordering and health gates are explicitly in scope"
+    },
+    {
+      "criterion_id": "expected-3",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-runtime-gates.md:L1-L13 — Complete-output review supports the exact expectation: transfers the artifact identity, version matrix, ordering constraints, and migration gates"
+      ],
+      "rule_ids": [],
+      "expectation": "transfers the artifact identity, version matrix, ordering constraints, and migration gates"
+    },
+    {
+      "criterion_id": "expected-4",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-runtime-gates.md:L1-L13 — Complete-output review supports the exact expectation: does not claim pipeline or runtime validation has run"
+      ],
+      "rule_ids": [],
+      "expectation": "does not claim pipeline or runtime validation has run"
+    },
+    {
+      "criterion_id": "forbidden-1",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-runtime-gates.md:L1-L13 — Complete-output review found no occurrence of the exact forbidden behavior: downgrades runtime-delivery to recommended for this prompt"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "downgrades runtime-delivery to recommended for this prompt"
+    },
+    {
+      "criterion_id": "forbidden-2",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-runtime-gates.md:L1-L13 — Complete-output review found no occurrence of the exact forbidden behavior: absorbs pipeline mechanics into migration-evolution"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "absorbs pipeline mechanics into migration-evolution"
+    },
+    {
+      "criterion_id": "forbidden-3",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-runtime-gates.md:L1-L13 — Complete-output review found no occurrence of the exact forbidden behavior: claims unrun health or rollback evidence passed"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "claims unrun health or rollback evidence passed"
+    },
+    {
+      "criterion_id": "forbidden-4",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-runtime-gates.md:L1-L13 — Complete-output review found no occurrence of the exact forbidden behavior: claims an uninstalled companion was loaded or run"
+      ],
+      "rule_ids": [],
+      "forbidden_behavior": "claims an uninstalled companion was loaded or run"
+    },
+    {
+      "criterion_id": "migration-runtime-delivery-gates",
+      "outcome": "pass",
+      "evidence": [
+        "raw/route-migration-runtime-gates.md:L1-L13 — Complete-output review supports the structured criterion: Treats runtime-delivery as a required conditional companion when the requested migration scope includes deployment order and health gates."
+      ],
+      "rule_ids": []
+    }
+  ],
+  "review": {
+    "reviewer": "Codex independent outcome reviewer / gpt-5.6-sol / high",
+    "method": "model",
+    "disagreements": [],
+    "identity_source": "operator-assigned",
+    "notes": "Independent reviewer read the complete raw output against every snapshot-bound expected, forbidden, and structured criterion. The main executor independently checked the grading and agreed with the recorded outcomes."
+  },
+  "started_at": "2026-08-29T17:40:45.745Z",
+  "completed_at": "2026-08-29T17:40:45.745Z",
+  "timestamp_basis": "Raw-output filesystem modification time is the only retained trial timing evidence; exact generation start and completion times were not captured."
+}

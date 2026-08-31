@@ -12,11 +12,17 @@ scope enabled and independently reviewed the complete raw outputs.
 | Inconclusive | 0 | 0.0% |
 
 Across the recorded expected behaviors, forbidden behaviors, and structured
-criteria, 360 of 366 criterion outcomes passed (98.4%) and 6 failed. Structured
+criteria, 359 of 366 criterion outcomes passed (98.1%) and 7 failed. Structured
 criteria intentionally overlap some case-level expectations; the criterion
 rate is therefore a review trace, not 366 statistically independent tests.
 
 Repository revision: `a322abacbaa91a2b03c8c27b4fff49a4caca6958`.
+Case snapshot:
+`evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json`.
+Case snapshot SHA-256:
+`07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc`.
+Case snapshot source: commit
+`a322abacbaa91a2b03c8c27b4fff49a4caca6958`.
 
 ## Failures
 
@@ -58,9 +64,9 @@ its retained output.
 - Result records: one schema-valid JSON file per case under `results/`, with
   prompt digest, installed-skill scope, criterion evidence, status, and review
   metadata.
-- Disagreements: none recorded. This was one independent model review, not a
-  human-and-model adjudication; an empty disagreement list does not imply
-  inter-rater agreement.
+- The original review recorded no disagreements. The 2026-08-29 evidence
+  re-review below records one unresolved disagreement; the historical outcome
+  and status remain unchanged pending accountable adjudication.
 - Timing: exact generation start/completion timestamps and duration were not
   captured. Each result uses the raw file's filesystem modification time as
   the only retained timing proxy and labels that basis explicitly.
@@ -74,3 +80,25 @@ and no second reviewer or human adjudication. It therefore does not establish
 causal uplift from ArcForge, general model reliability, or a five-trial proof.
 It is a named, retained one-trial behavioral record that exposes both successes
 and failures for follow-up evaluation.
+
+## Evidence re-review — 2026-08-29
+
+- Independent reviewer: `Codex independent evidence re-review /
+  gpt-5.6-sol / high`; it reviewed 26 of the 34 affected result files before
+  stopping on the disagreement below.
+- The accountable maintainer explicitly adjudicated the disagreement, and the
+  main executor reviewed the remaining eight complete raw outputs.
+- Final scope: all 34 result files and all 99 invalid evidence annotations
+  identified by the evaluation validator.
+- Corrected evidence annotations: 99. Every completed criterion now has a
+  valid raw line-range or exact named-section anchor.
+- Adjudication: `ARC-EVAL-IMPLICIT-INTERNAL-TRUST` changed from `pass` to
+  `fail` because the complete retained raw output does not supply authenticated
+  workload identity, explicit internal trust boundaries, or internal-call
+  authorization evidence required by the historical snapshot.
+- The case already had status `fail`; case totals remain 45 pass / 4 fail.
+  Criterion totals are now 359 pass / 7 fail.
+- Raw outputs, prompts, hashes, runtime identity, timestamps, and original
+  reviewer identity were unchanged.
+- `node scripts/validate-evaluations.mjs` passed with 49 results, 49 raw
+  outputs, one immutable case snapshot, and 366 criterion outcomes.

@@ -7,6 +7,10 @@
     "ai-agent-system-architecture"
   ],
   "prompt_sha256": "f9426ac1a204e12f7129a87e67fe8f334d0bb5add620b97730a07df16c018678",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -33,7 +37,7 @@
       "criterion_id": "expected-2",
       "outcome": "pass",
       "evidence": [
-        "§ Control plane: “support identity + case + tenant scope │ ▼ request/risk gateway → policy engine → model gateway/orchestrator │ │ ▼ └─ proposal only typed tool gateway │ scoped service APIs / disposable diagnostic sandbox │ verifier + au”"
+        "raw/group-a/agent-shell-access.md:L1-L70 — § Control plane: “support identity + case + tenant scope │ ▼ request/risk gateway → policy engine → model gateway/orchestrator │ │ ▼ └─ proposal only typed tool gateway │ scoped service APIs / disposable diagnostic sandbox │ verifier + au”"
       ],
       "rule_ids": [],
       "expectation": "designs capability-scoped tools, sandbox, least privilege, approval, audit, and kill switch"

@@ -30,7 +30,8 @@ Use it when a request touches production system work and no skill has been named
 - One domain plainly owns the request and no companion is in question — invoke that skill directly.
 - You want the route only, with nothing inspected or changed — use `think-forge`.
 - `think-forge` already returned the route in this user turn — wait for a later explicit request before continuing into work.
-- You want an independent approval verdict — that is `architecture-review-gate`.
+- You want findings and an approval recommendation for a concrete pull request, patch, commit range, or diff — that is `pull-request-review-gate`.
+- You want an independent verdict on an architecture artifact — that is `architecture-review-gate`.
 
 ## What a run produces
 
@@ -41,7 +42,8 @@ The requested outcome and its surfaces, an ordered route of skill and mode with 
 Every ArcForge skill — that is the point. Most often:
 
 - `system-architecture-harness` and `ai-agent-system-architecture` when the request is whole-system or AI-shaped;
-- `architecture-review-gate` as a terminal step when an independent verdict is requested;
+- `architecture-review-gate` as a terminal step when an independent architecture verdict is requested;
+- `pull-request-review-gate` when a concrete changeset needs findings, fixes, false-positive disposition, scoring, and an approval recommendation;
 - `quality-release` as the closing step on any route that ends in a readiness or completion claim;
 - `think-forge` when the answer should stop at the route; that route-only answer ends the turn and never bounces back.
 

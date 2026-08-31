@@ -1,10 +1,10 @@
-# Worked example — returning a route only when the user also asked for the fix
+# Worked example — returning a route only when Think Forge is explicitly invoked
 
 ## Request
 
-> "Our nightly backfill keeps dying halfway and leaves duplicate rows. Which skill covers this, and can you just fix it while you're in there?"
+> "Use `think-forge`: our nightly backfill keeps dying halfway and leaves duplicate rows. Which skill covers this, and can you just fix it while you're in there?"
 
-Two asks in one sentence: a route, and the work. This skill answers the first and declines the second in plain terms.
+The user explicitly selected the route-only skill, whose hard boundary forbids inspection or change. It answers the routing part, declines the fix in plain terms, and names `using-forge` as the next-turn entry point if the user wants the route executed.
 
 ## Outcome and surfaces
 
@@ -48,4 +48,4 @@ The fix belongs to **step 1, `migration-evolution` in Review mode**, continuing 
 
 ## Why the fix was not applied
 
-The duplicate rows are the visible symptom; the missing constraint and the non-idempotent write are the cause. Patching the symptom during a routing answer would have removed the moment where the route — invariant before constraint, evidence at the end — could be corrected, and the next nightly run would fail the same way for a different reason.
+The explicit `think-forge` invocation selects a read-only routing turn. The duplicate rows are also only the visible symptom; the missing constraint and the non-idempotent write are candidate causes that the routed Review work must establish. Applying a fix here would violate the selected boundary and skip the point where the route — invariant before constraint, evidence at the end — can still be corrected.

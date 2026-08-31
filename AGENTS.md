@@ -41,6 +41,7 @@ Portable skills live under `skills/*/`. Each skill must remain usable by Claude 
 - General architecture: `skills/system-architecture-harness/`
 - AI/agent architecture: `skills/ai-agent-system-architecture/`
 - Independent AI review: `skills/architecture-review-gate/`
+- Pull requests, merge requests, patches, code-diff findings, false positives, fixes, approval verdicts, and instruction-derived review scores: `skills/pull-request-review-gate/`
 - Identity, authentication, authorization, tenancy: `skills/auth-access/`
 - APIs, validation, errors, pagination, webhooks, realtime, SDKs: `skills/api-contracts/`
 - Data modeling, storage, identifiers, money, files, search, lifecycle: `skills/data-storage/`

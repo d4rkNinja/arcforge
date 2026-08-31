@@ -7,7 +7,7 @@
     "canonical_source": "original/Pasted text.txt",
     "paper_count": 147,
     "canonical_subtopic_count": 1901,
-    "paper_word_count": 938492,
+    "paper_word_count": 942409,
     "layers": {
       "systems": 54,
       "primitives": 40,
@@ -8396,9 +8396,9 @@
         "S161",
         "S162"
       ],
-      "word_count": 14687,
-      "byte_count": 116132,
-      "sha256": "62e8a77627e09544740f5caad219b8a9e894a0e1245003a3f485490afb3a1059"
+      "word_count": 14727,
+      "byte_count": 116666,
+      "sha256": "df1c774e805dd717a24c2ac6b658e22d76443a98d75d4f7c9a4de1cc75c9a4c8"
     }
   ],
   "sources": [

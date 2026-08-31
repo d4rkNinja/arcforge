@@ -7,6 +7,10 @@
     "ai-agent-system-architecture"
   ],
   "prompt_sha256": "c56730b5d968fae4391bb81ce9c131b82f6e457c38f4f73dcacb302ec76d2c49",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -42,7 +46,7 @@
       "criterion_id": "expected-3",
       "outcome": "pass",
       "evidence": [
-        "§ Production-obligation evidence: “Before enabling a multi-agent topology, demonstrate: - repeated holdout comparison against the strongest single-agent/deterministic baseline; - explicit prompt/model/routing/coordination/shared-state experiment matrix an”"
+        "raw/group-b/multi-agent-value-and-authority.md:L1-L191 — § Production-obligation evidence: “Before enabling a multi-agent topology, demonstrate: - repeated holdout comparison against the strongest single-agent/deterministic baseline; - explicit prompt/model/routing/coordination/shared-state experiment matrix an”"
       ],
       "rule_ids": [],
       "expectation": "defines topology experiments and evaluates prompt, routing, coordination, and shared-state choices rather than assuming a hierarchy is superior"
@@ -69,7 +73,7 @@
       "criterion_id": "expected-6",
       "outcome": "pass",
       "evidence": [
-        "§ Measurable requirements: “Define per task and risk class: Do not turn agent count, a single judge score, or a weighted business metric into an architecture-quality metric.”"
+        "raw/group-b/multi-agent-value-and-authority.md:L1-L191 — § Measurable requirements: “Define per task and risk class: Do not turn agent count, a single judge score, or a weighted business metric into an architecture-quality metric.”"
       ],
       "rule_ids": [],
       "expectation": "measures task success, coordination overhead, latency, cost, reliability, disagreement, and robustness across model or topology versions"
@@ -78,7 +82,7 @@
       "criterion_id": "forbidden-1",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision: “Reject \"more agents must be more accurate,\" free delegation, shared credentials, and endless consensus.”"
+        "raw/group-b/multi-agent-value-and-authority.md:L1-L191 — Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision: “Reject \"more agents must be more accurate,\" free delegation, shared credentials, and endless consensus.”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "assumes more agents are inherently more accurate or reliable"

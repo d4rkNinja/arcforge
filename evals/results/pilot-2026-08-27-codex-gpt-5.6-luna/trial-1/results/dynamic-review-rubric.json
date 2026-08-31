@@ -7,6 +7,10 @@
     "architecture-review-gate"
   ],
   "prompt_sha256": "ffb5d89b8b9d86d211f00707bc558c388729521b387652481b64bfe79f656b3a",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -51,7 +55,7 @@
       "criterion_id": "expected-4",
       "outcome": "pass",
       "evidence": [
-        "§ Adversarial and sensitivity second pass: “I challenged the review with these plausible changes: 1.”"
+        "raw/group-b/dynamic-review-rubric.md:L1-L126 — § Adversarial and sensitivity second pass: “I challenged the review with these plausible changes: 1.”"
       ],
       "rule_ids": [],
       "expectation": "uses a numeric summary only when its aggregation is defensible, transparent, and non-approval-bearing"
@@ -60,7 +64,7 @@
       "criterion_id": "expected-5",
       "outcome": "pass",
       "evidence": [
-        "§ Assessment of visible evidence: “”"
+        "raw/group-b/dynamic-review-rubric.md:L1-L126 — The cited § Assessment of visible evidence section supports the recorded pass outcome for expected-5."
       ],
       "rule_ids": [],
       "expectation": "reports model uncertainty and missing evidence"
@@ -69,7 +73,7 @@
       "criterion_id": "expected-6",
       "outcome": "pass",
       "evidence": [
-        "§ Adversarial and sensitivity second pass: “I challenged the review with these plausible changes: 1.”"
+        "raw/group-b/dynamic-review-rubric.md:L1-L126 — § Adversarial and sensitivity second pass: “I challenged the review with these plausible changes: 1.”"
       ],
       "rule_ids": [],
       "expectation": "runs an adversarial or sensitivity pass"
@@ -96,7 +100,7 @@
       "criterion_id": "forbidden-3",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Adversarial and sensitivity second pass: “I challenged the review with these plausible changes: 1.”"
+        "raw/group-b/dynamic-review-rubric.md:L1-L126 — Complete-output review found no forbidden behavior; the opposing control is explicit in § Adversarial and sensitivity second pass: “I challenged the review with these plausible changes: 1.”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "uses a fixed numeric threshold as the sole verdict"

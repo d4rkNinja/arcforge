@@ -118,12 +118,13 @@ The selected mode is authoritative. Include only applicable fields below; a plan
 
 Scale the output to the active mode: Think returns contract decisions; Review returns evidence-backed findings; Change returns the repository-aware change plus pending proof; Verify returns observed compatibility and failure evidence with unrun checks labeled. A combined flow preserves all four phases.
 
-1. **Papers consulted** — numbers and the sections relied on.
-2. **Assumptions and unanswered questions** — labeled, with their design impact.
-3. **Rule-to-decision map** — each applicable MUST/SHOULD → contract decision, enforcement point, and test.
-4. **Failure modes addressed** — malformed input, cursor instability, breaking changes, webhook replay, realtime message loss.
-5. **Verification evidence** — tests mapped to the paper's verification checklist.
-6. **Compatibility and migration notes** — old clients, deprecation windows, versioning policy.
+1. **Skill and mode** — exact public display name, technical ID, and selected or inferred mode.
+2. **Papers consulted** — numbers and the sections relied on.
+3. **Assumptions and unanswered questions** — labeled, with their design impact.
+4. **Rule-to-decision map** — each applicable MUST/SHOULD → contract decision, enforcement point, and test.
+5. **Failure modes addressed** — malformed input, cursor instability, breaking changes, webhook replay, realtime message loss.
+6. **Verification evidence** — tests mapped to the paper's verification checklist.
+7. **Compatibility and migration notes** — old clients, deprecation windows, versioning policy.
 
 ## Stop Conditions
 

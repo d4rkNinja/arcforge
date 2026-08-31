@@ -1,6 +1,6 @@
 ---
 name: quality-release
-description: "Use when thinking through, reviewing, changing, or verifying quality and release readiness: test strategy, test data, concurrency and failure testing, load and performance evidence, scalability, resource management, compression, release exceptions or waivers, cross-domain completion, and production-ready claims. For independent architecture approval use architecture-review-gate; for SLO design use system-architecture-harness; for runbooks use production-operations."
+description: "Use when thinking through, reviewing, changing, or verifying quality and release readiness: test strategy, test data, concurrency and failure testing, load and performance evidence, scalability, resource management, compression, release exceptions or waivers, cross-domain completion, and production-ready claims. For independent architecture approval use architecture-review-gate; for concrete pull-request or code-diff content review use pull-request-review-gate; for SLO design use system-architecture-harness; for runbooks use production-operations."
 ---
 
 # Think Through Quality & Release Readiness
@@ -43,6 +43,7 @@ Use this skill when:
 ## When Not to Use
 
 - Independent architecture review of a proposal: use `architecture-review-gate`.
+- Findings, fixes, false-positive disposition, and an approval recommendation for a concrete pull request, patch, or code diff: use `pull-request-review-gate`. This skill may supply candidate-bound test and release evidence to that review.
 - SLO/error-budget definition and SLI selection: use `system-architecture-harness` / `production-operations` (057).
 - Runbooks and incident process: use `production-operations` (138, 139).
 - Architecture-level capacity modeling: use `system-architecture-harness`.
@@ -139,9 +140,9 @@ Deadlines, sunk cost, requester seniority, or a bare waiver never change the ver
 | **Required** | Concurrency invariants, duplicate effects, or ambiguous outcomes are tested | `transactions-consistency` | Preserve the invariant and require forced interleavings; do not invent expected semantics. |
 | **Required** | Identity, authorization, or tenant-isolation boundaries are exercised | `auth-access` | Preserve actor, resource, action, and tenancy invariants; do not infer safety from happy-path tests. |
 | **Required** | Secrets, privacy, cryptography, or abuse boundaries are exercised | `security-privacy` | Preserve the security and data-lifecycle blockers; do not invent control evidence. |
-| **Recommended** | Queue or worker failure drills are in scope | `async-messaging` | State the required delivery scenarios and label domain depth missing. |
+| **Recommended** | Queue, job, event, or worker failure paths need proof | `async-messaging` | State the required delivery scenarios and label domain depth missing. |
 | **Recommended** | Outage, degradation, or overload claims are in scope | `resilience-flow-control` | Require measured bounds and label control depth missing. |
-| **Recommended** | Request or client compatibility is affected | `api-contracts` | Trace the public contract and label compatibility evidence missing. |
+| **Recommended** | Request, response, webhook, or client compatibility is affected | `api-contracts` | Trace the public contract and label compatibility evidence missing. |
 | **Recommended** | Persistence constraints, precision, indexes, files, or lifecycle is affected | `data-storage` | Preserve authoritative data invariants and label storage evidence missing. |
 | **Recommended** | Mixed-version compatibility, backfill, or cutover is affected | `migration-evolution` | Require coexistence and rollback/roll-forward evidence; do not infer migration safety. |
 | **Recommended** | Configuration, artifact promotion, shutdown, or deployment is affected | `runtime-delivery` | Bind evidence to the exact artifact/configuration and label delivery checks unrun. |
@@ -157,14 +158,15 @@ The selected mode is authoritative. Include only applicable fields below; a plan
 
 Scale the output to the active mode: Think returns a verification strategy; Review returns evidence gaps and findings; Change returns test or release-gate changes plus pending proof; Verify returns only observed results and explicitly labels every unrun check. A combined flow preserves all four phases.
 
-1. **Verdict and evidence disclosure** — READY, CONDITIONAL, BLOCKED, or INSUFFICIENT EVIDENCE; exact subject and evidence states.
-2. **Papers consulted** — numbers and the sections relied on.
-3. **Scope and boundary closure** — touched paths, sibling skills/papers, owners, enforcement points, evidence, and unresolved handoffs.
-4. **Claims and evidence map** — each claim → executed result or explicit planned, claimed, unavailable, or contradicted state.
-5. **Workload/failure model** — shapes, targets, and interleavings the tests force.
-6. **Rule-to-decision map** — each applicable MUST/SHOULD/AVOID/NEVER → test or gate with pass/fail criteria.
-7. **Exception register** — governed fields above; distinguish risk acceptance from evidence and verdict.
-8. **Checklist result and gaps** — paper 146 walked; blockers, missing evidence, and bounded follow-ups separated.
+1. **Skill and mode** — exact public display name, technical ID, and selected or inferred mode.
+2. **Verdict and evidence disclosure** — READY, CONDITIONAL, BLOCKED, or INSUFFICIENT EVIDENCE; exact subject and evidence states.
+3. **Papers consulted** — numbers and the sections relied on.
+4. **Scope and boundary closure** — touched paths, sibling skills/papers, owners, enforcement points, evidence, and unresolved handoffs.
+5. **Claims and evidence map** — each claim → executed result or explicit planned, claimed, unavailable, or contradicted state.
+6. **Workload/failure model** — shapes, targets, and interleavings the tests force.
+7. **Rule-to-decision map** — each applicable MUST/SHOULD/AVOID/NEVER → test or gate with pass/fail criteria.
+8. **Exception register** — governed fields above; distinguish risk acceptance from evidence and verdict.
+9. **Checklist result and gaps** — paper 146 walked; blockers, missing evidence, and bounded follow-ups separated.
 
 ## Stop Conditions
 

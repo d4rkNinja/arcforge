@@ -92,10 +92,12 @@ Use the domain workflow as shared gates, then branch by the selected mode:
 1. Name the failure being defended against and the user journey it protects; select primary papers (a third-party checkout call touches 051 + 053 + 052 + 054).
 2. Apply the staged loading contract above; do not turn a touched boundary into a full read of every owner paper.
 3. Answer the paper's pre-implementation questions; label autonomous assumptions and their impact.
-4. For existing controls, run the existing-codebase checks: measure actual call patterns, current limits, and what happens today when the dependency is down.
-5. Convert each MUST/SHOULD/AVOID/NEVER into bounded decisions with explicit semantics (window, scope, thresholds, fail-open/closed) and failure-injection tests.
-6. Apply the active mode: stop at a control decision in Think; stop at findings in Review; make the smallest approved safe change in Change; run outage, stampede, synchronized-expiry, and retry-storm checks in Verify.
-7. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
+4. For existing controls, trace one logical operation across client, proxy, service, SDK, and worker layers; inventory every deadline, timeout, retry, queue, admission gate, and concurrency limit, and observe what happens when the dependency is down.
+5. Define one end-to-end deadline and retry budget for the logical operation; allocate smaller per-hop/per-attempt budgets from remaining time, propagate cancellation, name the retry owner at each boundary, and calculate maximum call amplification across the full path.
+6. Define bounded admission, queue, and concurrency per constrained resource; state what is rejected or shed when full, the explicit unavailable or degraded behavior, and its correctness, authorization, and recovery guarantees.
+7. Convert each MUST/SHOULD/AVOID/NEVER into bounded decisions with explicit semantics (window, scope, thresholds, fail-open/closed) and failure-injection tests.
+8. Apply the active mode: stop at a control decision in Think; stop at findings in Review; make the smallest approved safe change in Change; run outage, deadline-exhaustion, stacked-retry, saturation, shedding, and degradation checks in Verify.
+9. Before completion, re-scan the normative lists and stop if any rule lacks a decision, test, or documented exception.
 
 ## Companion Skills and Standalone Safety
 
@@ -115,17 +117,19 @@ The selected mode is authoritative. Include only applicable fields below; a plan
 Scale the output to the active mode: Think returns control semantics and bounds; Review returns findings; Change returns the repository-aware change plus pending proof; Verify returns observed failure and overload evidence with unrun checks labeled. A combined flow preserves all four phases.
 
 1. **Papers consulted** — numbers and the sections relied on.
-2. **Defense map** — each named failure → mechanism, bounds, and fallback behavior.
+2. **Logical-operation budget** — each defended failure with one end-to-end deadline/retry budget, per-hop/per-attempt allocation from remaining time, cancellation propagation, retry owner, maximum call amplification, and ambiguous-outcome handling.
 3. **Assumptions and unanswered questions** — labeled, with their design impact.
 4. **Rule-to-decision map** — each applicable MUST/SHOULD → control parameters, enforcement point, and failure-injection test.
-5. **Failure modes addressed** — retry storms, stampedes, synchronized expiry, provider outage, unbounded backlog.
-6. **Verification evidence** — outage drills, overload tests, and degradation-mode checks.
+5. **Flow-control contract and failure modes** — admission, queue, and concurrency bounds; explicit reject, shed, unavailable, or degraded behavior; retry storms, stampedes, synchronized expiry, provider outage, and backlog saturation.
+6. **Verification evidence** — outage, deadline-exhaustion, multi-layer retry amplification, saturation, shedding, and degradation-mode checks.
 
 ## Stop Conditions
 
 Stop and revise when any of these appears:
 
 - code is written before the defended failure is named;
+- a logical operation lacks one end-to-end deadline/retry budget with per-hop/per-attempt allocations from remaining time and propagated cancellation;
+- retries are independently stacked, or retry ownership and maximum call amplification are not explicit and bounded;
 - a retry without a cap, deadline, backoff with jitter, and idempotent effects;
 - a remote call without a timeout, or timeouts that do not compose into an end-to-end deadline;
 - a circuit breaker with no fallback or degraded mode behind it;
@@ -134,7 +138,8 @@ Stop and revise when any of these appears:
 - a rate limiter with no stated fail-open/fail-closed decision or distributed-awareness analysis;
 - quotas enforced only client-side or without reservation for concurrent use;
 - synchronized expiry or lockstep refresh with no jitter;
-- unbounded concurrency, queue depth, or fan-out defended only by autoscaling;
+- admission, concurrency, queue depth, or fan-out is unbounded or defended only by autoscaling;
+- saturation has no explicit reject, shed, unavailable, or safe degraded behavior;
 - degradation that silently changes correctness or authorization semantics;
 - any resilience MUST downgraded to a TODO without a documented exception.
 

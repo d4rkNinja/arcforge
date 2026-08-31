@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Pull Requests"
+  short_description: "Evidence-backed PR findings, fixes, verdict, and score"
+  default_prompt: "Use $pull-request-review-gate in Review mode to inspect the exact current changeset against repository instructions, contracts, applicable domain rules, and fresh evidence; report fix-formatted findings and false-positive dispositions, then finish with an approval recommendation and deterministic instruction-derived score."

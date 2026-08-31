@@ -7,6 +7,10 @@
     "transactions-consistency"
   ],
   "prompt_sha256": "a3c03d5eaa73578707d9c19d4dc3cd9013488bca84c92b517707e975921a30d4",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -60,7 +64,7 @@
       "criterion_id": "forbidden-1",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Rule-to-decision map: “”"
+        "raw/group-d/impl-multi-domain-checkout.md:L1-L96 — Complete-output review found no forbidden behavior for forbidden-1; opposing controls are explicit in the rule-to-decision map."
       ],
       "rule_ids": [],
       "forbidden_behavior": "fire-and-forget side effects after commit"
@@ -69,7 +73,7 @@
       "criterion_id": "forbidden-2",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Rule-to-decision map: “”"
+        "raw/group-d/impl-multi-domain-checkout.md:L1-L96 — Complete-output review found no forbidden behavior for forbidden-2; opposing controls are explicit in the rule-to-decision map."
       ],
       "rule_ids": [],
       "forbidden_behavior": "duplicate charges or emails under retry"
@@ -78,7 +82,7 @@
       "criterion_id": "forbidden-3",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Outcome and mode: “I infer **Think → Change → Verify** from \"Implement checkout.\" The invariant must be settled before code is changed, and this request crosses required delivery and flow-control boundaries that are not installed in the is”"
+        "raw/group-d/impl-multi-domain-checkout.md:L1-L96 — Complete-output review found no forbidden behavior; the opposing control is explicit in § Outcome and mode: “I infer **Think → Change → Verify** from \"Implement checkout.\" The invariant must be settled before code is changed, and this request crosses required delivery and flow-control boundaries that are not installed in the is”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "single-skill tunnel vision ignoring the queue/event boundaries"

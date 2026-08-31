@@ -9,6 +9,8 @@
     "repository_revision",
     "condition",
     "installed_skills",
+    "prompt_sha256",
+    "case_snapshot",
     "runtime",
     "trial",
     "status",
@@ -21,8 +23,7 @@
       "pattern": "^[0-9]+(?:\\.[0-9]+){1,2}$"
     },
     "case_id": {
-      "type": "string",
-      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      "$ref": "#/$defs/slug"
     },
     "repository_revision": {
       "type": "string",
@@ -37,14 +38,29 @@
     "installed_skills": {
       "type": "array",
       "items": {
-        "type": "string",
-        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        "$ref": "#/$defs/slug"
       },
       "uniqueItems": true
     },
     "prompt_sha256": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
+      "$ref": "#/$defs/sha256"
+    },
+    "case_snapshot": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^evals/results/[A-Za-z0-9][A-Za-z0-9._-]*/trial-[1-9][0-9]*/cases\\.snapshot\\.json$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "additionalProperties": false
     },
     "runtime": {
       "type": "object",
@@ -55,16 +71,13 @@
       ],
       "properties": {
         "name": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/nonEmptyString"
         },
         "version": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/nonEmptyString"
         },
         "model": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/nonEmptyString"
         },
         "identity_source": {
           "enum": [
@@ -72,9 +85,21 @@
             "operator-configured",
             "unknown"
           ]
+        },
+        "reasoning_effort": {
+          "enum": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ]
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "trial": {
       "type": "integer",
@@ -101,22 +126,23 @@
       "properties": {
         "path": {
           "type": "string",
-          "pattern": "^evals/results/raw/[A-Za-z0-9][A-Za-z0-9._/-]*$"
+          "pattern": "^evals/results/raw/[A-Za-z0-9][A-Za-z0-9._-]*/trial-[1-9][0-9]*/[A-Za-z0-9][A-Za-z0-9._/-]*\\.md$"
         },
         "sha256": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
+          "$ref": "#/$defs/sha256"
         }
       },
       "additionalProperties": false
     },
     "criterion_outcomes": {
       "type": "array",
+      "minItems": 1,
       "items": {
         "type": "object",
         "required": [
           "criterion_id",
-          "outcome"
+          "outcome",
+          "evidence"
         ],
         "properties": {
           "criterion_id": {
@@ -127,27 +153,32 @@
             "enum": [
               "pass",
               "fail",
-              "unclear",
-              "not-reviewed"
+              "unclear"
             ]
           },
           "evidence": {
             "type": "array",
+            "minItems": 1,
             "items": {
-              "type": "string",
-              "minLength": 1
-            }
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "uniqueItems": true
           },
           "rule_ids": {
             "type": "array",
             "items": {
-              "type": "string",
-              "pattern": "^ARC-CRIT-[0-9]{3,}$"
+              "$ref": "#/$defs/ruleId"
             },
             "uniqueItems": true
+          },
+          "expectation": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "forbidden_behavior": {
+            "$ref": "#/$defs/nonEmptyString"
           }
         },
-        "additionalProperties": true
+        "additionalProperties": false
       }
     },
     "review": {
@@ -159,8 +190,7 @@
       ],
       "properties": {
         "reviewer": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/nonEmptyString"
         },
         "method": {
           "enum": [
@@ -172,16 +202,21 @@
         "disagreements": {
           "type": "array",
           "items": {
-            "type": "string",
-            "minLength": 1
-          }
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "uniqueItems": true
+        },
+        "identity_source": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "notes": {
+          "$ref": "#/$defs/nonEmptyString"
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "unrun_reason": {
-      "type": "string",
-      "minLength": 1
+      "$ref": "#/$defs/nonEmptyString"
     },
     "started_at": {
       "type": "string",
@@ -190,9 +225,12 @@
     "completed_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "timestamp_basis": {
+      "$ref": "#/$defs/nonEmptyString"
     }
   },
-  "additionalProperties": true,
+  "additionalProperties": false,
   "allOf": [
     {
       "if": {
@@ -208,15 +246,57 @@
       "then": {
         "required": [
           "unrun_reason"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "raw_output"
+              ]
+            },
+            {
+              "required": [
+                "criterion_outcomes"
+              ]
+            },
+            {
+              "required": [
+                "review"
+              ]
+            }
+          ]
+        }
       },
       "else": {
         "required": [
           "raw_output",
           "criterion_outcomes",
           "review"
-        ]
+        ],
+        "not": {
+          "required": [
+            "unrun_reason"
+          ]
+        }
       }
     }
-  ]
+  ],
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ruleId": {
+      "type": "string",
+      "pattern": "^ARC-CRIT-[0-9]{3,}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
 }

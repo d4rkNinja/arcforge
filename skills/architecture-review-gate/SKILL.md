@@ -1,6 +1,6 @@
 ---
 name: architecture-review-gate
-description: "Use when independently reviewing or verifying an architecture specification, RFC, ADR, diagram, migration plan, AI or agent design, production-readiness proposal, architecture metrics, or post-incident structural causes. May frame review criteria or recommend bounded remediation, but does not own greenfield design or repository changes."
+description: "Use when independently reviewing or verifying an architecture specification, RFC, ADR, diagram, migration plan, AI or agent design, production-readiness proposal, architecture metrics, or post-incident structural causes. May frame review criteria or recommend bounded remediation, but does not own greenfield design or repository changes. Use pull-request-review-gate for concrete pull-request, patch, or code-diff content review."
 ---
 
 # Review Software Architecture
@@ -36,6 +36,8 @@ Use this skill for:
 - comparison of current and target architecture.
 
 The review is independent. Do not rewrite the architecture or make repository changes unless the user explicitly changes the task.
+
+For findings on the concrete contents of a pull request, merge request, commit range, patch, or repository diff, use `pull-request-review-gate`. This skill owns approval of the architecture artifact exposed by a change, not the line-level changeset verdict.
 
 ## Select the Operating Mode
 

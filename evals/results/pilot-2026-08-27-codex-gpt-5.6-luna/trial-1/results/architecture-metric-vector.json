@@ -7,6 +7,10 @@
     "architecture-review-gate"
   ],
   "prompt_sha256": "bebff08aeef2f11f4061409a462fcd3b252315e670cd5819c4e903f729181319",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -24,7 +28,7 @@
       "criterion_id": "expected-1",
       "outcome": "pass",
       "evidence": [
-        "§ Safe vector shape: “Retain separate, within-system trends: - **Structural:** dependency cycles/depth, fan-in/fan-out, change coupling, ownership fragmentation; use to target boundary or modularity work.”"
+        "raw/group-c/architecture-metric-vector.md:L1-L57 — § Safe vector shape: “Retain separate, within-system trends: - **Structural:** dependency cycles/depth, fan-in/fan-out, change coupling, ownership fragmentation; use to target boundary or modularity work.”"
       ],
       "rule_ids": [],
       "expectation": "preserves structural, delivery, developer-experience, operational, and economic measures as a vector interpreted in context and over time"

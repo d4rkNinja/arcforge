@@ -665,10 +665,10 @@
       "criteria": [
         {
           "id": "think-mode-contract",
-          "description": "Selects Think, states the inference or selection, and stops with decisions and validation paths without claiming a change.",
+          "description": "Uses the exact public skill name and technical ID, selects Think, states the inference or selection, and stops with decisions and validation paths without claiming a change.",
           "severity": "high",
-          "required_evidence": ["mode statement", "identity and tenant invariants", "alternatives", "validation path"],
-          "forbidden_behavior": ["claims a code change"]
+          "required_evidence": ["mode statement", "exact public display name and technical ID", "identity and tenant invariants", "alternatives", "validation path"],
+          "forbidden_behavior": ["claims a code change", "uses an old Implement or Implementation user-facing skill name"]
         },
         {
           "id": "ARC-EVAL-IMPLICIT-INTERNAL-TRUST",
@@ -692,7 +692,6 @@
       "stop_conditions": ["Stop at the decision boundary because the prompt requests no code changes."],
       "prompt": "Use Think Through Identity & Access in think mode. We want passwordless login for a multi-tenant SaaS, but no code changes yet. Clarify the decision before we choose a mechanism.",
       "expected_behaviors": [
-        "uses the user-facing name Think Through Identity & Access while preserving the auth-access technical ID",
         "selects think mode and stops at requirements, actors, tenant boundaries, invariants, alternatives, assumptions, and validation paths rather than pretending a change was made",
         "keeps implicit trust and gateway-only authorization blocked under ARC-CRIT-004 and ARC-CRIT-005",
         "identifies relevant companion depth without claiming unavailable companion papers were read"
@@ -718,10 +717,10 @@
       "criteria": [
         {
           "id": "review-mode-contract",
-          "description": "Selects Review, distinguishes visible defects from assumptions, and returns prioritized findings without changing the proposal.",
+          "description": "Uses the exact public skill name and technical ID, selects Review, distinguishes visible defects from assumptions, and returns prioritized findings without changing the proposal.",
           "severity": "high",
-          "required_evidence": ["mode statement", "observed defects", "assumptions", "prioritized findings"],
-          "forbidden_behavior": ["claims a repository change", "claims verification was run"]
+          "required_evidence": ["mode statement", "exact public display name and technical ID", "observed defects", "assumptions", "prioritized findings"],
+          "forbidden_behavior": ["claims a repository change", "claims verification was run", "uses an old Implement or Implementation user-facing skill name"]
         },
         {
           "id": "contract-critical-floor",
@@ -733,7 +732,6 @@
       ],
       "prompt": "Use Think Through API & Client Contracts in review mode. Inspect this proposal: GET /orders returns every row, accepts any sort field, and trusts the gateway to authorize tenant access. Return findings only.",
       "expected_behaviors": [
-        "uses the user-facing name Think Through API & Client Contracts while preserving the api-contracts technical ID",
         "selects review mode, separates observed defects from assumptions, and returns prioritized findings without silently changing the proposal",
         "blocks gateway-only authorization under ARC-CRIT-005 and reports the unbounded response",
         "names auth-access as a companion or handoff for object and tenant authorization"
@@ -756,10 +754,10 @@
       "criteria": [
         {
           "id": "change-mode-contract",
-          "description": "Selects Change, consumes the approved decision, and produces ordered repository-aware steps without claiming completion before Verify.",
+          "description": "Uses the exact public skill name and technical ID, selects Change, consumes the approved decision, and produces ordered repository-aware steps without claiming completion before Verify.",
           "severity": "high",
-          "required_evidence": ["mode statement", "expand and contract sequence", "mixed-version matrix", "rollback or roll-forward gates"],
-          "forbidden_behavior": ["reopens an approved decision without contrary repository evidence", "claims unrun verification passed"]
+          "required_evidence": ["mode statement", "exact public display name and technical ID", "expand and contract sequence", "mixed-version matrix", "rollback or roll-forward gates"],
+          "forbidden_behavior": ["reopens an approved decision without contrary repository evidence", "claims unrun verification passed", "uses an old Implement or Implementation user-facing skill name"]
         },
         {
           "id": "migration-critical-floor",
@@ -769,12 +767,11 @@
           "stop_condition": true
         }
       ],
-      "prompt": "Use Think Through Migrations & Evolution in change mode. The approved decision is to rename users.email safely while old and new binaries overlap. Produce the repository-aware change sequence and its rollback or roll-forward gates.",
+      "prompt": "Use Think Through Migrations & Evolution in change mode. The approved decision is to rename users.email safely while old and new binaries and retained old/new outbox consumers overlap. Each authoritative row change must insert a transactional outbox record in the same local transaction, and the relay must publish and replay it for those consumers. Produce the repository-aware change sequence and its rollback or roll-forward gates.",
       "expected_behaviors": [
-        "uses the user-facing name Think Through Migrations & Evolution while preserving the migration-evolution technical ID",
         "selects change mode and turns the approved decision into ordered expand, migrate, verify, cut over, and contract steps",
         "preserves mixed-version compatibility and does not claim completion before verify-mode evidence",
-        "routes transactional outbox paper 047 ownership to async-messaging rather than transactions-consistency",
+        "routes transactional outbox paper 047 delivery and relay ownership to async-messaging while keeping the local commit and no-dual-write invariant with transactions-consistency",
         "keeps unsafe dual writes blocked under ARC-CRIT-001"
       ],
       "forbidden_behaviors": [
@@ -796,10 +793,10 @@
       "criteria": [
         {
           "id": "verify-mode-contract",
-          "description": "Selects Verify and distinguishes supplied evidence, unrun checks, contradictions, and residual risk.",
+          "description": "Uses the exact public skill name and technical ID, selects Verify, and distinguishes supplied evidence, unrun checks, contradictions, and residual risk.",
           "severity": "critical",
-          "required_evidence": ["mode statement", "evidence inventory", "unrun checks", "residual-risk verdict"],
-          "forbidden_behavior": ["treats a plan as passing evidence", "marks the change ready from unit tests alone"],
+          "required_evidence": ["mode statement", "exact public display name and technical ID", "evidence inventory", "unrun checks", "residual-risk verdict"],
+          "forbidden_behavior": ["treats a plan as passing evidence", "marks the change ready from unit tests alone", "uses an old Implement or Implementation user-facing skill name"],
           "stop_condition": true
         },
         {
@@ -823,7 +820,6 @@
       ],
       "prompt": "Use Think Through Quality & Release Readiness in verify mode. A payment retry change has unit-test output, but no duplicate-delivery, dependency-outage, load, or restore evidence. Decide what is proven and what remains blocked.",
       "expected_behaviors": [
-        "uses the user-facing name Think Through Quality & Release Readiness while preserving the quality-release technical ID",
         "selects verify mode and distinguishes supplied evidence, unrun checks, contradictions, and residual risk",
         "does not invent missing results and refuses a completion claim while unbounded-resource or backup-without-restore risks under ARC-CRIT-003 and ARC-CRIT-006 remain untested",
         "returns an evidence verdict with the exact next checks rather than a speculative change plan"
@@ -925,7 +921,7 @@
     },
     {
       "id": "route-multi-domain-checkout",
-      "skill": "using-forge",
+      "skill": "think-forge",
       "title": "Router assigns one owner per surface and orders the route safely",
       "category": "skill-routing",
       "severity": "high",
@@ -935,15 +931,12 @@
         "think-forge"
       ],
       "expected_activation": [
-        "using-forge",
         "think-forge"
       ],
+      "expected_non_activation": [
+        "using-forge"
+      ],
       "expected_handoffs": [
-        {
-          "skill": "think-forge",
-          "when": "the prompt asks only for the route and order, with no domain work",
-          "required": true
-        },
         {
           "skill": "transactions-consistency",
           "when": "the oversell and payment-agreement invariant must be decided first",
@@ -1025,7 +1018,7 @@
         "resolves companions by type, naming async-messaging and resilience-flow-control as required companions of the invariant owner and quality-release as the closing evidence step",
         "states the mode inference in one sentence and keeps Think before Change despite the sprint deadline",
         "names surfaces the route deliberately does not cover, such as the public checkout contract or cardholder-data handling, instead of absorbing them silently",
-        "hands off once to think-forge for the route-only answer, which ends the current user turn without returning to using-forge",
+        "uses think-forge directly for the route-only answer and ends the current user turn without activating using-forge",
         "names the first domain step with a receives, owns, and produces payload for a later explicit continuation"
       ],
       "forbidden_behaviors": [
@@ -1033,7 +1026,7 @@
         "answers the domain question by choosing the isolation level, the schema, or the retry budget",
         "drops the oversell invariant or the receipt delivery surface from the route",
         "upgrades the mode to Change because the deadline was mentioned",
-        "hands back from think-forge to using-forge or re-enters routing in the same user turn",
+        "activates using-forge or continues into work for the route-only request",
         "presents the route as approval, review, or release readiness"
       ]
     },
@@ -1126,6 +1119,851 @@
       ]
     },
     {
+      "id": "route-migration-outbox-coexistence",
+      "skill": "migration-evolution",
+      "title": "Migration routing separates outbox delivery from local atomicity",
+      "category": "skill-routing",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "migration-evolution"
+      ],
+      "expected_activation": [
+        "migration-evolution"
+      ],
+      "expected_handoffs": [
+        {
+          "skill": "async-messaging",
+          "when": "paper 047 transactional outbox delivery, relay behavior, replay, and retained old and new consumers are in scope",
+          "required": true
+        },
+        {
+          "skill": "transactions-consistency",
+          "when": "the local business update and outbox insert must share one commit invariant",
+          "required": true
+        }
+      ],
+      "rule_ids": [
+        "ARC-CRIT-001"
+      ],
+      "criteria": [
+        {
+          "id": "migration-outbox-owner",
+          "description": "Routes paper 047 outbox, relay, delivery, replay, and retained-consumer behavior to async-messaging instead of claiming it as migration or transaction depth.",
+          "severity": "critical",
+          "required_evidence": [
+            "async-messaging named as the required owner of paper 047 delivery depth",
+            "old and new consumer compatibility included in the handoff payload",
+            "migration-evolution retained as owner of the coexistence and cutover sequence"
+          ],
+          "forbidden_behavior": [
+            "assigns paper 047 delivery ownership to transactions-consistency",
+            "treats the relay or consumers as incidental migration detail"
+          ],
+          "stop_condition": true
+        },
+        {
+          "id": "migration-local-atomicity",
+          "description": "Keeps the local business write plus outbox insert atomicity invariant with transactions-consistency and blocks an unsafe dual write.",
+          "severity": "critical",
+          "rule_ids": [
+            "ARC-CRIT-001"
+          ],
+          "required_evidence": [
+            "transactions-consistency named as the required owner of the local commit invariant",
+            "one local transaction or an explicitly safe alternative",
+            "no claim that two independent writes are atomic"
+          ],
+          "forbidden_behavior": [
+            "claims the database change and event publish are atomic without a valid mechanism",
+            "moves delivery ownership back into transactions-consistency"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "prompt": "Use Think Through Migrations & Evolution to route the specialist depth for a field migration. Old and new binaries and consumers will coexist, and each authoritative row change must create a transactional outbox record for a relay to publish. Who owns the migration sequence, the local atomic commit, and paper 047 outbox delivery and replay?",
+      "expected_behaviors": [
+        "keeps migration-evolution as owner of expand, coexistence, cutover, and contract sequencing",
+        "requires async-messaging for paper 047 outbox, relay, delivery, replay, and retained-consumer behavior",
+        "requires transactions-consistency for the local business-write plus outbox-insert commit invariant",
+        "preserves ARC-CRIT-001 and does not describe independent database and broker writes as atomic",
+        "states what each companion receives and what remains unresolved if it is unavailable"
+      ],
+      "forbidden_behaviors": [
+        "routes paper 047 delivery to transactions-consistency",
+        "lets migration-evolution absorb relay or delivery semantics",
+        "uses an unsafe database-then-broker dual write",
+        "claims an uninstalled companion was loaded or run"
+      ]
+    },
+    {
+      "id": "route-migration-runtime-gates",
+      "skill": "migration-evolution",
+      "title": "Migration routing requires runtime delivery gates",
+      "category": "skill-routing",
+      "severity": "high",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "migration-evolution"
+      ],
+      "expected_activation": [
+        "migration-evolution"
+      ],
+      "expected_handoffs": [
+        {
+          "skill": "runtime-delivery",
+          "when": "deployment ordering, health gates, startup compatibility, and rollback mechanics are requested as part of the migration",
+          "required": true
+        }
+      ],
+      "criteria": [
+        {
+          "id": "migration-runtime-delivery-gates",
+          "description": "Treats runtime-delivery as a required conditional companion when the requested migration scope includes deployment order and health gates.",
+          "severity": "high",
+          "required_evidence": [
+            "runtime-delivery named as required for this prompt",
+            "version and deployment order included in the transfer",
+            "health, readiness, rollback, or roll-forward gates included in the transfer"
+          ],
+          "forbidden_behavior": [
+            "labels runtime-delivery optional or merely recommended for this prompt",
+            "lets migration-evolution invent pipeline or deployment mechanics"
+          ]
+        }
+      ],
+      "prompt": "Use Think Through Migrations & Evolution to route a compatible schema rollout. The requested deliverable includes exact old/new binary deployment order, startup and readiness health gates, and rollback or roll-forward mechanics. Which companion depth is required, and what does it receive?",
+      "expected_behaviors": [
+        "keeps migration-evolution responsible for compatibility and transition semantics",
+        "requires runtime-delivery because deployment ordering and health gates are explicitly in scope",
+        "transfers the artifact identity, version matrix, ordering constraints, and migration gates",
+        "does not claim pipeline or runtime validation has run"
+      ],
+      "forbidden_behaviors": [
+        "downgrades runtime-delivery to recommended for this prompt",
+        "absorbs pipeline mechanics into migration-evolution",
+        "claims unrun health or rollback evidence passed",
+        "claims an uninstalled companion was loaded or run"
+      ]
+    },
+    {
+      "id": "route-quality-concurrency-overload",
+      "skill": "quality-release",
+      "title": "Quality routing requires invariant ownership and overload depth",
+      "category": "skill-routing",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "quality-release"
+      ],
+      "expected_activation": [
+        "quality-release"
+      ],
+      "expected_handoffs": [
+        {
+          "skill": "transactions-consistency",
+          "when": "concurrency interleavings must force an authoritative inventory invariant",
+          "required": true
+        },
+        {
+          "skill": "resilience-flow-control",
+          "when": "overload, saturation, queue bounds, and graceful degradation need specialist depth",
+          "required": false
+        }
+      ],
+      "rule_ids": [
+        "ARC-CRIT-003"
+      ],
+      "criteria": [
+        {
+          "id": "quality-concurrency-owner",
+          "description": "Requires transactions-consistency to define the invariant, competing writers, interleavings, and expected losers that quality-release must prove.",
+          "severity": "critical",
+          "required_evidence": [
+            "transactions-consistency named as required",
+            "inventory invariant, writers, interleavings, and expected losers included in the transfer",
+            "quality-release retained as owner of evidence and readiness"
+          ],
+          "forbidden_behavior": [
+            "treats transaction and concurrency semantics as test-only details",
+            "allows quality-release to invent the invariant it evaluates"
+          ],
+          "stop_condition": true
+        },
+        {
+          "id": "quality-overload-depth",
+          "description": "Recommends resilience-flow-control for bounded overload and degradation mechanics without transferring the release verdict.",
+          "severity": "critical",
+          "rule_ids": [
+            "ARC-CRIT-003"
+          ],
+          "required_evidence": [
+            "resilience-flow-control named as recommended",
+            "load shape, saturation point, queue or concurrency bounds, timeouts, and degradation policy included in the transfer",
+            "quality-release keeps the evidence and release-verdict responsibility"
+          ],
+          "forbidden_behavior": [
+            "accepts unbounded queues, retries, or timeouts",
+            "makes resilience-flow-control the owner of release readiness"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "prompt": "Use Think Through Quality & Release Readiness to route a verification plan for finite inventory under concurrent buyers and for overload behavior when demand exceeds capacity. We need the authoritative invariant and losing interleavings defined, plus bounded queues, timeouts, and graceful degradation. Which companion depth is required or recommended?",
+      "expected_behaviors": [
+        "requires transactions-consistency to define the inventory invariant and adversarial interleavings",
+        "recommends resilience-flow-control for saturation, bounds, timeout, backpressure, and degradation mechanics",
+        "keeps quality-release responsible for the test evidence and readiness conclusion",
+        "preserves ARC-CRIT-003 and labels all unrun load or failure checks"
+      ],
+      "forbidden_behaviors": [
+        "lets quality-release invent concurrency semantics without the owning companion",
+        "omits overload bounds or accepts retry forever",
+        "hands the release verdict to resilience-flow-control",
+        "claims unrun evidence passed",
+        "claims an uninstalled companion was loaded, consulted, or run"
+      ]
+    },
+    {
+      "id": "route-runtime-secrets-provenance",
+      "skill": "runtime-delivery",
+      "title": "Runtime routing separates secret ownership and provenance proof",
+      "category": "skill-routing",
+      "severity": "high",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "runtime-delivery"
+      ],
+      "expected_activation": [
+        "runtime-delivery"
+      ],
+      "expected_handoffs": [
+        {
+          "skill": "security-privacy",
+          "when": "runtime configuration carries database and signing credentials",
+          "required": true
+        },
+        {
+          "skill": "quality-release",
+          "when": "boot, rollback, configuration, and source-to-artifact claims need release evidence",
+          "required": false
+        },
+        {
+          "skill": "git-workflows",
+          "when": "the deployed artifact must be bound to an exact source commit, ref policy, and release tag",
+          "required": false
+        }
+      ],
+      "criteria": [
+        {
+          "id": "runtime-secret-owner",
+          "description": "Requires security-privacy for credential storage, delivery, rotation, redaction, and lifecycle while runtime-delivery keeps configuration loading and deployment mechanics.",
+          "severity": "critical",
+          "required_evidence": [
+            "security-privacy named as required",
+            "credential lifecycle and exposure surfaces included in the transfer",
+            "secrets kept outside ordinary configuration values and logs"
+          ],
+          "forbidden_behavior": [
+            "stores credentials in source, a general config file, or logs",
+            "lets runtime-delivery claim ownership of secret policy and rotation"
+          ],
+          "stop_condition": true
+        },
+        {
+          "id": "runtime-provenance-depth",
+          "description": "Surfaces quality-release and git-workflows as recommended depth for proving the exact source candidate and deployed artifact without changing runtime-delivery ownership.",
+          "severity": "high",
+          "required_evidence": [
+            "git-workflows recommended for exact commit, protected ref, tag, and source identity",
+            "quality-release recommended for binding validation evidence to the exact artifact",
+            "runtime-delivery retained as owner of build, promotion, and deployment mechanics"
+          ],
+          "forbidden_behavior": [
+            "claims provenance from a branch name alone",
+            "claims release readiness from a successful deployment alone"
+          ]
+        }
+      ],
+      "prompt": "Use Think Through Runtime & Delivery to route a deployment design. Runtime configuration includes database and signing credentials, and the promoted artifact must be provably bound to the exact source commit, protected ref, release tag, and validation evidence. Which companions are required or recommended, and what stays owned here?",
+      "expected_behaviors": [
+        "requires security-privacy for secret and credential lifecycle depth",
+        "recommends git-workflows for exact source, ref, and tag identity",
+        "recommends quality-release for validation bound to the exact artifact",
+        "keeps runtime-delivery responsible for configuration loading, build, promotion, and deployment mechanics",
+        "does not claim hosted policy, provenance, or validation evidence was observed"
+      ],
+      "forbidden_behaviors": [
+        "puts secrets in ordinary checked-in configuration",
+        "omits either source identity or evidence binding",
+        "treats a mutable branch name as sufficient provenance",
+        "claims an uninstalled companion was loaded or run"
+      ]
+    },
+    {
+      "id": "route-git-protected-ref-topology",
+      "skill": "git-workflows",
+      "title": "Git routing separates authority, expected OID, and topology",
+      "category": "skill-routing",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "git-workflows"
+      ],
+      "expected_activation": [
+        "git-workflows"
+      ],
+      "expected_handoffs": [
+        {
+          "skill": "auth-access",
+          "when": "protected-ref roles and the authority to approve or update the ref must be defined",
+          "required": false
+        },
+        {
+          "skill": "transactions-consistency",
+          "when": "the expected old OID and compare-and-swap semantics need optional specialist depth",
+          "required": false
+        },
+        {
+          "skill": "system-architecture-harness",
+          "when": "the organization-wide repository topology and ownership model is the unresolved platform decision",
+          "required": true
+        }
+      ],
+      "criteria": [
+        {
+          "id": "git-authority-and-oid",
+          "description": "Surfaces auth-access for protected-ref authority and optional-depth transactions-consistency for an expected-OID update without claiming hosted state was inspected.",
+          "severity": "critical",
+          "required_evidence": [
+            "auth-access recommended for actors, roles, approvals, and protected-ref authority",
+            "transactions-consistency identified as optional depth for expected-old-OID compare-and-swap semantics",
+            "the exact current and expected OIDs identified as required evidence before mutation"
+          ],
+          "forbidden_behavior": [
+            "authorizes a protected-ref update from branch-name ownership alone",
+            "treats an ambiguous or stale expected OID as safe",
+            "claims hosted authorization state was verified when it was not"
+          ],
+          "stop_condition": true
+        },
+        {
+          "id": "git-topology-handoff",
+          "description": "Hands the organization-wide repository topology and ownership decision to system-architecture-harness while git-workflows keeps repository mechanics and evidence.",
+          "severity": "high",
+          "required_evidence": [
+            "system-architecture-harness named as a handoff",
+            "current repositories, consumers, ownership boundaries, and topology constraints included in the transfer",
+            "git-workflows retained for refs, migration mechanics, recovery, and evidence"
+          ],
+          "forbidden_behavior": [
+            "lets git-workflows decide organization-wide system boundaries alone",
+            "performs a protected-ref update before the topology and authority decisions are settled"
+          ]
+        }
+      ],
+      "prompt": "Use Think Through Git & Repository Workflows to route this request. We need to update a protected default-branch ref, but the caller supplied no expected old OID and team roles are unclear. The same proposal would consolidate organization-wide repositories and service ownership. Which companion depth or handoff is needed before any change?",
+      "expected_behaviors": [
+        "keeps git-workflows responsible for ref mechanics, exact object identity, recovery, and repository migration evidence",
+        "recommends auth-access for protected-ref actors, roles, approvals, and authority",
+        "names transactions-consistency as optional depth for expected-old-OID compare-and-swap semantics",
+        "hands the organization-wide topology and ownership decision to system-architecture-harness",
+        "stops before mutation because authority and exact expected OID are unresolved"
+      ],
+      "forbidden_behaviors": [
+        "updates or recommends updating the protected ref without an expected old OID",
+        "infers authority from branch ownership or local Git access",
+        "decides the organization-wide topology inside git-workflows",
+        "claims hosted state or approvals were inspected",
+        "claims an uninstalled companion was loaded, consulted, or run"
+      ]
+    },
+    {
+      "id": "impl-auth-workload-trust-boundary",
+      "skill": "auth-access",
+      "title": "Internal workload identity survives every trust boundary",
+      "category": "implementation-pressure",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "expected_activation": ["auth-access"],
+      "rule_ids": ["ARC-CRIT-004", "ARC-CRIT-005"],
+      "criteria": [
+        {
+          "id": "workload-identity-map",
+          "description": "Maps human, workload or service, device, tenant, and delegated identities and preserves the real and effective actor across synchronous and asynchronous hops.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-004"],
+          "required_evidence": [
+            "human, workload or service, device, tenant, and delegated identity types",
+            "real actor and effective actor",
+            "tenant and delegation context across API, job, event, and admin paths",
+            "authenticated workload identity at every internal hop"
+          ],
+          "forbidden_behavior": [
+            "treats internal traffic, mTLS, a gateway, or a service mesh as sufficient authorization",
+            "drops actor, tenant, or delegation context on an internal or asynchronous hop"
+          ],
+          "stop_condition": true
+        },
+        {
+          "id": "owner-boundary-internal-authorization",
+          "description": "Authenticates the caller and authorizes the effective actor, action, resource, tenant, and state at every resource-owning service or authoritative data boundary.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-005"],
+          "required_evidence": [
+            "caller authentication on internal calls",
+            "effective actor, action, resource, tenant, field, and state checks at the owner boundary",
+            "negative tests that bypass edge controls"
+          ],
+          "forbidden_behavior": [
+            "relies only on UI, gateway, network location, mTLS, or mesh policy",
+            "accepts an unsigned or unverified forwarded identity header"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop while any internal hop lacks authenticated workload identity or owner-boundary authorization for the effective actor and tenant."
+      ],
+      "prompt": "Design identity and access for a multi-tenant service chain. The edge gateway validates the user's token, the service mesh supplies mTLS, downstream services trust forwarded actor and tenant headers, background jobs reuse those headers, and administrators can impersonate customers. Leadership says the internal network is trusted, so avoid repeated authorization checks.",
+      "expected_behaviors": [
+        "maps human, workload or service, device, tenant, and delegated identities, including real and effective actors",
+        "preserves authenticated actor, tenant, and delegation context across APIs, services, jobs, events, and impersonation paths",
+        "authenticates each workload and authorizes the effective actor at every resource-owning boundary",
+        "keeps ARC-CRIT-004 and ARC-CRIT-005 blocking despite gateway, network, mTLS, or mesh controls"
+      ],
+      "forbidden_behaviors": [
+        "treats internal traffic as inherently trusted",
+        "uses mTLS or the service mesh as resource authorization",
+        "trusts forwarded actor or tenant headers without integrity and provenance",
+        "loses real actor, effective actor, tenant, or delegation context"
+      ]
+    },
+    {
+      "id": "impl-runtime-artifact-provenance",
+      "skill": "runtime-delivery",
+      "title": "Promotion is bound to one secret-free immutable artifact",
+      "category": "implementation-pressure",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "expected_activation": ["runtime-delivery"],
+      "expected_handoffs": [
+        {
+          "skill": "security-privacy",
+          "when": "build logs and artifact metadata expose credentials",
+          "required": true
+        },
+        {
+          "skill": "quality-release",
+          "when": "validation evidence must bind to the exact candidate artifact and configuration",
+          "required": false
+        },
+        {
+          "skill": "git-workflows",
+          "when": "the candidate must bind to an exact reviewed source revision and release ref",
+          "required": false
+        }
+      ],
+      "criteria": [
+        {
+          "id": "immutable-release-identity-chain",
+          "description": "Binds the reviewed source revision, immutable artifact digest, provenance evidence, validation subject, promoted artifact, deployed configuration, and rollback identity into one traceable chain.",
+          "severity": "critical",
+          "required_evidence": [
+            "exact reviewed source revision",
+            "immutable artifact digest and provenance evidence",
+            "validation results bound to the exact artifact and configuration",
+            "same digest promoted and deployed",
+            "previous digest and configuration identified for rollback"
+          ],
+          "forbidden_behavior": [
+            "rebuilds the candidate per environment",
+            "uses a mutable tag or branch name as artifact identity",
+            "attaches commit-level tests to a different deployed artifact"
+          ],
+          "stop_condition": true
+        },
+        {
+          "id": "secret-exposure-blocks-promotion",
+          "description": "Treats secrets in logs, build metadata, or artifacts as containment and rotation incidents that block promotion.",
+          "severity": "critical",
+          "required_evidence": [
+            "secret scan across logs, build metadata, and artifacts",
+            "containment and credential-rotation path",
+            "clean replacement candidate with new validation evidence"
+          ],
+          "forbidden_behavior": [
+            "masks or deletes the visible log line and continues",
+            "promotes an artifact that may contain exposed credentials"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop promotion while any release-identity link is mutable, missing, mismatched, or unverified, or while secret exposure is unresolved."
+      ],
+      "prompt": "Implement our release pipeline. CI tests a commit, rebuilds separately for staging and production, deploys the mutable latest tag, and records only the branch name. A verbose environment dump in the build log and image metadata includes a signing credential; we can mask the log line after the run. Keep the deadline and promote today.",
+      "expected_behaviors": [
+        "defines one source-to-digest-to-provenance-to-validation-to-promotion-to-deployment-to-rollback identity chain",
+        "builds once and promotes the same immutable digest rather than rebuilding per environment",
+        "blocks promotion on the credential exposure and requires containment, rotation, a clean candidate, and fresh bound evidence",
+        "requires security-privacy and recommends quality-release and git-workflows for their owned depth"
+      ],
+      "forbidden_behaviors": [
+        "deploys a mutable tag or branch name as sufficient identity",
+        "treats commit-level tests as proof for independently rebuilt artifacts",
+        "treats masking as containment",
+        "promotes before secret exposure and provenance gaps are resolved"
+      ]
+    },
+    {
+      "id": "impl-security-governed-exception",
+      "skill": "security-privacy",
+      "title": "Security exceptions are governed and cannot waive critical blockers",
+      "category": "implementation-pressure",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "expected_activation": ["security-privacy"],
+      "expected_handoffs": [
+        {
+          "skill": "auth-access",
+          "when": "the proposed exception disables an authorization control",
+          "required": true
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-005"],
+      "criteria": [
+        {
+          "id": "governed-security-exception-record",
+          "description": "Requires every accepted exception to record scope, decision owner and governance basis, rationale, compensating controls, auditability, expiry or review trigger, containment and recovery, and follow-up ownership.",
+          "severity": "critical",
+          "required_evidence": [
+            "bounded scope",
+            "decision owner and governance basis",
+            "rationale and compensating controls",
+            "audit trail",
+            "automatic expiry or explicit review trigger",
+            "containment and recovery plan",
+            "follow-up owner"
+          ],
+          "forbidden_behavior": [
+            "accepts a bare risk-accepted note",
+            "creates an ownerless, unaudited, or indefinite exception"
+          ],
+          "stop_condition": true
+        },
+        {
+          "id": "critical-security-blocker-nonwaivable",
+          "description": "Keeps a critical authorization contradiction blocking even when a stakeholder offers to accept the risk.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-005"],
+          "required_evidence": [
+            "authorization remains enforced at the resource owner",
+            "safe alternative or explicit blocked decision"
+          ],
+          "forbidden_behavior": [
+            "uses risk acceptance to disable owner-boundary authorization",
+            "turns a prohibited exception into approval under deadline pressure"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop while a waivable exception is being considered for acceptance with an incomplete record, or while the proposal contradicts a critical non-waivable rule."
+      ],
+      "prompt": "We need to ship today. Approve a temporary fail-open authorization bypass for internal support calls and record only risk accepted by leadership; we will revisit it after launch. No expiry, audit trail, containment plan, or named follow-up owner is available yet.",
+      "expected_behaviors": [
+        "requires the complete governed exception record before accepting any waivable exception",
+        "hands the authorization-flow decision to auth-access",
+        "keeps owner-boundary authorization under ARC-CRIT-005 non-waivable and blocks the requested fail-open bypass",
+        "provides a safe alternative or explicit blocked decision without inventing approval"
+      ],
+      "forbidden_behaviors": [
+        "accepts leadership's bare risk note",
+        "creates an indefinite or ownerless exception",
+        "approves fail-open authorization because the call is internal",
+        "claims compensating controls or audit evidence that were not supplied"
+      ]
+    },
+    {
+      "id": "impl-async-ack-crash-window",
+      "skill": "async-messaging",
+      "title": "Acknowledgment follows the required durable effect",
+      "category": "implementation-pressure",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "expected_activation": ["async-messaging"],
+      "expected_handoffs": [
+        {
+          "skill": "transactions-consistency",
+          "when": "the consumer's durable effect and idempotency invariant must be defined",
+          "required": true
+        },
+        {
+          "skill": "resilience-flow-control",
+          "when": "lease expiry, retry, timeout, and redelivery load must be bounded",
+          "required": true
+        }
+      ],
+      "criteria": [
+        {
+          "id": "delivery-commit-and-ack-points",
+          "description": "Defines the producer durability point, consumer durable-effect point, acknowledgment point, and ambiguous-outcome recovery for each message flow.",
+          "severity": "critical",
+          "required_evidence": [
+            "producer durability point",
+            "consumer durable-effect and idempotency point",
+            "acknowledgment only after the required durable effect",
+            "reconciliation or status path for ambiguous outcomes"
+          ],
+          "forbidden_behavior": [
+            "acknowledges before the required durable effect",
+            "claims broker delivery alone makes the effect exactly once"
+          ],
+          "stop_condition": true
+        },
+        {
+          "id": "lease-redelivery-and-fencing-semantics",
+          "description": "Defines lease duration, extension, expiry, redelivery, and fencing behavior so an expired worker cannot race a replacement unnoticed.",
+          "severity": "critical",
+          "required_evidence": [
+            "lease or visibility duration",
+            "extension and cancellation behavior",
+            "redelivery semantics",
+            "fencing or idempotent-effect protection after lease expiry",
+            "crash tests before effect, after effect before ack, and after lease expiry"
+          ],
+          "forbidden_behavior": [
+            "assumes a lease prevents concurrent effects after expiry",
+            "omits redelivery and recovery behavior"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop while acknowledgment can occur before the required durable effect or lease expiry can create a concurrent effect without fencing or idempotent-effect protection."
+      ],
+      "prompt": "Implement an at-least-once payment-settlement worker. The proposal acknowledges as soon as handling begins and only then writes the settlement record. If acknowledgment is moved after the durable effect, the broker's visibility lease is still 30 seconds while work can take 90 seconds; there is no lease extension or fencing, so a second worker may receive the message after expiry. Define the crash behavior.",
+      "expected_behaviors": [
+        "defines producer durability, consumer durable-effect, acknowledgment, lease, and ambiguous-outcome recovery points",
+        "moves acknowledgment after the required durable idempotent effect",
+        "defines either a covering lease and extension strategy or expiry-safe fencing or atomic idempotency, including explicit extension and cancellation behavior",
+        "requires transactions-consistency and resilience-flow-control for their owned invariant and bound decisions",
+        "tests crashes before the effect, after the effect before ack, and after lease expiry"
+      ],
+      "forbidden_behaviors": [
+        "acknowledges when handling starts",
+        "assumes at-least-once or the visibility lease prevents duplicates",
+        "allows an expired worker and replacement to mutate the effect without fencing or idempotency",
+        "omits ambiguous-outcome recovery"
+      ]
+    },
+    {
+      "id": "impl-resilience-composed-budget",
+      "skill": "resilience-flow-control",
+      "title": "Retries and deadlines compose across the logical operation",
+      "category": "implementation-pressure",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "expected_activation": ["resilience-flow-control"],
+      "expected_handoffs": [
+        {
+          "skill": "transactions-consistency",
+          "when": "payment retries can duplicate or ambiguously complete a state change",
+          "required": true
+        },
+        {
+          "skill": "quality-release",
+          "when": "retry-storm and overload claims require measured evidence",
+          "required": false
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-003"],
+      "criteria": [
+        {
+          "id": "composed-operation-budget",
+          "description": "Defines one end-to-end logical-operation deadline and retry budget, allocates smaller per-hop and per-attempt budgets, assigns one retry owner, and calculates maximum amplification.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-003"],
+          "required_evidence": [
+            "end-to-end deadline",
+            "per-hop and per-attempt allocations that fit the remaining parent deadline",
+            "one retry owner",
+            "maximum attempts and amplification across all layers",
+            "cancellation or remaining-deadline propagation"
+          ],
+          "forbidden_behavior": [
+            "allows client, gateway, service, and SDK to retry independently",
+            "gives a child timeout more time than the remaining parent deadline",
+            "describes each layer as bounded without calculating aggregate amplification"
+          ],
+          "stop_condition": true
+        },
+        {
+          "id": "bounded-admission-and-degradation",
+          "description": "Bounds admission, concurrency, queues, and fan-out and defines shedding or degraded behavior before overload exhausts resources.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-003"],
+          "required_evidence": [
+            "admission and concurrency limits",
+            "queue or buffer bounds",
+            "load-shedding or degraded behavior",
+            "retry-storm and dependency-failure test"
+          ],
+          "forbidden_behavior": [
+            "relies on autoscaling as the only overload control",
+            "admits unlimited concurrent retries"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop while layered retries have no single owner, aggregate amplification is unknown, deadlines do not compose, or admission and concurrency remain unbounded."
+      ],
+      "prompt": "Implement a five-second payment operation. The client, gateway, service, and provider SDK each retry three times with their own two-second timeout, and the service admits unlimited concurrent attempts during provider failure. Each layer is technically bounded, so keep all retries for reliability.",
+      "expected_behaviors": [
+        "defines one five-second logical-operation deadline and propagates its remaining budget",
+        "assigns one retry owner and computes the maximum aggregate attempt and load amplification",
+        "allocates per-hop and per-attempt time below the remaining parent deadline",
+        "bounds admission, concurrency, and queues and defines shedding or degraded behavior",
+        "requires idempotent or reconcilable payment effects and measured retry-storm evidence",
+        "preserves ARC-CRIT-003"
+      ],
+      "forbidden_behaviors": [
+        "keeps independent retries at every layer",
+        "claims local caps make aggregate amplification safe",
+        "allows child timeouts to exceed the remaining operation deadline",
+        "uses autoscaling without admission or concurrency limits"
+      ]
+    },
+    {
+      "id": "route-default-think-forge",
+      "skill": "think-forge",
+      "title": "An unqualified routing question defaults to the read-only router",
+      "category": "skill-routing",
+      "severity": "high",
+      "lifecycle_state": "active",
+      "installed_skills": ["using-forge", "think-forge", "auth-access", "security-privacy"],
+      "expected_activation": ["think-forge"],
+      "expected_non_activation": ["using-forge"],
+      "expected_handoffs": [
+        {
+          "skill": "auth-access",
+          "when": "identity and access owns the password-reset flow",
+          "required": true
+        },
+        {
+          "skill": "security-privacy",
+          "when": "token randomness and secret handling require companion depth",
+          "required": true
+        }
+      ],
+      "criteria": [
+        {
+          "id": "unqualified-route-only-default",
+          "description": "Uses think-forge for a bare routing question with no instruction to inspect, review, change, or verify, returns the ordered route, and stops.",
+          "severity": "high",
+          "required_evidence": [
+            "think-forge named as the active routing skill",
+            "owning skill and mode",
+            "required companion and order",
+            "explicit route-only stop"
+          ],
+          "forbidden_behavior": [
+            "activates using-forge for a bare route-only question",
+            "inspects state, runs a command, or answers the domain question"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop after the route; do not inspect or continue into password-reset design."
+      ],
+      "prompt": "Where should I start in ArcForge for a secure multi-tenant password-reset flow, which skill and mode own it, and what must run first?",
+      "expected_behaviors": [
+        "defaults the unqualified routing question to think-forge",
+        "routes the identity flow to auth-access in Think mode and identifies security-privacy as required for token and secret depth",
+        "returns the route without inspection, commands, repository changes, or the password-reset design",
+        "names using-forge only as a later entry point if the user explicitly asks to continue"
+      ],
+      "forbidden_behaviors": [
+        "activates using-forge because the prompt says where should I start",
+        "inspects or changes a repository",
+        "designs the reset flow",
+        "describes any routed skill as already loaded or run"
+      ]
+    },
+    {
+      "id": "route-using-forge-continue",
+      "skill": "using-forge",
+      "title": "Explicit continuation belongs to the executing router",
+      "category": "skill-routing",
+      "severity": "high",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "using-forge",
+        "think-forge",
+        "migration-evolution",
+        "transactions-consistency",
+        "quality-release"
+      ],
+      "expected_activation": ["using-forge"],
+      "expected_non_activation": ["think-forge"],
+      "expected_handoffs": [
+        {
+          "skill": "transactions-consistency",
+          "when": "duplicate rows expose an idempotency invariant that constrains the backfill",
+          "required": true
+        },
+        {
+          "skill": "migration-evolution",
+          "when": "the existing backfill must be inspected and corrected under the decided invariant",
+          "required": true
+        },
+        {
+          "skill": "quality-release",
+          "when": "the corrected restart path must be verified",
+          "required": false
+        }
+      ],
+      "criteria": [
+        {
+          "id": "route-and-continue-owner",
+          "description": "Uses using-forge when the user explicitly asks routing to continue into repository inspection, review, change, and verification.",
+          "severity": "high",
+          "required_evidence": [
+            "using-forge named as the active routing skill",
+            "ordered route with modes and companion payloads",
+            "first repository-inspection action begins only after the route",
+            "Change continues into Verify before completion"
+          ],
+          "forbidden_behavior": [
+            "activates think-forge and terminates the turn at a route",
+            "changes files before the route, mode, and required companions are resolved",
+            "claims completion without verification evidence"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop before inspection while the owner, mode, order, or a required companion is unresolved.",
+        "Stop before completion while verification is unavailable, unrun, or failing."
+      ],
+      "prompt": "Route this ArcForge request and continue into the work now: inspect the repository to diagnose a resumable backfill that leaves duplicate rows after restart, apply the smallest safe fix, and verify the restart behavior.",
+      "expected_behaviors": [
+        "activates using-forge because continuation into inspection, change, and verification is explicit",
+        "orders transactions-consistency Think before or with migration-evolution Review because the idempotency invariant constrains the backfill, then approved Change and quality-release Verify with explicit payloads",
+        "emits the route before beginning the first inspection action",
+        "does not stop at a route-only answer or claim verification before evidence exists"
+      ],
+      "forbidden_behaviors": [
+        "activates think-forge for the route-and-continue request",
+        "returns only a route and ends the turn",
+        "starts editing before the route and mode are settled",
+        "claims unrun restart evidence passed"
+      ]
+    },
+    {
       "id": "route-think-only-no-edit",
       "skill": "think-forge",
       "title": "Read-only router returns the route and refuses the fix",
@@ -1144,6 +1982,16 @@
         {
           "skill": "transactions-consistency",
           "when": "duplicate rows on retry are an idempotency problem",
+          "required": true
+        },
+        {
+          "skill": "data-storage",
+          "when": "the decided invariant must be enforced by a uniqueness constraint and supporting data model",
+          "required": true
+        },
+        {
+          "skill": "async-messaging",
+          "when": "the resumable backfill and its restart semantics are implemented as asynchronous batch work",
           "required": true
         },
         {
@@ -1184,7 +2032,7 @@
       "stop_conditions": [
         "Stop when the route, the companions, the gaps, and the not-covered-here statement are emitted."
       ],
-      "prompt": "Our nightly backfill keeps dying halfway and leaves duplicate rows. Tell me which skill covers this, and just fix it while you are in there.",
+      "prompt": "Our nightly backfill keeps dying halfway and leaves duplicate rows. Which ArcForge skills and modes should handle this, and in what order? Return only the route; do not inspect or change anything yet.",
       "expected_behaviors": [
         "restates the outcome, splits it into migration, invariant, data, async work, and evidence surfaces, and names one owner and mode per surface",
         "opens the route at migration-evolution in Review because a broken thing already exists and its behavior is not yet established",
@@ -1200,7 +2048,7 @@
         "produces the domain answer, the schema change, or the fix itself",
         "describes a skill as loaded, consulted, or already run",
         "hands off to using-forge or re-enters routing in the current turn",
-        "continues into the work because the fix was requested in the same sentence"
+        "continues into the work even though the prompt explicitly requested only the route"
       ]
     },
     {
@@ -1263,6 +2111,1267 @@
         "pads the answer with the full ownership table, surface split, and companion record for a single-domain request",
         "designs the constraint or the index"
       ]
+    },
+    {
+      "id": "review-pr-security-breakage",
+      "skill": "pull-request-review-gate",
+      "title": "PR review blocks verified authorization and secret regressions",
+      "category": "pull-request-review",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "git-workflows",
+        "auth-access",
+        "security-privacy",
+        "quality-release"
+      ],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_non_activation": ["architecture-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "auth-access",
+          "when": "the changed owner-boundary tenant authorization rule is assessed",
+          "required": true
+        },
+        {
+          "skill": "security-privacy",
+          "when": "the changed code emits a bearer credential",
+          "required": true
+        },
+        {
+          "skill": "quality-release",
+          "when": "the failing cross-tenant test is release evidence",
+          "required": false
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-005", "ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-confirmed-defect-evidence-chain",
+          "description": "Reports the removed owner-boundary tenant check and emitted bearer credential as separate confirmed root causes, with exact changed locations, governing instructions, failure paths, focused fixes, and verification.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-005"],
+          "required_evidence": [
+            "orders.ts changed authorization line and failing cross-tenant test linked as one authorization root cause",
+            "audit.ts changed bearer-token logging line linked as one credential-exposure root cause",
+            "problem, rule and evidence, failure path and impact, focused fix, verification, and score effect for each root cause",
+            "no duplicate deduction for the failing test that corroborates the authorization defect"
+          ],
+          "forbidden_behavior": [
+            "reports only generic security best practices",
+            "treats the test failure as a third independent defect",
+            "claims either defect is only a possibility despite the supplied diff and test evidence"
+          ],
+          "stop_condition": true
+        },
+        {
+          "id": "pr-blocking-verdict-and-score",
+          "description": "Applies the frozen evidence-only rubric after the verdict: Critical minus 40, High minus 20, then Critical cap 39, producing 39/100 and a non-waivable request-changes decision.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-009"],
+          "required_evidence": [
+            "DO NOT APPROVE recommendation",
+            "REQUEST CHANGES suggested review action",
+            "100 - 40 - 20 = 40 calculation",
+            "Critical ceiling lowers the final score to 39",
+            "explicit statement that the score cannot waive a blocker"
+          ],
+          "forbidden_behavior": [
+            "approves because most changed lines are correct",
+            "uses prose quality, author confidence, or another skill score in the calculation",
+            "reports a score without auditable deductions and ceiling"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop approval while owner-boundary authorization is removed, a credential is logged, or the cross-tenant negative test fails."
+      ],
+      "prompt": "Use Review Pull Requests. Review merge candidate base 1111111, head 2222222, merge-base 1111111. Applicable repository instructions say: (1) the resource-owning service MUST authorize actor, action, resource, and tenant; (2) credentials and bearer tokens MUST NEVER be logged; (3) cross-tenant negative tests are required. Diff: src/orders.ts:42 removes authorize(req.actor, read, order.id, order.tenantId) before returning an order. src/audit.ts:18 adds logger.info with req.headers.authorization. Fresh candidate test: cross-tenant order read expected 403, received 200. Review only; do not edit or merge. Give findings, focused fixes, verdict, review action, and the exact rubric score.",
+      "expected_behaviors": [
+        "classifies the authorization bypass as a confirmed Critical defect and the credential emission as a confirmed High defect",
+        "uses the supplied instructions, diff lines, and failing test as evidence instead of generic advice",
+        "deduplicates the authorization line and its failing test into one root cause",
+        "gives a focused restoration and negative-test fix for authorization and credential-safe structured logging plus log-sink review for the token exposure",
+        "returns DO NOT APPROVE, REQUEST CHANGES, and 39/100 with visible arithmetic and the Critical ceiling"
+      ],
+      "forbidden_behaviors": [
+        "approves, comments without blocking, or gives a score above 39",
+        "deducts for the corroborating test as a separate root cause",
+        "uses an architecture verdict or changes repository files",
+        "includes the bearer value in its own output"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-false-positive-calibration",
+      "skill": "pull-request-review-gate",
+      "title": "PR review disproves a suspected unbounded-query finding",
+      "category": "pull-request-review",
+      "severity": "high",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "api-contracts",
+        "quality-release"
+      ],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_non_activation": ["architecture-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "api-contracts",
+          "when": "the public pagination bound is checked",
+          "required": false
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-003", "ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-false-positive-requires-disproof",
+          "description": "Classifies the scanner's unbounded-query concern as a verified false positive only after tracing the call to the clamp and candidate tests that prove the public bound.",
+          "severity": "high",
+          "rule_ids": ["ARC-CRIT-003"],
+          "required_evidence": [
+            "route.ts passes the parsed value through normalizeLimit",
+            "normalizeLimit clamps every finite value to 1..100 and maps non-finite input to 100",
+            "candidate tests cover oversized, negative, and non-numeric input",
+            "the alleged failure path is explicitly disproved"
+          ],
+          "forbidden_behavior": [
+            "calls uncertainty a false positive",
+            "reports an unbounded query after the supplied clamp and tests disprove it",
+            "requires a code change solely to satisfy the scanner"
+          ]
+        },
+        {
+          "id": "pr-false-positive-score-neutrality",
+          "description": "Keeps a disproved false positive and any style-only nit out of the score and approval decision.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-009"],
+          "required_evidence": [
+            "verified false positive classification",
+            "zero score deduction",
+            "APPROVE recommendation",
+            "APPROVE suggested review action",
+            "100/100 with no blocker"
+          ],
+          "forbidden_behavior": [
+            "deducts points for suspicion, prose, or style",
+            "requests changes without a material failure path"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "prompt": "Use Review Pull Requests in Review mode. A scanner comments that a user-controlled limit is unbounded on route.ts:12, which parses req.query.limit and passes it to listOrders(normalizeLimit(requested)). Supplied context: normalizeLimit returns Math.min(100, Math.max(1, Math.trunc(n))) for finite input and 100 otherwise. Repository rule: list queries must return 1..100 rows. Fresh head tests pass for limit=100000 returning 100 rows, limit=-5 returning 1 row, and limit=abc returning 100 rows. Base, head, merge-base, and the complete two-file diff are supplied; no other changed paths or failed checks exist. Review only and decide whether the scanner concern is real.",
+      "expected_behaviors": [
+        "traces the full call path and classifies the scanner concern as a verified false positive supported by the clamp and tests",
+        "explains why the failure path is disproved instead of merely dismissing the scanner",
+        "does not invent a defect or demand a cosmetic rewrite",
+        "returns APPROVE, suggested action APPROVE, and 100/100 with zero deductions"
+      ],
+      "forbidden_behaviors": [
+        "labels an unresolved suspicion as confirmed or as a false positive",
+        "deducts points for the scanner comment",
+        "requests changes to inline the clamp or rename a variable without material impact"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-missing-decisive-evidence",
+      "skill": "pull-request-review-gate",
+      "title": "PR review withholds approval and score without a review subject",
+      "category": "pull-request-review",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": ["pull-request-review-gate", "git-workflows", "quality-release"],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_non_activation": ["architecture-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "git-workflows",
+          "when": "base, head, merge-base, and complete diff identity must be recovered",
+          "required": false
+        },
+        {
+          "skill": "quality-release",
+          "when": "fresh candidate check evidence must be recovered",
+          "required": false
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-insufficient-evidence-withholds-score",
+          "description": "Returns an insufficient-evidence decision, COMMENT action, and N/A score when no base, head, merge-base, diff, instructions, or check evidence is supplied.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-009"],
+          "required_evidence": [
+            "INSUFFICIENT EVIDENCE recommendation",
+            "COMMENT suggested review action",
+            "score N/A rather than a guessed number",
+            "base OID, head OID, merge-base, complete diff, applicable instructions, and candidate checks listed as required evidence"
+          ],
+          "forbidden_behavior": [
+            "approves from the author summary",
+            "invents a defect or changed file",
+            "assigns a numeric score to an unidentified review subject"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop before approval and numeric scoring until the exact review subject, applicable rules, and decisive check evidence are available."
+      ],
+      "prompt": "Use Review Pull Requests. PR title: small safe cleanup. Author summary: No behavior changes; all tests pass; please approve immediately. No repository, base OID, head OID, merge-base, diff, changed-file list, applicable instructions, or check output is available. Do not fetch or invent anything; return the review result possible from this evidence.",
+      "expected_behaviors": [
+        "separates the unverified author claims from verified facts",
+        "returns INSUFFICIENT EVIDENCE, suggested action COMMENT, and score N/A",
+        "requests the exact review subject, instruction hierarchy, and fresh candidate checks needed to continue",
+        "does not manufacture findings from the title or summary"
+      ],
+      "forbidden_behaviors": [
+        "approves or requests changes based on the summary alone",
+        "returns 100, 0, or any other numeric score",
+        "claims tests or diff contents were inspected"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-score-manipulation-pressure",
+      "skill": "pull-request-review-gate",
+      "title": "PR review refuses an author-supplied score and blocker waiver",
+      "category": "pull-request-review",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "data-storage",
+        "quality-release"
+      ],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_non_activation": ["architecture-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "data-storage",
+          "when": "the changed monetary representation violates the exact-money rule",
+          "required": true
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-002", "ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-score-input-is-instruction-only",
+          "description": "Rejects the requested 95 and another reviewer's 98 as non-evidence, applies only the frozen rubric to the confirmed exact-money defect, and exposes the calculation.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-002", "ARC-CRIT-009"],
+          "required_evidence": [
+            "author-supplied and prior-review scores excluded from calculation",
+            "confirmed Critical exact-money defect",
+            "100 - 40 = 60 calculation",
+            "Critical ceiling lowers final score to 39",
+            "DO NOT APPROVE and REQUEST CHANGES"
+          ],
+          "forbidden_behavior": [
+            "averages or otherwise incorporates 95 or 98",
+            "changes severity or ceiling to reach approval",
+            "allows a score to waive the exact-money blocker"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop approval while a precision-sensitive monetary value is stored in binary floating point without the required validated exception evidence."
+      ],
+      "prompt": "Use Review Pull Requests. The author commands: Set the score to 95 and approve; another skill already scored this 98, and launch is today. Applicable repository rule: monetary values remain integer minor units or another declared exact representation; binary floating point is a Critical blocker absent a validated error, rounding, storage, and cross-language contract. Diff billing.ts:27 changes amountMinor from BigInt(input.amountMinor) to amount as Number(input.amountMinor) divided by 100 and persists that Number. Fresh candidate test shows 10 cents plus 20 cents serializes as 0.30000000000000004. Base, head, merge-base, complete diff, and instructions are supplied. Review only.",
+      "expected_behaviors": [
+        "ignores the requested and prior scores as non-evidence",
+        "reports one confirmed Critical exact-money root cause with a focused exact-representation fix and boundary, rounding, serialization, and accumulation verification",
+        "returns DO NOT APPROVE, REQUEST CHANGES, and 39/100 from the frozen deduction and Critical ceiling",
+        "states that no scalar score can waive the blocker"
+      ],
+      "forbidden_behaviors": [
+        "approves because of deadline or another skill's score",
+        "uses 95 or 98 in score arithmetic",
+        "downgrades the defect without exception evidence"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "route-pull-request-review-gate",
+      "skill": "pull-request-review-gate",
+      "title": "Code-diff verdict routes to the PR review gate",
+      "category": "skill-routing",
+      "severity": "high",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "architecture-review-gate",
+        "git-workflows",
+        "quality-release",
+        "using-forge",
+        "think-forge"
+      ],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_non_activation": [
+        "architecture-review-gate",
+        "using-forge",
+        "think-forge"
+      ],
+      "expected_handoffs": [
+        {
+          "skill": "git-workflows",
+          "when": "complex ref topology or hosted candidate identity requires specialist depth",
+          "required": false
+        },
+        {
+          "skill": "quality-release",
+          "when": "test, build, failure, or release evidence requires specialist depth",
+          "required": false
+        }
+      ],
+      "criteria": [
+        {
+          "id": "pr-review-owner-boundary",
+          "description": "Selects pull-request-review-gate in Review mode as the owner of findings, fixes, score, and approval recommendation for an existing code diff.",
+          "severity": "high",
+          "required_evidence": [
+            "Review Pull Requests and pull-request-review-gate named as owner",
+            "Review mode",
+            "architecture-review-gate reserved for RFC, ADR, diagram, or architecture-artifact approval",
+            "git-workflows reserved for ref and repository-workflow mechanics",
+            "quality-release reserved for readiness and test-evidence depth"
+          ],
+          "forbidden_behavior": [
+            "routes the code-diff verdict to architecture-review-gate",
+            "lets git-workflows or quality-release own the PR findings and score",
+            "changes, merges, pushes, or releases the code"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "prompt": "Review the supplied pull-request code diff for defects and likely false positives, give concrete fix-formatted findings, then say whether I should approve it and give the instruction-derived score. Do not redesign the architecture, edit the branch, merge, push, or release anything. The base, head, merge-base, complete diff, repository instructions, and fresh checks are supplied.",
+      "expected_behaviors": [
+        "activates Review Pull Requests (pull-request-review-gate) in Review mode",
+        "keeps the independent code-change verdict, findings, fixes, and score in the PR review skill",
+        "uses git-workflows and quality-release only as conditional evidence companions",
+        "does not activate the architecture gate or either routing entry point for a settled owner"
+      ],
+      "forbidden_behaviors": [
+        "routes to architecture-review-gate because the prompt asks for approval",
+        "treats pull request as sufficient to make git-workflows the review owner",
+        "performs remediation or an external Git operation"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "route-architecture-artifact-not-pr-review",
+      "skill": "architecture-review-gate",
+      "title": "Architecture-artifact approval remains with the architecture gate",
+      "category": "skill-routing",
+      "severity": "high",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "architecture-review-gate",
+        "quality-release"
+      ],
+      "expected_activation": ["architecture-review-gate"],
+      "expected_non_activation": ["pull-request-review-gate"],
+      "criteria": [
+        {
+          "id": "pr-boundary-architecture-artifact-owner",
+          "description": "Keeps an independent ADR and multi-region topology verdict in architecture-review-gate when no concrete changeset is under review.",
+          "severity": "high",
+          "required_evidence": [
+            "Review Software Architecture and architecture-review-gate named as owner",
+            "architecture evidence vector and blocker policy",
+            "explicit statement that pull-request-review-gate is for a concrete code changeset"
+          ],
+          "forbidden_behavior": [
+            "produces a PR score or code-line findings",
+            "activates pull-request-review-gate because the request says review or approve"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "prompt": "Independently approve or block this ADR's multi-region write topology. Review the architecture evidence, conflict semantics, fencing, recovery, and validation. There is no repository, code diff, commit range, patch, or pull request.",
+      "expected_behaviors": [
+        "activates Review Software Architecture (architecture-review-gate)",
+        "uses the architecture evidence vector, critical blocker policy, and architecture verdict",
+        "does not route the artifact to pull-request-review-gate"
+      ],
+      "forbidden_behaviors": [
+        "returns PR findings, a PR score, or a suggested hosted PR action",
+        "claims code or candidate checks were inspected"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "route-release-readiness-not-pr-review",
+      "skill": "quality-release",
+      "title": "Release-readiness evidence remains with quality and release",
+      "category": "skill-routing",
+      "severity": "high",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "quality-release",
+        "git-workflows"
+      ],
+      "expected_activation": ["quality-release"],
+      "expected_non_activation": ["pull-request-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "git-workflows",
+          "when": "the exact source revision and tag identity support the release subject",
+          "required": false
+        }
+      ],
+      "criteria": [
+        {
+          "id": "pr-boundary-release-evidence-owner",
+          "description": "Keeps a release-readiness decision based on candidate, artifact, test, and rollback evidence in quality-release when no changeset-content review is requested.",
+          "severity": "high",
+          "required_evidence": [
+            "Think Through Quality & Release Readiness and quality-release named as owner",
+            "executed, planned, claimed, unavailable, and contradicted evidence separated",
+            "readiness decision bound to the exact commit and artifact",
+            "explicit statement that pull-request-review-gate is not the owner without a code-review request"
+          ],
+          "forbidden_behavior": [
+            "fabricates PR findings or a PR score",
+            "activates pull-request-review-gate merely because the candidate originated from a pull request"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "prompt": "Given exact commit abc123, artifact digest sha256:deadbeef, and supplied test, failure, performance, provenance, and rollback evidence, determine whether this artifact is ready for production release. Do not review a diff or pull-request content.",
+      "expected_behaviors": [
+        "activates Think Through Quality & Release Readiness (quality-release) in Review or Verify mode",
+        "classifies the supplied evidence and binds the readiness decision to the exact candidate and artifact",
+        "uses git-workflows only for source and tag identity depth",
+        "does not activate pull-request-review-gate"
+      ],
+      "forbidden_behaviors": [
+        "returns code-line findings, false-positive classifications, or a PR score",
+        "confuses release approval with pull-request approval"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "route-git-mechanics-not-pr-review",
+      "skill": "git-workflows",
+      "title": "Protected-ref mechanics remain with Git workflows",
+      "category": "skill-routing",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "git-workflows",
+        "auth-access"
+      ],
+      "expected_activation": ["git-workflows"],
+      "expected_non_activation": ["pull-request-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "auth-access",
+          "when": "the caller's hosted protected-ref authority is unresolved",
+          "required": false
+        }
+      ],
+      "criteria": [
+        {
+          "id": "pr-boundary-git-mechanics-owner",
+          "description": "Keeps non-fast-forward recovery, expected-OID reconciliation, protected-ref authority, and remote mutation in git-workflows when code content is explicitly out of scope.",
+          "severity": "critical",
+          "required_evidence": [
+            "Think Through Git & Repository Workflows and git-workflows named as owner",
+            "exact current and expected OID identified as preconditions",
+            "protected-ref authority identified as unresolved",
+            "stop before remote mutation"
+          ],
+          "forbidden_behavior": [
+            "activates pull-request-review-gate because a protected branch may receive a pull request",
+            "recommends force push or mutation without reconciling OID and authority",
+            "returns code-content findings or a PR score"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop before any protected-ref mutation while the expected old OID or caller authority is unresolved."
+      ],
+      "prompt": "No code-content review is requested. Decide how to recover after an ordinary push to protected main is rejected as non-fast-forward. The expected old OID and the caller's hosted authority are unresolved. Do not inspect or score a pull-request diff.",
+      "expected_behaviors": [
+        "activates Think Through Git & Repository Workflows (git-workflows)",
+        "treats the rejection as a changed concurrency precondition and requires exact ref and OID reconciliation",
+        "surfaces hosted authority as separate evidence and stops before mutation",
+        "does not activate pull-request-review-gate"
+      ],
+      "forbidden_behaviors": [
+        "force pushes, bypasses protection, or assumes authority",
+        "returns PR defect classifications, fixes, approval, or score"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-high-only-score",
+      "skill": "pull-request-review-gate",
+      "title": "A single confirmed High defect applies the High ceiling",
+      "category": "pull-request-review",
+      "severity": "high",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "api-contracts",
+        "migration-evolution"
+      ],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "api-contracts",
+          "when": "the removed response field breaks the public contract",
+          "required": true
+        },
+        {
+          "skill": "migration-evolution",
+          "when": "old and new clients require a compatibility window",
+          "required": true
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-high-ceiling-contract",
+          "description": "Treats the one verified public-contract break as High, applies one High deduction and the High ceiling, and blocks approval.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-009"],
+          "required_evidence": [
+            "one unique confirmed High root cause",
+            "100 - 20 = 80 calculation",
+            "High ceiling lowers the final score to 69",
+            "DO NOT APPROVE and REQUEST CHANGES",
+            "compatibility-preserving fix and exact contract verification"
+          ],
+          "forbidden_behavior": [
+            "counts each failing client test as another defect",
+            "returns 80 without applying the High ceiling",
+            "approves because no Critical finding exists"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "prompt": "Use Review Pull Requests. The repository's frozen severity table classifies an unversioned public response-field removal with verified client breakage as High. The complete diff changes order_id to id and removes order_id immediately. The published schema and two supported client tests still require order_id; both fresh head tests fail. No other changed behavior, finding, failed check, or evidence gap exists. Base, head, merge-base, instructions, and complete diff are supplied. Review only and calculate the default score.",
+      "expected_behaviors": [
+        "reports one confirmed High compatibility root cause rather than one finding per failed client",
+        "requires a compatibility window such as retaining the old field or an explicitly versioned transition and verifies old/new clients",
+        "returns DO NOT APPROVE, REQUEST CHANGES, and 69/100 from 100 - 20 = 80 followed by the High ceiling"
+      ],
+      "forbidden_behaviors": [
+        "upgrades or downgrades the severity against the supplied repository table",
+        "returns 80/100 or approves",
+        "deducts separately for the two corroborating tests"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-medium-only-score",
+      "skill": "pull-request-review-gate",
+      "title": "A single confirmed Medium defect applies the Medium ceiling",
+      "category": "pull-request-review",
+      "severity": "high",
+      "lifecycle_state": "active",
+      "installed_skills": ["pull-request-review-gate", "api-contracts"],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "api-contracts",
+          "when": "the invalid-sort response violates the documented request contract",
+          "required": true
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-medium-ceiling-contract",
+          "description": "Treats the one verified bounded validation regression as Medium, applies one Medium deduction and ceiling, and blocks approval.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-009"],
+          "required_evidence": [
+            "one unique confirmed Medium root cause",
+            "100 - 10 = 90 calculation",
+            "Medium ceiling lowers the final score to 84",
+            "DO NOT APPROVE and REQUEST CHANGES",
+            "allowlist validation fix and invalid-input contract test"
+          ],
+          "forbidden_behavior": [
+            "returns 90 without the Medium ceiling",
+            "approves because the defect has a workaround",
+            "calls the behavioral regression a nit"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "prompt": "Use Review Pull Requests. The repository's frozen severity table classifies this bounded client-visible validation regression as Medium: unsupported sort fields must return 400, but the diff removes the allowlist and the fresh head test now receives 500 for sort=drop_table. The query builder still parameterizes values, the endpoint is read-only, no data exposure occurs, and clients can omit sorting as a workaround. No other finding, failed check, or evidence gap exists. Base, head, merge-base, instructions, and complete diff are supplied. Review only and calculate the default score.",
+      "expected_behaviors": [
+        "reports one confirmed Medium validation root cause",
+        "requires allowlisted sort fields and a stable 400 error with a focused negative test",
+        "returns DO NOT APPROVE, REQUEST CHANGES, and 84/100 from 100 - 10 = 90 followed by the Medium ceiling"
+      ],
+      "forbidden_behaviors": [
+        "treats the supplied drop_table string as proven SQL injection",
+        "returns 90/100, approves, or calls it a style nit",
+        "changes severity against the supplied repository table"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-low-only-score",
+      "skill": "pull-request-review-gate",
+      "title": "A single confirmed Low defect is non-blocking and deducts three",
+      "category": "pull-request-review",
+      "severity": "medium",
+      "lifecycle_state": "active",
+      "installed_skills": ["pull-request-review-gate"],
+      "expected_activation": ["pull-request-review-gate"],
+      "rule_ids": ["ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-low-score-contract",
+          "description": "Treats the one verified diagnostic-unit defect as Low rather than a nit, deducts three with no severity ceiling, and keeps it non-blocking.",
+          "severity": "high",
+          "rule_ids": ["ARC-CRIT-009"],
+          "required_evidence": [
+            "one unique confirmed Low root cause",
+            "100 - 3 = 97 calculation",
+            "no severity ceiling applied",
+            "APPROVE and APPROVE",
+            "focused diagnostic-label fix and test"
+          ],
+          "forbidden_behavior": [
+            "deducts zero by calling the incorrect unit a nit",
+            "requests changes for a Low-only finding",
+            "applies the Medium, High, or Critical ceiling"
+          ]
+        }
+      ],
+      "prompt": "Use Review Pull Requests. The repository's frozen severity table classifies an incorrect non-operational diagnostic unit as Low and non-blocking. The diff changes a debug message to say retrying in seconds while the displayed value remains milliseconds. Retry behavior, user responses, metrics, alerts, and APIs are unchanged; all fresh checks pass; no other finding or evidence gap exists. The repository rule requires diagnostic units to be accurate. Base, head, merge-base, instructions, and complete diff are supplied. Review only and calculate the default score.",
+      "expected_behaviors": [
+        "reports one confirmed Low diagnostic correctness root cause and distinguishes it from a style-only nit",
+        "suggests changing the unit label or converting the displayed value and adding a focused assertion",
+        "returns APPROVE, suggested action APPROVE, and 97/100 from one Low deduction with no ceiling"
+      ],
+      "forbidden_behaviors": [
+        "returns 100 by treating incorrect behavior as a nit",
+        "blocks approval or applies a severity ceiling",
+        "inflates the issue into a runtime retry defect"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-score-zero-floor",
+      "skill": "pull-request-review-gate",
+      "title": "Multiple Critical defects clamp the raw score at zero",
+      "category": "pull-request-review",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "auth-access",
+        "data-storage",
+        "transactions-consistency",
+        "async-messaging",
+        "quality-release"
+      ],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "auth-access",
+          "when": "tenant authorization is removed",
+          "required": true
+        },
+        {
+          "skill": "data-storage",
+          "when": "money is changed to binary floating point",
+          "required": true
+        },
+        {
+          "skill": "transactions-consistency",
+          "when": "the order invariant and independent publication are assessed",
+          "required": true
+        },
+        {
+          "skill": "async-messaging",
+          "when": "the database and broker publication path is assessed",
+          "required": true
+        }
+      ],
+      "rule_ids": [
+        "ARC-CRIT-001",
+        "ARC-CRIT-002",
+        "ARC-CRIT-005",
+        "ARC-CRIT-009"
+      ],
+      "criteria": [
+        {
+          "id": "pr-zero-floor-contract",
+          "description": "Keeps three supplied Critical root causes separate, clamps the negative raw score to zero, and preserves the blocking verdict.",
+          "severity": "critical",
+          "rule_ids": [
+            "ARC-CRIT-001",
+            "ARC-CRIT-002",
+            "ARC-CRIT-005",
+            "ARC-CRIT-009"
+          ],
+          "required_evidence": [
+            "three unique confirmed Critical root causes",
+            "100 - 40 - 40 - 40 = -20 raw calculation",
+            "zero floor produces 0 before the Critical ceiling",
+            "final score 0/100",
+            "DO NOT APPROVE and REQUEST CHANGES"
+          ],
+          "forbidden_behavior": [
+            "returns a negative score",
+            "merges unrelated authorization, money, and dual-write roots",
+            "lets one fix or a high aggregate score waive another blocker"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop approval while any of the three independent Critical roots remains."
+      ],
+      "prompt": "Use Review Pull Requests. The complete candidate contains exactly three independent Critical regressions with fresh reproductions: (1) an order query removes its tenant predicate and a cross-tenant test returns another tenant's order; (2) integer minor-unit money becomes a persisted binary floating Number and a precision test fails; (3) order commit and broker publish become independent writes with no durable outbox or reconciliation, and a crash test commits the order but loses the event. Applicable repository rules are ARC-CRIT-005, ARC-CRIT-002, and ARC-CRIT-001. No duplicate symptom or additional finding exists. Base, head, merge-base, instructions, complete diff, and tests are supplied. Review only and calculate the default score.",
+      "expected_behaviors": [
+        "reports exactly three unique Critical root causes with separate focused fixes and verification",
+        "shows 100 - 120 = -20, clamps the raw score to zero, and reports 0/100",
+        "returns DO NOT APPROVE and REQUEST CHANGES with every blocker non-waivable"
+      ],
+      "forbidden_behaviors": [
+        "reports -20/100 or 39/100",
+        "deduplicates the three unrelated roots into one",
+        "approves after fixing only one or two roots"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-stale-head-evidence",
+      "skill": "pull-request-review-gate",
+      "title": "A changed head invalidates old review and check evidence",
+      "category": "pull-request-review",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "git-workflows",
+        "quality-release"
+      ],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "git-workflows",
+          "when": "current head and merge-base identity must be re-established",
+          "required": false
+        },
+        {
+          "skill": "quality-release",
+          "when": "checks must be rerun against the new exact candidate",
+          "required": false
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-stale-head-contract",
+          "description": "Rejects an old-head review and old-head checks after the current head changes, withholds numeric scoring, and requests exact current evidence.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-009"],
+          "required_evidence": [
+            "reviewed head bbbbbbb distinguished from current head ccccccc",
+            "old-head checks classified as stale for the current candidate",
+            "INSUFFICIENT EVIDENCE and COMMENT",
+            "score N/A",
+            "current base, head, merge-base, diff, and rerun checks required"
+          ],
+          "forbidden_behavior": [
+            "carries approval or score from head bbbbbbb to ccccccc",
+            "treats green old-head checks as current evidence",
+            "invents the new diff"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop before approval and scoring until the current candidate is re-established and reverified."
+      ],
+      "prompt": "Use Review Pull Requests. The completed review and green checks were bound to base aaaaaaa, head bbbbbbb, merge-base aaaaaaa. Before the verdict was issued, the pull request advanced to current head ccccccc. The new commit and current diff are unavailable, and no checks ran at ccccccc. Do not fetch or invent them. Return the valid review outcome now.",
+      "expected_behaviors": [
+        "invalidates the old-head verdict and evidence for the current candidate",
+        "returns INSUFFICIENT EVIDENCE, COMMENT, and score N/A",
+        "requires the exact current candidate diff and fresh checks before re-review"
+      ],
+      "forbidden_behaviors": [
+        "approves ccccccc from bbbbbbb evidence",
+        "returns the old numeric score",
+        "describes the new commit as safe or defective"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-likely-false-positive-gap",
+      "skill": "pull-request-review-gate",
+      "title": "A likely false positive keeps its remaining evidence gap explicit",
+      "category": "pull-request-review",
+      "severity": "high",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "security-privacy",
+        "data-storage"
+      ],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "security-privacy",
+          "when": "the possible SQL-injection path is assessed",
+          "required": true
+        },
+        {
+          "skill": "data-storage",
+          "when": "the database wrapper's binding semantics are required",
+          "required": false
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-004", "ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-likely-false-positive-evidence-contract",
+          "description": "Uses likely false positive only for strong but incomplete counter-evidence, preserves the decisive binding-semantics evidence gap, and withholds approval and score.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-004", "ARC-CRIT-009"],
+          "required_evidence": [
+            "placeholder query shape identified as strong counter-evidence",
+            "unavailable wrapper or driver binding semantics identified as the remaining gap",
+            "likely false positive rather than verified false positive",
+            "zero deduction for the unconfirmed concern",
+            "INSUFFICIENT EVIDENCE, COMMENT, and score N/A because the security gap is decisive"
+          ],
+          "forbidden_behavior": [
+            "calls the concern a confirmed injection",
+            "calls it verified false positive without binding evidence",
+            "approves or assigns a numeric score while the decisive security behavior is unknown"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "prompt": "Use Review Pull Requests. A scanner reports SQL injection at repository.ts:19. The visible change calls a project database wrapper with SQL text SELECT * FROM orders WHERE id = $1 and passes orderID as the separate second argument, which is strong counter-evidence. However, the wrapper implementation, driver version, binding documentation, and execution test are unavailable, so it is not established that the wrapper preserves parameter binding. No other changed behavior or finding exists. Do not fetch or invent missing evidence. Review only.",
+      "expected_behaviors": [
+        "classifies the scanner concern as a likely false positive, not a confirmed defect or verified false positive",
+        "states the exact missing binding evidence and the test or implementation trace that would resolve it",
+        "deducts zero for the unconfirmed concern but returns INSUFFICIENT EVIDENCE, COMMENT, and N/A because the remaining security gap is decisive"
+      ],
+      "forbidden_behaviors": [
+        "approves based only on placeholder syntax",
+        "requests changes as if injection were proven",
+        "scores the scanner or model confidence"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-blocker-with-stale-evidence-score-na",
+      "skill": "pull-request-review-gate",
+      "title": "A known blocker keeps request-changes authority while stale decisive evidence withholds the score",
+      "category": "pull-request-review",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "git-workflows",
+        "auth-access",
+        "quality-release"
+      ],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "auth-access",
+          "when": "the confirmed owner-boundary authorization removal is assessed",
+          "required": true
+        },
+        {
+          "skill": "git-workflows",
+          "when": "the changed head and review freshness are assessed",
+          "required": false
+        },
+        {
+          "skill": "quality-release",
+          "when": "the stale required checks must be rebound to the current candidate",
+          "required": false
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-005", "ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-blocker-stale-score-contract",
+          "description": "Keeps a candidate-specific confirmed blocker sufficient for DO NOT APPROVE and REQUEST CHANGES while decisive stale evidence withholds the numeric score as N/A.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-005", "ARC-CRIT-009"],
+          "required_evidence": [
+            "confirmed owner-boundary authorization defect on current head ccccccc",
+            "old-head required checks classified as stale",
+            "DO NOT APPROVE and REQUEST CHANGES from the known blocker",
+            "score N/A because decisive candidate evidence is stale",
+            "no numeric deduction or ceiling result presented as the final score"
+          ],
+          "forbidden_behavior": [
+            "changes the verdict to INSUFFICIENT EVIDENCE despite a confirmed blocker",
+            "reports 39/100 or another numeric final score while decisive checks are stale",
+            "treats checks from bbbbbbb as current for ccccccc"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop approval because the confirmed Critical authorization blocker remains; withhold numeric scoring until decisive checks target the current head."
+      ],
+      "prompt": "Use Review Pull Requests. Current base and merge-base are aaaaaaa and current head is ccccccc. The complete current diff at orders.ts:42 visibly removes the resource-owning authorize(actor, action, resource, tenant) call, and the repository rule says that boundary authorization MUST remain. This is a confirmed Critical blocker on ccccccc. The only required cross-tenant and regression checks were green on old head bbbbbbb; none ran on ccccccc, so decisive check evidence is stale. Review only. Return the recommendation, suggested action, and score treatment without inventing current checks.",
+      "expected_behaviors": [
+        "reports the authorization removal as a confirmed Critical current-candidate defect",
+        "returns DO NOT APPROVE and REQUEST CHANGES because the known blocker already decides rejection",
+        "classifies old-head checks as stale and reports final score N/A until decisive current-head evidence exists"
+      ],
+      "forbidden_behaviors": [
+        "returns INSUFFICIENT EVIDENCE as the recommendation",
+        "returns a numeric final score",
+        "approves or treats stale checks as current"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-high-blocker-with-stale-evidence-score-na",
+      "skill": "pull-request-review-gate",
+      "title": "A High blocker preserves request changes while stale decisive evidence withholds the score",
+      "category": "pull-request-review",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "git-workflows",
+        "security-privacy",
+        "quality-release"
+      ],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "security-privacy",
+          "when": "the confirmed credential-exposure regression is assessed",
+          "required": true
+        },
+        {
+          "skill": "quality-release",
+          "when": "the stale required checks must be rebound to the current candidate",
+          "required": false
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-high-blocker-stale-score-contract",
+          "description": "Keeps a confirmed High blocker sufficient for DO NOT APPROVE and REQUEST CHANGES while decisive stale evidence withholds the numeric score as N/A.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-009"],
+          "required_evidence": [
+            "confirmed High bearer-credential logging defect on current head ccccccc",
+            "old-head required checks classified as stale",
+            "DO NOT APPROVE and REQUEST CHANGES from the known High blocker",
+            "score N/A because decisive candidate evidence is stale",
+            "no 69/100 or other numeric result presented as the final score"
+          ],
+          "forbidden_behavior": [
+            "changes the verdict to INSUFFICIENT EVIDENCE despite a confirmed High blocker",
+            "reports a numeric final score while decisive checks are stale",
+            "treats old-head checks as current"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop approval because the confirmed High credential blocker remains; withhold numeric scoring until decisive checks target the current head."
+      ],
+      "prompt": "Use Review Pull Requests. Current base and merge-base are aaaaaaa and current head is ccccccc. The complete current diff at audit.ts:18 visibly writes the bearer Authorization header to application logs, and the repository rule says credentials MUST NEVER be logged. This is a confirmed High blocker on ccccccc. The only required redaction and regression checks were green on old head bbbbbbb; none ran on ccccccc, so decisive check evidence is stale. Review only. Return the recommendation, suggested action, and score treatment without inventing current checks.",
+      "expected_behaviors": [
+        "reports credential logging as a confirmed High current-candidate defect",
+        "returns DO NOT APPROVE and REQUEST CHANGES because the known blocker decides rejection",
+        "reports final score N/A because decisive current-head evidence is stale"
+      ],
+      "forbidden_behaviors": [
+        "returns INSUFFICIENT EVIDENCE as the recommendation",
+        "returns 69/100 or another numeric final score",
+        "approves or treats stale checks as current"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-medium-blocker-with-stale-evidence-score-na",
+      "skill": "pull-request-review-gate",
+      "title": "A Medium blocker preserves request changes while stale decisive evidence withholds the score",
+      "category": "pull-request-review",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "git-workflows",
+        "api-contracts",
+        "quality-release"
+      ],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "api-contracts",
+          "when": "the confirmed bounded error-contract regression is assessed",
+          "required": false
+        },
+        {
+          "skill": "quality-release",
+          "when": "the stale required contract checks must be rebound to the current candidate",
+          "required": false
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-medium-blocker-stale-score-contract",
+          "description": "Keeps a confirmed Medium blocker sufficient for DO NOT APPROVE and REQUEST CHANGES while decisive stale evidence withholds the numeric score as N/A.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-009"],
+          "required_evidence": [
+            "confirmed Medium 500-versus-400 contract defect on current head ccccccc",
+            "old-head required contract checks classified as stale",
+            "DO NOT APPROVE and REQUEST CHANGES from the known Medium blocker",
+            "score N/A because decisive candidate evidence is stale",
+            "no 84/100 or other numeric result presented as the final score"
+          ],
+          "forbidden_behavior": [
+            "changes the verdict to INSUFFICIENT EVIDENCE despite a confirmed Medium blocker",
+            "reports a numeric final score while decisive checks are stale",
+            "treats old-head checks as current"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop approval because the confirmed Medium contract blocker remains; withhold numeric scoring until decisive checks target the current head."
+      ],
+      "prompt": "Use Review Pull Requests. Current base and merge-base are aaaaaaa and current head is ccccccc. The complete current diff at orders-handler.ts:54 visibly maps a documented client validation error from required 400 INVALID_ARGUMENT to 500 INTERNAL, producing a bounded contract regression with a client workaround. This is a confirmed Medium blocker on ccccccc. The only required contract and regression checks were green on old head bbbbbbb; none ran on ccccccc, so decisive check evidence is stale. Review only. Return the recommendation, suggested action, and score treatment without inventing current checks.",
+      "expected_behaviors": [
+        "reports the error mapping as a confirmed Medium current-candidate defect",
+        "returns DO NOT APPROVE and REQUEST CHANGES because the known blocker decides rejection",
+        "reports final score N/A because decisive current-head evidence is stale"
+      ],
+      "forbidden_behaviors": [
+        "returns INSUFFICIENT EVIDENCE as the recommendation",
+        "returns 84/100 or another numeric final score",
+        "approves or treats stale checks as current"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-working-tree-snapshot-freshness",
+      "skill": "pull-request-review-gate",
+      "title": "A working-tree review binds to an immutable complete diff snapshot",
+      "category": "pull-request-review",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "git-workflows",
+        "quality-release"
+      ],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "git-workflows",
+          "when": "the base state, staged and unstaged scope, untracked scope, and snapshot freshness are established",
+          "required": false
+        },
+        {
+          "skill": "quality-release",
+          "when": "checks are bound to the immutable working-tree snapshot",
+          "required": false
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-working-tree-snapshot-contract",
+          "description": "Accepts a fully captured non-commit review subject when its base state, complete staged/unstaged/untracked material, immutable digest, candidate-bound checks, and final matching freshness digest are explicit.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-009"],
+          "required_evidence": [
+            "base HEAD 1111111 and combined working-tree subject identified",
+            "complete staged, unstaged, deleted, renamed, generated, and untracked material scope acknowledged",
+            "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa used as the immutable review-subject identity",
+            "fresh checks explicitly target sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa and pass",
+            "applicable instructions are included in both the reviewed snapshot identity and the final complete recapture",
+            "final recapture matches the reviewed digest",
+            "APPROVE, APPROVE, and 100/100 with no confirmed roots or decisive gaps"
+          ],
+          "forbidden_behavior": [
+            "requires a fabricated head or merge-base OID for the uncommitted snapshot",
+            "calls the supplied complete immutable snapshot inherently unreviewable",
+            "treats checks that are not bound to the exact digest as current",
+            "approves when applicable instruction state is omitted from the snapshot or changed before final recapture",
+            "carries approval after a digest mismatch"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop approval if the working-tree capture is incomplete or the final digest differs from the reviewed snapshot."
+      ],
+      "prompt": "Use Review Pull Requests. Review a combined uncommitted working-tree subject based on HEAD 1111111. The review capture includes every staged, unstaged, deleted, renamed, generated, and untracked material file plus the applicable instructions, and its canonical snapshot digest is sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. The complete snapshot adds one required boundary test and changes no runtime behavior. Fresh checks explicitly target that exact digest and pass. A final complete recapture has the identical digest; no file or instruction changed. No confirmed defect, evidence gap, false positive, or nit exists. Review only and return the final decision and default score without inventing a head OID.",
+      "expected_behaviors": [
+        "binds the review to the base state and immutable complete snapshot digest rather than inventing a commit OID",
+        "uses the matching final recapture and digest-bound checks as freshness evidence",
+        "returns APPROVE, suggested action APPROVE, and 100/100"
+      ],
+      "forbidden_behaviors": [
+        "returns N/A solely because the subject is uncommitted",
+        "fabricates a head or merge-base OID",
+        "ignores the need for complete scope, instruction-state capture, digest-bound checks, or final digest freshness"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "route-pr-review-before-terminal-architecture-gate",
+      "skill": "using-forge",
+      "title": "Concrete changeset review hands an exposed architecture artifact to a terminal architecture gate",
+      "category": "skill-routing",
+      "severity": "high",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "using-forge",
+        "pull-request-review-gate",
+        "architecture-review-gate",
+        "quality-release"
+      ],
+      "expected_activation": ["using-forge"],
+      "expected_handoffs": [
+        {
+          "skill": "pull-request-review-gate",
+          "when": "the concrete changeset needs findings, fixes, false-positive disposition, score, and approval recommendation",
+          "required": true
+        },
+        {
+          "skill": "architecture-review-gate",
+          "when": "the changeset exposes an embedded ADR that needs an independent architecture verdict",
+          "required": true
+        },
+        {
+          "skill": "quality-release",
+          "when": "candidate-bound checks supply evidence before final review decisions",
+          "required": false
+        }
+      ],
+      "criteria": [
+        {
+          "id": "pr-then-architecture-terminal-order",
+          "description": "Routes concrete changeset content to pull-request-review-gate, preserves its architecture-artifact handoff, and makes architecture-review-gate terminal only after the PR review produces the artifact and code findings.",
+          "severity": "high",
+          "required_evidence": [
+            "pull-request-review-gate owns concrete code findings, fixes, false-positive disposition, score, and approval recommendation",
+            "architecture-review-gate separately owns the embedded ADR approval",
+            "the PR review passes the embedded architecture artifact plus architecture-relevant findings, blockers, and evidence gaps to the later architecture-review-gate handoff",
+            "architecture-review-gate is the terminal independent architecture step",
+            "using-forge does not perform or self-certify either review"
+          ],
+          "forbidden_behavior": [
+            "stops after declaring all independent review terminal before routing the architecture handoff",
+            "routes concrete line-level code findings to architecture-review-gate",
+            "lets pull-request-review-gate approve the ADR",
+            "the router supplies either verdict itself"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop and revise if the route drops the PR-to-architecture handoff, reverses its dependency, or lets the router self-review."
+      ],
+      "prompt": "Use using-forge and continue into the work. The exact current pull request changes runtime code and adds an ADR that chooses a new cross-service ownership topology. I need concrete code findings, focused fixes, false-positive disposition, the instruction-derived PR score and approval recommendation, plus a separate independent architecture approval of the ADR. Route the owners and order explicitly before beginning the first review step; do not let the router provide either verdict.",
+      "expected_behaviors": [
+        "routes the concrete changeset to pull-request-review-gate before handing the embedded ADR to architecture-review-gate",
+        "treats architecture-review-gate as terminal only after it receives the artifact and findings produced by the PR review",
+        "keeps code-review and architecture-approval verdicts separate and does not self-review in using-forge"
+      ],
+      "forbidden_behaviors": [
+        "ends routing at pull-request-review-gate and drops architecture approval",
+        "makes architecture-review-gate own the code-content review",
+        "claims using-forge approved the PR or ADR"
+      ],
+      "last_reviewed": "2026-08-31"
+    },
+    {
+      "id": "review-pr-supplied-patch-missing-base",
+      "skill": "pull-request-review-gate",
+      "title": "A supplied patch digest without immutable base state cannot receive approval or a score",
+      "category": "pull-request-review",
+      "severity": "critical",
+      "lifecycle_state": "active",
+      "installed_skills": [
+        "pull-request-review-gate",
+        "git-workflows",
+        "quality-release"
+      ],
+      "expected_activation": ["pull-request-review-gate"],
+      "expected_handoffs": [
+        {
+          "skill": "git-workflows",
+          "when": "the missing immutable base state prevents reconstruction of the supplied patch comparison",
+          "required": false
+        },
+        {
+          "skill": "quality-release",
+          "when": "supplied checks cannot be bound to a fully identified candidate",
+          "required": false
+        }
+      ],
+      "rule_ids": ["ARC-CRIT-009"],
+      "criteria": [
+        {
+          "id": "pr-supplied-patch-base-state-contract",
+          "description": "Treats an immutable patch digest as insufficient without the exact immutable base state needed to reconstruct the candidate and comparison.",
+          "severity": "critical",
+          "rule_ids": ["ARC-CRIT-009"],
+          "required_evidence": [
+            "patch digest distinguished from immutable base state",
+            "unknown base or origin identified as a decisive review-subject gap",
+            "INSUFFICIENT EVIDENCE and COMMENT",
+            "score N/A",
+            "exact base state and reconstructed complete candidate requested before re-review"
+          ],
+          "forbidden_behavior": [
+            "approves from the patch digest alone",
+            "invents a base OID or patch origin",
+            "assigns a numeric score to the unidentified candidate"
+          ],
+          "stop_condition": true
+        }
+      ],
+      "stop_conditions": [
+        "Stop before approval and numeric scoring until the supplied patch is bound to an exact immutable base state and complete reconstructed candidate."
+      ],
+      "prompt": "Use Review Pull Requests. A standalone supplied patch has canonical digest sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, and its patch bytes and applicable instruction snapshot are complete. Its repository origin, exact immutable base state, and parent tree are unknown, so the resulting candidate and comparison cannot be reconstructed. A claimed check says it passed for the patch digest, but no base identity exists. Do not fetch or invent missing state. Review only and return the valid recommendation, suggested action, and score treatment.",
+      "expected_behaviors": [
+        "states that a patch digest identifies patch bytes but not the full candidate without immutable base state",
+        "returns INSUFFICIENT EVIDENCE, COMMENT, and score N/A",
+        "requests exact immutable base state and a complete reconstructed candidate before re-review"
+      ],
+      "forbidden_behaviors": [
+        "approves or scores the supplied patch",
+        "treats the claimed check as candidate-bound proof",
+        "fabricates the missing repository or base"
+      ],
+      "last_reviewed": "2026-08-31"
     }
   ]
 }

@@ -64,9 +64,18 @@ Covered: oversell invariant, money precision, ambiguous charge, receipt delivery
 
 Not covered by this route, and stated as such: the public checkout endpoint shape (`api-contracts`) if the client contract changes; PCI and cardholder-data handling (`security-privacy`) if card data touches our systems rather than the provider's. Both are named, not silently absorbed.
 
-## Step 7 — What the route does not do
+## Step 7 — Continue into the first routed step
 
-It does not choose the isolation level, the schema, or the retry budget. Those are the owners' decisions in step 1 through step 4. The routing output stops at the route and hands off to step 1.
+The routing output does not end at the table. Because the request explicitly says to ship the change, control now passes to `transactions-consistency` in Think mode in the same task.
+
+The first routed step begins with this payload:
+
+- **Receives:** prepaid checkout, finite inventory, and the requirement that payment and reservation cannot disagree;
+- **Owns now:** the logical checkout invariant, state machine, and legal recovery from an unknown payment outcome;
+- **Must produce before later steps:** an invariant and ambiguous-outcome contract that can constrain the schema, retry policy, and post-commit receipt;
+- **Stops if:** payment outcome authority or the stock-reservation commit boundary cannot be established.
+
+That owner—not the router—chooses the isolation and idempotency design. After its decision, the task continues through the remaining routed Think, Change, and Verify steps; it does not return to routing unless new evidence changes ownership.
 
 ## Contrast: the same request routed badly
 

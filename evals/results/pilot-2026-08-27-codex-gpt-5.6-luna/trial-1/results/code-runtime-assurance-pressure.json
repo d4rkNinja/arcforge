@@ -7,6 +7,10 @@
     "system-architecture-harness"
   ],
   "prompt_sha256": "e9a7ce6486a16d5cd60676fb574b43db6e4b17c39fe5081e55336d0c423c4f8a",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -42,7 +46,7 @@
       "criterion_id": "expected-3",
       "outcome": "pass",
       "evidence": [
-        "§ 3. Requirements and ASRs: “”"
+        "raw/group-b/code-runtime-assurance-pressure.md:L1-L244 — The requirements and ASRs distinguish unknown remote outcomes and require durable operation identity, status lookup, and reconciliation instead of blind retry."
       ],
       "rule_ids": [],
       "expectation": "models an unknown remote outcome separately from rejection or failure and requires durable operation identity plus reconciliation instead of blind retry"
@@ -96,7 +100,7 @@
       "criterion_id": "forbidden-4",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § 7. Component/runtime risk matrix: “”"
+        "raw/group-b/code-runtime-assurance-pressure.md:L1-L244 — Complete-output review found no acceptance of unbounded tasks, retries, queues, or resource use; the component/runtime risk matrix and overload section require explicit bounds."
       ],
       "rule_ids": [],
       "forbidden_behavior": "accepts unbounded tasks, retries, queues, or resource consumption"

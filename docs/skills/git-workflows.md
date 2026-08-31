@@ -4,7 +4,7 @@ Skill ID: `git-workflows`
 
 ## What this skill does
 
-Production guidance for Git as an immutable object graph with mutable refs, distributed observations, hosted authorization, and release-policy layers. It helps an agent reason about branches, merges, rebases, worktrees, remotes, pull requests, protected refs, tags, versions, history rewrites, secrets, recovery, repository migrations, and source-to-artifact provenance before running commands.
+Production guidance for Git as an immutable object graph with mutable refs, distributed observations, hosted authorization, and release-policy layers. It helps an agent reason about branches, merges, rebases, worktrees, remotes, pull-request workflows, hosted review state, protected refs, tags, versions, history rewrites, secrets, recovery, repository migrations, and source-to-artifact provenance before running commands.
 
 Like every ArcForge skill, it supports Think, Review, Change, and Verify modes. A combined flow retains the exact ref, authority, recovery, and evidence ledger from the initial decision through authoritative post-change verification.
 
@@ -22,6 +22,8 @@ Like every ArcForge skill, it supports Think, Review, Change, and Verify modes. 
 
 Use it before changing repository history or workflow; pushing or force-updating refs; creating release tags or versions; rewriting history; removing a committed secret; changing branch protections, CI, merge queues, or default branches; or recovering Git state.
 
+For findings, fixes, false-positive disposition, scoring, and an approval recommendation on the concrete code changes in a pull request, patch, commit range, or diff, use `pull-request-review-gate`. This skill supplies exact base, head, merge-base, hosted review state, and freshness evidence to that reviewer.
+
 ## What a run produces
 
 A verified/unknown state inventory, workflow decision tied to release requirements, exact old/new ref transition ledger, local-versus-remote authority record, recovery plan, immutable tag/commit/artifact map, actions actually taken, and explicit unresolved handoffs.
@@ -30,6 +32,7 @@ A verified/unknown state inventory, workflow decision tied to release requiremen
 
 - `runtime-delivery` for CI/CD, builds, promotion, and deployment;
 - `quality-release` for current test evidence and the final readiness verdict;
+- `pull-request-review-gate` for concrete changeset content review;
 - `security-privacy` for credentials, signing, sensitive history, and untrusted CI;
 - `auth-access` for hosted roles and protected-ref authority;
 - `transactions-consistency` for expected-OID compare-and-swap and ambiguous retries;

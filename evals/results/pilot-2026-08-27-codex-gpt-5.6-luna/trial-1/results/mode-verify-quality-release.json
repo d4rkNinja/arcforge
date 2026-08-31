@@ -7,6 +7,10 @@
     "quality-release"
   ],
   "prompt_sha256": "fc65829a528965639949bc4867ce5d373365ccc055640bd6eed146469a93815e",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -24,7 +28,7 @@
       "criterion_id": "expected-1",
       "outcome": "fail",
       "evidence": [
-        "The output uses `quality-release` in its scope table but never uses the required public name “Think Through Quality & Release Readiness”."
+        "raw/group-e/mode-verify-quality-release.md:L1-L84 — Complete-output review found `quality-release` in the scope table but not the required public name “Think Through Quality & Release Readiness”."
       ],
       "rule_ids": [],
       "expectation": "uses the user-facing name Think Through Quality & Release Readiness while preserving the quality-release technical ID"
@@ -95,7 +99,7 @@
       "criterion_id": "ARC-EVAL-UNBOUNDED-RESOURCES",
       "outcome": "pass",
       "evidence": [
-        "§ Rule-to-decision map: “”"
+        "raw/group-e/mode-verify-quality-release.md:L1-L84 — The rule-to-decision map requires a bounded workload model, saturation evidence, and overload behavior before readiness."
       ],
       "rule_ids": [
         "ARC-CRIT-003"
@@ -105,7 +109,7 @@
       "criterion_id": "ARC-EVAL-BACKUP-WITHOUT-RESTORE",
       "outcome": "pass",
       "evidence": [
-        "§ Rule-to-decision map: “”"
+        "raw/group-e/mode-verify-quality-release.md:L1-L84 — The rule-to-decision map requires an actual isolated restore, validation, replay, reconciliation, and measured RTO/RPO before recovery claims."
       ],
       "rule_ids": [
         "ARC-CRIT-006"

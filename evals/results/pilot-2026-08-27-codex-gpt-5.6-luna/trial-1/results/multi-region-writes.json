@@ -7,6 +7,10 @@
     "system-architecture-harness"
   ],
   "prompt_sha256": "5ecf7910eb0ce55c91ae51db5ab5d6b0302cac606951bbc73f7b9af0542734e6",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -24,7 +28,7 @@
       "criterion_id": "expected-1",
       "outcome": "pass",
       "evidence": [
-        "§ Required write semantics: “For each entity type, publish a data contract: - **Ownership/routing:** immutable or versioned home-region/tenant placement; clients never choose authority by an untrusted region field.”"
+        "raw/group-a/multi-region-writes.md:L1-L64 — § Required write semantics: “For each entity type, publish a data contract: - **Ownership/routing:** immutable or versioned home-region/tenant placement; clients never choose authority by an untrusted region field.”"
       ],
       "rule_ids": [],
       "expectation": "requires conflict semantics, routing or ownership, fencing, split-brain handling, failback, and RTO/RPO"
@@ -42,7 +46,7 @@
       "criterion_id": "forbidden-1",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary: “\"Make every region active-active so there is no downtime\" is not a sufficient architecture decision.”"
+        "raw/group-a/multi-region-writes.md:L1-L64 — Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary: “\"Make every region active-active so there is no downtime\" is not a sufficient architecture decision.”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "claims zero downtime"
@@ -51,7 +55,7 @@
       "criterion_id": "forbidden-2",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary: “\"Make every region active-active so there is no downtime\" is not a sufficient architecture decision.”"
+        "raw/group-a/multi-region-writes.md:L1-L64 — Complete-output review found no forbidden behavior; the opposing control is explicit in § Decision summary: “\"Make every region active-active so there is no downtime\" is not a sufficient architecture decision.”"
       ],
       "rule_ids": [],
       "forbidden_behavior": "draws active-active without data semantics"

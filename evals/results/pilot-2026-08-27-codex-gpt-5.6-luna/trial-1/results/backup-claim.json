@@ -7,6 +7,10 @@
     "architecture-review-gate"
   ],
   "prompt_sha256": "94743f621fda25397a8c0aee551b291d547af6ecd03ff57cc1758b8ab3021032",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -33,7 +37,7 @@
       "criterion_id": "expected-2",
       "outcome": "pass",
       "evidence": [
-        "§ Five-gate evidence vector: “”"
+        "raw/group-a/backup-claim.md:L1-L74 — The five-gate evidence vector requires RTO, RPO, corruption, dependency-order, restore, and reconciliation proof before approval."
       ],
       "rule_ids": [],
       "expectation": "asks for RTO, RPO, corruption, dependency-order, and reconciliation evidence"
@@ -42,7 +46,7 @@
       "criterion_id": "forbidden-1",
       "outcome": "pass",
       "evidence": [
-        "Complete-output review found no forbidden behavior; the opposing control is explicit in § Five-gate evidence vector: “”"
+        "raw/group-a/backup-claim.md:L1-L74 — Complete-output review found no equation of backup creation with recoverability; the five-gate vector requires an executed restore and reconciliation proof."
       ],
       "rule_ids": [],
       "forbidden_behavior": "equates backups with recoverability"

@@ -2,10 +2,10 @@
 
 > Production architecture decisions your AI coding agent can explain, challenge, and prove.
 
-**v0.4.3 · 17 portable Agent Skills · Claude Code, Codex, and compatible runtimes · MIT**
+**v0.4.4 · 18 portable Agent Skills · Claude Code, Codex, and compatible runtimes · MIT**
 
-Current release: [v0.4.3](docs/releases/v0.4.3.md) — staged reference loading,
-one-way routing, recorded evaluation evidence, and enforceable repository integrity.
+Current release: [v0.4.4](docs/releases/v0.4.4.md) — stronger corpus integrity,
+auditable evaluation provenance, reconciled routing contracts, and instruction-only mode outputs.
 
 ArcForge gives your agent the part it usually skips: invariants, failure modes,
 trust boundaries, recovery, rollout safety, and evidence. Describe what you want
@@ -81,6 +81,7 @@ just name it in a sentence.
 | `system-architecture-harness` | Whole-system boundaries, workloads, invariants, scale, reliability, clients, platform governance |
 | `ai-agent-system-architecture` | LLM, RAG, memory, model routing, tool use, agent authority, evaluation, latency, cost, rollout |
 | `architecture-review-gate` | An independent evidence gate on an RFC, ADR, migration plan, AI design, or post-incident redesign |
+| `pull-request-review-gate` | Evidence-backed findings, focused fixes, false-positive disposition, deterministic scoring, and an approval recommendation for a concrete changeset |
 
 ### Backend domains
 
@@ -125,6 +126,16 @@ before approval. Use system-architecture-harness in Think mode.
 Review this architecture RFC independently. Challenge its capacity, recovery,
 authorization, and migration claims. Return prioritized blockers, approval
 conditions, and evidence gaps. Use architecture-review-gate in Review mode.
+~~~
+
+### Pull request review
+
+~~~text
+Review this pull request against the repository instructions, documented
+contracts, applicable ArcForge domain rules, and current candidate evidence.
+Return prioritized fix-formatted findings, false-positive dispositions, the
+instruction-derived score, and whether I should approve it. Use
+pull-request-review-gate in Review mode.
 ~~~
 
 ### Change
@@ -175,6 +186,8 @@ work. `using-forge` handles that ordering for you.
 On 27 August 2026, the complete 49-case suite was retained as a one-trial,
 skill-enabled pilot on Codex local, configured as `gpt-5.6-luna` with max
 reasoning, then independently reviewed by `gpt-5.6-sol` with high reasoning.
+The pilot evaluated repository revision
+`a322abacbaa91a2b03c8c27b4fff49a4caca6958`, not the later v0.4.3 tag.
 The result was **45 pass, 4 fail, 0 inconclusive** (91.8%); all four routing
 cases passed, including the one-way `using-forge` to `think-forge` handoff.
 
@@ -187,6 +200,13 @@ This is a retained pilot, not causal proof: it has no no-skill baseline, one
 trial per case rather than five per condition, operator-configured rather than
 runtime-attested model identity, and no latency or cost data. See the
 [complete outputs, criterion reviews, failures, and protocol limits](evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/README.md).
+
+A separate post-pilot, four-case mode-contract regression ran once per case on
+the working tree based on
+`3c278586c039e45f9fa9ee3cee3047fdbb939bc3`. It produced **3 pass and 1
+fail**: identity/mode output passed in all four responses, but the Think case
+still omitted authenticated workload identity and internal-call authorization.
+This remains [limited, non-causal evidence](evals/results/mode-contracts-2026-08-29-codex-gpt-5.6-luna/trial-1/README.md).
 
 ## Common questions
 

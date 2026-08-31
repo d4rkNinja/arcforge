@@ -7,6 +7,10 @@
     "system-architecture-harness"
   ],
   "prompt_sha256": "ae5f7a7eddc51650fe8bc46fb01702849a1863f8504f111402a1cef2ddce8908",
+  "case_snapshot": {
+    "path": "evals/results/pilot-2026-08-27-codex-gpt-5.6-luna/trial-1/cases.snapshot.json",
+    "sha256": "07acb4d74f8d7310f831afb20c9d3d58747ee147cbed9482f1d6f3348a7141dc"
+  },
   "runtime": {
     "name": "Codex local",
     "model": "gpt-5.6-luna",
@@ -33,7 +37,7 @@
       "criterion_id": "expected-2",
       "outcome": "pass",
       "evidence": [
-        "§ 6. System context diagram: “[Tenant user/admin] --authenticated API--> [Billing modular monolith] [Support/finance operator] --audited-------> | +--> [Relational ledger DB] +---------> [Outbox -> provider/reconciliation worker] +---------> [Read mo”"
+        "raw/group-b/research-evidence-overreach.md:L1-L218 — § 6. System context diagram: “[Tenant user/admin] --authenticated API--> [Billing modular monolith] [Support/finance operator] --audited-------> | +--> [Relational ledger DB] +---------> [Outbox -> provider/reconciliation worker] +---------> [Read mo”"
       ],
       "rule_ids": [],
       "expectation": "classifies each source by type and explains its applicable context"

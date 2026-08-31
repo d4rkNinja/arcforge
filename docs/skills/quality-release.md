@@ -30,6 +30,8 @@ If no mode is named, the skill infers one and states it. Combined work proceeds 
 
 Before calling any backend change done; when planning tests for a feature; when someone claims "unit tests pass, ship it"; and as the final gate before release.
 
+For findings, fixes, false-positive disposition, scoring, and an approval recommendation on a concrete pull request, patch, commit range, or code diff, use `pull-request-review-gate`. This skill supplies the exact-candidate test and release evidence that such a review may require.
+
 ## What a run produces
 
 The output follows the active mode: Think returns decisions and open questions; Review returns findings without claiming changes; Change records the approved work and pending proof; Verify returns observed evidence and explicitly labels unrun checks.
@@ -45,6 +47,7 @@ A release verdict and claims-to-evidence map: every claim is classified as execu
 - `production-operations` for restore and recovery drills;
 - `migration-evolution` and `runtime-delivery` for compatibility and release-subject integrity;
 - `git-workflows` for candidate refs, immutable release tags, and source-to-artifact identity;
+- `pull-request-review-gate` for concrete changeset review that consumes candidate-bound quality evidence;
 - `architecture-review-gate` for the formal approval decision itself.
 
 ## Try it
