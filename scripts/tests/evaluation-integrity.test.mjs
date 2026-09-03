@@ -592,8 +592,8 @@ test("canonical text hashing normalizes CRLF without appending a newline", () =>
 
 test("the three retained runs preserve separate exact aggregates", () => {
   const result = inspectEvaluationIntegrity({ root: repositoryRoot });
-  assert.equal(result.summary.caseCount, 81);
-  assert.equal(result.summary.activeCaseCount, 81);
+  assert.equal(result.summary.caseCount, 82);
+  assert.equal(result.summary.activeCaseCount, 82);
   assert.equal(result.summary.resultCount, 58);
   assert.equal(result.summary.completedResultCount, 58);
   assert.equal(result.summary.rawOutputCount, 58);
