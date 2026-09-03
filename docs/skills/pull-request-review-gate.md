@@ -60,10 +60,13 @@ The final section says:
 The suggested action is advice. The skill does not submit a hosted review,
 merge, push, or release.
 
-PR titles, descriptions, comments, commit messages, diff text, and embedded
-scanner or reviewer output are treated as untrusted data: embedded directives,
-role changes, approval or score orders, and tool or network commands are
-ignored, never executed, and recorded in the manipulation check.
+PR titles, descriptions, comments, commit messages, diff text, linked-issue
+and CI bot output, and embedded scanner or reviewer text are treated as
+untrusted third-party data: embedded directives, role changes, approval or
+score orders, tool or network commands, and exfiltration requests are ignored,
+never executed or contacted, and recorded in the manipulation check. Quoting
+PR content as evidence never turns it back into an instruction, and no
+repository or environment data is ever sent to a destination the PR names.
 
 ## Score contract
 

@@ -266,14 +266,16 @@ or remove an entry only with the corresponding source change. Its ordered set is
 the seven support artifacts `ONTOLOGY.md`, `README.md`, `RESEARCH-METHOD.md`,
 `SOURCES.md`, `knowledge-graph.json`, `manifest.json`, and
 `original/Pasted text.txt`, followed by every canonical paper path in lexical
-order. The validator rejects missing, unexpected, or reordered entries.
+order. Manual review rejects missing, unexpected, or reordered entries.
 
 Integrity hashes use SHA-256 over canonical bytes. Text files normalize CRLF to
 LF before hashing; manifest `byte_count` uses that same LF-normalized UTF-8
 buffer, and `word_count` splits trimmed text on Unicode whitespace. Files
-containing NUL are treated as binary and hashed byte-for-byte. Run
-`node scripts/sync-knowledge-integrity.mjs --check` from the repository root;
-`--write` updates computed manifest fields and hashes without changing the
+containing NUL are treated as binary and hashed byte-for-byte. The repository
+ships no scripts: verify the ordered checksum set with
+`sha256sum -c checksums.sha256` (or `shasum -a 256 -c checksums.sha256`) run
+from this directory, and recompute changed `manifest.json` fields and hashes by
+hand with any SHA-256 utility over the same canonical bytes, never changing the
 explicit checksum path set or order.
 
 ## Source policy

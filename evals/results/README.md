@@ -73,17 +73,10 @@ Structured outcomes use their exact criterion ID and exact ordered `rule_ids`
 and carry neither legacy text field. The template illustrates a structured
 criterion; adapt the fields when copying it for a legacy criterion.
 
-Run the bounded repository contract checks with:
-
-```text
-node --test scripts/tests/evaluation-integrity.test.mjs
-node scripts/validate-evaluations.mjs
-node scripts/validate-repository.mjs
-```
-
-The Node validator is a dependency-free repository contract checker, not a
-general JSON Schema Draft 2020-12 engine. It discovers retained runs, trials,
-results, snapshots, and raw Markdown from the filesystem. This index is
+The repository ships no validation scripts: before reporting results, check
+each record by hand against `../schema/results.schema.json`, recompute the
+recorded SHA-256 digests with `sha256sum` (or `shasum -a 256`), and confirm
+every evidence anchor exists in the retained raw output. This index is
 documentation and must link every discovered retained run exactly once; it is
 never the discovery source. Equal start and completion timestamps are allowed
 because retained runs may use a limited-precision filesystem timing proxy.
