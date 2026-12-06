@@ -9,10 +9,11 @@
 
 ```sh
 sha256sum -c MANIFEST.sha256
-npx --yes skills@1.5.22 add . --list
+node .github/validate.mjs
+npx skills add . --list
 ```
 
-Run `node --test skills/context-doctor/tests/context-doctor.test.mjs` for Context Doctor. Regenerate its HTML example with `node skills/context-doctor/tests/demo.mjs --write` after template or rendering changes. This writes the executable template and fenced example together. Run `node scripts/research.mjs --write --write-manifest` to refresh repository integrity checksums.
+Run `node --test skills/context-doctor/tests/context-doctor.test.mjs` for Context Doctor. Regenerate its HTML example with `node skills/context-doctor/tests/demo.mjs --write` after template or rendering changes. Stage newly added paths before running `node .github/validate.mjs --write-manifest` to refresh the tracked-file checksums. Review and stage the manifest before committing.
 
 Also run every executable example with its documented command and validate standalone copy installation for Claude Code and Codex outside the repository.
 

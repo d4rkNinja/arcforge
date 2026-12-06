@@ -47,7 +47,11 @@ export function repair({ root, path, expected, replacement, candidateHash, recov
   } finally {
     try { unlinkSync(temporary); } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
-  if (digest(boundedRead(tree, path).bytes) !== after) throw new Error('Replacement verification failed; inspect the private recovery directory.');
+  try {
+    if (digest(boundedRead(tree, path).bytes) !== after) throw new Error('Fingerprint changed.');
+  } catch {
+    throw new Error(`Replacement verification failed; inspect the private recovery copy ${backup}.`);
+  }
   return { path, beforeSha256: expected, afterSha256: after, recoveryFile: backup };
 }
 

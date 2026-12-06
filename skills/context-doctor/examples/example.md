@@ -231,7 +231,7 @@ pre{font:12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;backgr
 </div></header>
 <main class="container">
 <!-- REPORT START -->
-<div class="hero"><div class="hero-heading"><div><div class="eyebrow">Workspace diagnostics · Example release workspace</div><h1>Health improved from 61.5 to 100 out of 100.</h1></div>
+<div class="hero"><div class="hero-heading"><div><div class="eyebrow">Workspace diagnostics · Example release workspace</div><h1>Critical evidence is incomplete.</h1></div>
     <span class="report-status">Partial / unrun checks</span></div>
     <p class="hero-subtitle">Diagnose your agent. Repair its context. Prove the improvement.</p><div class="metadata">
     <span>Generated: <time datetime="2026-12-07T14:20:00.000Z">2026-12-07 14:20:00.000 UTC (+00:00)</time></span>

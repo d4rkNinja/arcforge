@@ -1,6 +1,5 @@
 schema_version: "1.0"
 research_manifest: backend-engineering-knowledge-base/manifest.json
-research_ownership: research/ownership.json
 skills:
   - technical_id: system-architecture
     display_name: System Architecture

@@ -1,10 +1,31 @@
 import { createHash } from 'node:crypto';
-import { constants, closeSync, fstatSync, lstatSync, openSync, readFileSync, readSync, realpathSync } from 'node:fs';
+import { constants, closeSync, fstatSync, lstatSync, openSync, readSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, resolve, sep } from 'node:path';
 
 export const digest = value => createHash('sha256').update(value).digest('hex');
 export const json = value => `${JSON.stringify(value, null, 2)}\n`;
-export const load = path => JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/u, ''));
+export const maxJson = 32 * 1024 * 1024;
+export function load(path) {
+  const fd = openSync(path, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));
+  try {
+    const stat = fstatSync(fd);
+    if (!stat.isFile() || stat.size > maxJson) throw new Error('Expected a regular JSON input up to 32 MiB.');
+    const bytes = Buffer.alloc(stat.size + 1);
+    let count = 0;
+    while (count < bytes.length) {
+      const got = readSync(fd, bytes, count, bytes.length - count, null);
+      if (!got) break;
+      count += got;
+    }
+    const after = fstatSync(fd);
+    if (count !== stat.size || after.mtimeMs !== stat.mtimeMs || after.ctimeMs !== stat.ctimeMs) {
+      throw new Error('JSON input changed while reading.');
+    }
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, count)));
+  } finally {
+    closeSync(fd);
+  }
+}
 export const maxFile = 2 * 1024 * 1024;
 export const relativePath = value => typeof value === 'string' && !isAbsolute(value)
   && !/[:\\\x00-\x1f\x7f]/u.test(value) && value.split('/').every(part => part && part !== '.' && part !== '..' && !/[. ]$/u.test(part));
@@ -75,5 +96,6 @@ export function redact(text) {
     .replace(/\bBearer[ \t]+[^\s"'<>]+/gi, 'Bearer [REDACTED]')
     .replace(/(["']?[\w-]*(?:api[_-]?key|password|passwd|client[_-]?secret|access[_-]?token|refresh[_-]?token|authorization|secret|credential)[\w-]*["']?[ \t]*[:=])[ \t]*[^\r\n]+/gi, '$1 [REDACTED]')
     .replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/]+:[^\s/@]+@/gi, '$1[REDACTED]@')
-    .replace(/(?:\b[A-Z]:[\\/](?![\\/])|\/(?:Users|home|private|tmp)\/)[^\r\n"'<>|]*/gi, '[REDACTED PATH]');
+    .replace(/(?:\b[A-Z]:[\\/](?![\\/])|\\\\)[^\r\n"'<>|]*/gi, '[REDACTED PATH]')
+    .replace(/(^|[\s"'(=])\/(?!\/)(?:Users|home|private|tmp|var|opt|etc|mnt|srv|root)\/[^\r\n"'<>|]*/gi, '$1[REDACTED PATH]');
 }

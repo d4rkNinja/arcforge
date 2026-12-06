@@ -8,7 +8,7 @@ Portable skills live under `skills/*/`. Each skill must remain usable by Claude 
 
 ## Required workflow
 
-1. Read the affected `SKILL.md` and its linked references completely.
+1. For maintenance, read the affected `SKILL.md` in full and inspect its changed resources, direct dependencies, and anything needed to check correctness and packaging. When using a skill for a normal task, load only the references relevant to that decision.
 2. Add or update a runtime-neutral behavioral case before changing observable behavior, then review it with an approved target model.
 3. Keep skill frontmatter valid and make the directory name equal to the frontmatter `name`.
 4. Keep each primary `SKILL.md` at 500 lines or fewer; move deep material into `references/`, reusable forms into `assets/`, and worked calibration artifacts into `examples/`.

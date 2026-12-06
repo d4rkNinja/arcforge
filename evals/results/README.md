@@ -73,8 +73,8 @@ Structured outcomes use their exact criterion ID and exact ordered `rule_ids`
 and carry neither legacy text field. The template illustrates a structured
 criterion; adapt the fields when copying it for a legacy criterion.
 
-The repository ships no validation scripts: before reporting results, check
-each record by hand against `../schema/results.schema.json`, recompute the
+Before reporting results, check each record against
+[`results.schema.json`](../schema/results.schema.json), recompute the
 recorded SHA-256 digests with `sha256sum` (or `shasum -a 256`), and confirm
 every evidence anchor exists in the retained raw output. This index is
 documentation and must link every discovered retained run exactly once; it is

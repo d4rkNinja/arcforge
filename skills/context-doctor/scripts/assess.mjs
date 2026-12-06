@@ -7,7 +7,8 @@ export function seal(phase) {
 }
 
 export function fromInventory(inventory) {
-  if (inventory.schemaVersion !== 1 || !Array.isArray(inventory.files)) throw new Error('Expected v1 inventory.');
+  if (inventory?.schemaVersion !== 1 || !Array.isArray(inventory.files) || !inventory.skipped
+      || !inventory.context || !Array.isArray(inventory.limitations)) throw new Error('Expected v1 inventory.');
   const verification = [
     { id: 'scan', check: 'Static inventory', status: Object.values(inventory.skipped).some(Boolean) ? 'UNKNOWN' : 'PASS',
       evidence: `Discovered ${inventory.files.length} candidate artifacts. Link, unreadable and unsafe path skips: ${inventory.skipped.linked}, ${inventory.skipped.unreadable}, ${inventory.skipped.unsafePath}. Traversal limit reached: ${inventory.skipped.traversalLimit}.` },
@@ -20,8 +21,9 @@ export function fromInventory(inventory) {
     const checks = {};
     const seen = new Set();
     const add = (subject, location, evidence, criterion) => {
-      if (seen.has(location)) return;
-      seen.add(location);
+      const key = `${subject}:${location}`;
+      if (seen.has(key)) return;
+      seen.add(key);
       const id = `F-${digest(`${file.path}:${subject}:${location}`).slice(0, 20)}`;
       findings.push({ id, severity: 'Medium', title: subject, path: file.path, location, scope: file.scope, evidence,
         impact: 'The candidate may not be usable as written.', recommendation: 'Verify the effective path or metadata and repair only if applicable.',

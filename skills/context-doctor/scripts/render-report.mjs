@@ -168,6 +168,7 @@ function healthHeadline({ before, after, commonWeight }) {
   const health = current.overall.health;
   if (current.critical.length || current.overall.blockers.length) return 'Critical blockers remain.';
   if (health === null) return 'Observed health could not be assessed.';
+  if (current.overall.missingCritical.length) return 'Critical evidence is incomplete.';
   if (!after || commonWeight !== before.overall.evaluated || commonWeight !== after.overall.evaluated) {
     return `Observed health is ${label(health)} out of 100.`;
   }
@@ -297,10 +298,14 @@ export function render(data, generatedAt = new Date()) {
       : plain('No actionable findings recorded. Check evidence coverage and unrun verification before drawing conclusions.'))),
   ].join('\n');
   const template = readFileSync(new URL('../assets/report-template.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  const script = /<script>([\s\S]+)<\/script>/.exec(template)?.[1];
+  const scripts = [...template.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+  const policy = /script-src 'sha256-[A-Za-z0-9+/=]+'/u;
+  const bodySlot = /<!-- REPORT START -->[\s\S]*?<!-- REPORT END -->/u;
+  if (scripts.length !== 1 || !policy.test(template) || !bodySlot.test(template)) throw new Error('Invalid local report template.');
+  const script = scripts[0][1];
   const hash = createHash('sha256').update(script).digest('base64');
-  return template.replace(/script-src '[^']+'/u, `script-src 'sha256-${hash}'`)
-    .replace(/<!-- REPORT START -->[\s\S]*?<!-- REPORT END -->/u, () => `<!-- REPORT START -->\n${body}\n<!-- REPORT END -->`);
+  return template.replace(policy, `script-src 'sha256-${hash}'`)
+    .replace(bodySlot, () => `<!-- REPORT START -->\n${body}\n<!-- REPORT END -->`);
 }
 
 if (import.meta.main) cli(() => {

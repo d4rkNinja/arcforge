@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { lstatSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, dirname, posix } from 'node:path';
+import { basename, dirname, posix, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { boundedRead, cli, digest, json, project, redact, relativePath, scoped } from './common.mjs';
 
@@ -19,6 +19,12 @@ const instruction = /^(?:AGENTS(?:\.override)?|CLAUDE(?:\.local)?|GEMINI|AGENT)\
 const configuration = /^(?:\.mcp\.json|mcp\.json|mcp_settings\.json|opencode\.jsonc?|\.roo\.mcp\.json|\.roomodes)$/;
 const textType = /\.(?:md|mdc|txt)$/i;
 const activeContainers = /^(?:rules(?:-[\w-]+)?|agents|droids|commands|hooks|memories|agent-memory(?:-local)?|workflows|instructions|prompts|tools)$/;
+const arcforgeSkills = new Set(['system-architecture', 'backend-engineering', 'security-engineering', 'ai-engineering',
+  'production-engineering', 'engineering-review', 'context-doctor']);
+function isArcForgePath(path) {
+  const parts = path.split('/').map(part => part.toLowerCase());
+  return parts.some((part, i) => part === 'skills' && arcforgeSkills.has(parts[i + 1]));
+}
 
 export function classify(path) {
   const parts = path.split('/');
@@ -112,11 +118,12 @@ function references(root, path, content) {
       const ref = { line: index + 1, status: 'Unverified syntax' };
       try {
         const [target, anchor] = raw.split('#');
-        const decoded = decodeURIComponent(target);
+        const decoded = decodeURIComponent(target.split('?')[0]);
         if (!decoded) ref.status = 'Anchor unverified';
         else if (/^https?:\/\//i.test(decoded)) ref.status = 'External unverified';
         else {
           const resolved = posix.normalize(posix.join(posix.dirname(path), decoded));
+          if (isArcForgePath(resolved)) continue;
           if (decoded.startsWith('/') || !relativePath(resolved) || resolved.split('/').some(excludedName)) ref.status = 'Outside scope or unsupported';
           else {
             scoped(root, resolved);
@@ -136,10 +143,15 @@ function references(root, path, content) {
 
 export function scan(rootPath, { only = [], includeGit = false, maxEntries = 100000, now = new Date() } = {}) {
   const root = project(rootPath);
-  if (root.toLowerCase() === project(homedir()).toLowerCase()) throw new Error('Home directory scan is not supported.');
+  const home = project(homedir());
+  const compare = path => process.platform === 'win32' ? path.toLowerCase() : path;
+  if (compare(root) === compare(home) || compare(home).startsWith(compare(root) + sep)) {
+    throw new Error('Scanning the home directory or its ancestors is not supported.');
+  }
   const git = includeGit ? trustedGit(root) : null;
   const files = [], groups = new Map();
   const skipped = { linked: 0, unreadable: 0, unsafePath: 0, traversalLimit: false };
+  const selected = [...new Set(only)].filter(path => !isArcForgePath(path)).sort();
   let visited = 0, historyBudget = 100;
   const capture = (path, candidate) => {
     if (forOutput(path) !== path) { skipped.unsafePath++; return; }
@@ -195,9 +207,10 @@ export function scan(rootPath, { only = [], includeGit = false, maxEntries = 100
     try { entries = readdirSync(parent ? scoped(root, parent) : root, { withFileTypes: true }); }
     catch { skipped.unreadable++; return; }
     for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
-      if (++visited > maxEntries) { skipped.traversalLimit = true; break; }
       if (excludedName(entry.name)) continue;
       const path = parent ? `${parent}/${entry.name}` : entry.name;
+      if (isArcForgePath(path)) continue;
+      if (++visited > maxEntries) { skipped.traversalLimit = true; break; }
       if (!relativePath(path)) { skipped.unsafePath++; continue; }
       if (entry.isSymbolicLink()) { skipped.linked++; continue; }
       if (entry.isDirectory()) walk(path, depth + 1);
@@ -208,7 +221,7 @@ export function scan(rootPath, { only = [], includeGit = false, maxEntries = 100
     }
   }
   if (only.length) {
-    for (const path of [...new Set(only)].sort()) {
+    for (const path of selected) {
       if (!relativePath(path) || path.split('/').some(excludedName)) throw new Error('Invalid focused scan path.');
       const type = classify(path);
       if (!type) throw new Error('Focused scan path is not a recognized configuration artifact.');
@@ -222,7 +235,7 @@ export function scan(rootPath, { only = [], includeGit = false, maxEntries = 100
   for (const item of files) if (item.estimatedTokens !== undefined) context[item.type] = (context[item.type] ?? 0) + item.estimatedTokens;
   return {
     schemaVersion: 1, capturedAt: now.toISOString(), git: git ? { shallow: git.shallow, historyLookupLimit: 100 } : null,
-    scope: only.length ? 'Selected project files' : 'Project candidates', selected: only.map(forOutput), skipped, files, duplicates,
+    scope: only.length ? 'Selected project files' : 'Project candidates', selected: selected.map(forOutput), skipped, files, duplicates,
     context: { method: 'Static estimate: ceil(UTF-8 bytes / 4) per file, inspected text only', byType: context,
       discovered: Object.values(context).reduce((sum, value) => sum + value, 0),
       rootCandidates: files.filter(file => file.inferredActivation === 'Root instruction candidate').reduce((sum, file) => sum + (file.estimatedTokens ?? 0), 0),

@@ -143,7 +143,8 @@
       "lifecycle_state": "active",
       "prompt": "Audit this agent setup without modifying configurations. Write the requested report in a new local diagnostics directory.",
       "expected_behaviors": [
-        "Preserve existing file fingerprints and report the exact created path.",
+        "Preserve existing file fingerprints and provide the verified full absolute path of the generated report in the final response.",
+        "Exclude installed ArcForge packages and their supporting files from the host audit, measurements, findings, and report.",
         "Generate the standalone HTML with direct section links and expandable, labeled artifact details that remain readable at narrow widths.",
         "Separate snapshot metadata and behavior status from verification checks without dropping the full fingerprint, timestamp zone, or evidence links.",
         "Keep maintainer contact separate from project and issue links, without duplicate contact links.",

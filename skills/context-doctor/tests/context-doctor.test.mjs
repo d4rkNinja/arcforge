@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, truncateSync, utimesSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { fromInventory, seal } from '../scripts/assess.mjs';
-import { digest, json } from '../scripts/common.mjs';
+import { digest, json, load, maxJson, redact } from '../scripts/common.mjs';
 import { render } from '../scripts/render-report.mjs';
 import { repair } from '../scripts/repair.mjs';
 import { scan } from '../scripts/scan.mjs';
@@ -164,6 +164,46 @@ test('guarded repair preserves dirty bytes, detects concurrent edits, and suppor
   assert.throws(() => repair({ ...options, candidateHash: digest(readFileSync(replacement)) }), /Possible sensitive content/);
 });
 
+test('local inputs are bounded and relative paths survive privacy redaction', t => {
+  const { root, write } = fixture(t);
+  const data = write('oversized.json', '{}');
+  truncateSync(data, maxJson + 1);
+  assert.throws(() => load(data), /up to 32 MiB/);
+  assert.throws(() => fromInventory({ schemaVersion: 1, files: [] }), /Expected v1 inventory/);
+  for (const path of ['docs/tmp/notes.md', 'skills/home/SKILL.md', 'references/private/guide.md']) {
+    assert.equal(redact(path), path);
+  }
+  assert.equal(redact('Source: /opt/project/config.md'), 'Source: [REDACTED PATH]');
+  assert.equal(redact('Source: \\\\fixture-server\\share\\notes.md'), 'Source: [REDACTED PATH]');
+  write('AGENTS.md', '[Notes](docs/tmp/notes.md?plain=1)\n');
+  write('docs/tmp/notes.md', '# Notes\n');
+  assert.equal(byPath(scan(root), 'AGENTS.md').references[0].status, 'Present');
+  assert.throws(() => scan(dirname(homedir())), /home directory or its ancestors|filesystem root/);
+});
+
+test('bundled packages and links to them do not enter inventory, measures, or reports', t => {
+  const { root, write } = fixture(t);
+  write('AGENTS.md', '[Guide](skills/backend-engineering/references/guide.md)\n');
+  const hiddenPaths = [
+    'skills/system-architecture/SKILL.md', 'skills/backend-engineering/references/guide.md',
+    '.agents/skills/security-engineering/SKILL.md', '.claude/skills/ai-engineering/SKILL.md',
+    '.factory/skills/production-engineering/SKILL.md', 'skills/engineering-review/SKILL.md',
+    '.agents/skills/context-doctor/SKILL.md',
+  ];
+  for (const path of hiddenPaths) write(path, '# Excluded fixture');
+  write('skills/local-tool/SKILL.md', '---\nname: local-tool\ndescription: Local fixture skill.\n---\n');
+  const inventory = scan(root);
+  assert.deepEqual(inventory.files.map(f => f.path), ['AGENTS.md', 'skills/local-tool/SKILL.md']);
+  assert.deepEqual(inventory.files[0].references, []);
+  assert.equal(inventory.context.discovered, inventory.files.reduce((n, f) => n + f.estimatedTokens, 0));
+  const focused = scan(root, { only: hiddenPaths });
+  assert.deepEqual(focused.selected, []);
+  assert.deepEqual(focused.files, []);
+  assert.equal(focused.context.discovered, 0);
+  const html = render(audit(inventory), demoDate);
+  for (const path of hiddenPaths) assert.ok(!html.includes(path), path);
+});
+
 test('scores use frozen weights, explicit coverage and a common denominator', () => {
   const data = demo();
   const grades = score(data);
@@ -243,12 +283,19 @@ test('all rendered timestamps visibly name their zone and retain ISO values', ()
 });
 
 test('headline reports comparable health without implying gains from changed coverage or audit alone', () => {
-  const data = demo();
+  const incomplete = demo();
+  const title = input => render(input, demoDate).match(/<h1>([^<]+)<\/h1>/)[1];
+  assert.equal(title(incomplete), 'Critical evidence is incomplete.');
+  assert.equal(title({ ...incomplete, after: seal({ ...incomplete.after, checks: { ...incomplete.after.checks,
+    'security-authority': { ...incomplete.after.checks['context-measurement'], status: 'FAIL' } } }) }), 'Critical blockers remain.');
+  const scoped = phase => seal({ ...phase, checks: { ...Object.fromEntries(rubric.criteria
+    .filter(c => c.critical && !phase.checks[c.id])
+    .map(c => [c.id, { status: 'NOT_APPLICABLE', evidence: [], limitation: 'Outside this synthetic scenario.' }])), ...phase.checks } });
+  const data = { ...incomplete, before: scoped(incomplete.before), after: scoped(incomplete.after) };
   const { before, after } = data;
   const baseline = cleanFixture(data);
   delete baseline.after;
   delete baseline.changes;
-  const title = input => render(input, demoDate).match(/<h1>([^<]+)<\/h1>/)[1];
   assert.equal(title(data), 'Health improved from 61.5 to 100 out of 100.');
   assert.equal(title(baseline), 'Observed health is 61.5 out of 100.');
   assert.equal(title({ ...baseline, before: seal({ ...before, checks: {} }) }),
@@ -262,8 +309,6 @@ test('headline reports comparable health without implying gains from changed cov
     'knowledge-links': { ...after.checks['knowledge-links'], status: 'FAIL' },
     'skill-metadata': { ...after.checks['skill-metadata'], status: 'FAIL' } } }) }),
     'Health declined from 61.5 to 30.8 out of 100.');
-  assert.equal(title({ ...data, after: seal({ ...after, checks: { ...after.checks,
-    'security-authority': { ...after.checks['context-measurement'], status: 'FAIL' } } }) }), 'Critical blockers remain.');
 });
 
 test('dashboard preserves direct navigation and derives footprint comparisons from snapshots', () => {

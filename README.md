@@ -1,54 +1,31 @@
 # ArcForge
 
-ArcForge gives compatible AI coding agents selective access to production engineering knowledge: architecture principles, focused research, reference implementations, and evidence-based review criteria. Its portable Agent Skills work independently or together. ArcForge is not a model and does not replace human engineering judgment.
-
-## What ArcForge provides
-
-- **System architecture** for boundaries, distributed ownership, capacity, resilience, and evolution.
-- **Backend engineering** for APIs, data models, transactions, concurrency, durable effects, and bounded resources.
-- **Security engineering** for identity, authorization, tenancy, cryptography, secrets, privacy, and abuse controls.
-- **AI engineering** for retrieval, agents, memory, tool authority, context assembly, and evaluation.
-- **Production engineering** for runtime lifecycle, delivery, observability, migration, recovery, and Git provenance.
-- **Engineering review** for independent changeset, architecture, testing, performance, and release-readiness assessment.
-- **Context Doctor** for agent instructions, skill activation, memory, harness compatibility, and evidence-backed repairs.
-
-Each skill starts with a short set of decision rules and links to deeper research only when the task needs it. The goal is less instruction, more applicable knowledge, and evidence a reviewer can check.
+**Research-backed engineering knowledge for AI coding agents.** ArcForge helps compatible agents make architecture, implementation, security, and production decisions with focused research, runnable examples, and evidence a reviewer can check.
 
 ## Install
 
-Requires Node.js. The default scope is the current project; add `-g` for a user-level install.
-
-Install the complete collection for Claude Code and Codex:
+From your project, use the Skills CLI:
 
 ```sh
-npx --yes skills@1.5.22 add d4rkNinja/arcforge --skill '*' -a claude-code -a codex --copy -y
+npx skills add d4rkNinja/arcforge
 ```
 
-Install one skill:
-
-```sh
-npx --yes skills@1.5.22 add d4rkNinja/arcforge --skill system-architecture -a claude-code -a codex --copy -y
-```
-
-List the available skills without installing:
-
-```sh
-npx --yes skills@1.5.22 add d4rkNinja/arcforge --list
-```
-
-Use `-a '*'` for every agent the CLI supports, or name a specific agent. Each installed skill is self-contained: it carries its own references, examples, and relative links, so it works without a repository checkout.
+In an interactive terminal, follow the installer's prompts and select the skills and coding agents you want. Installation is project-local unless you choose global scope. See [installation options](docs/install.md) for single-skill, global, or reviewed-source installs.
 
 ## ArcForge Context Doctor
 
 Diagnose your agent. Repair its context. Prove the improvement.
 
 ```sh
-npx --yes skills@1.5.22 add d4rkNinja/arcforge --skill context-doctor -a claude-code -a codex --copy -y
+npx skills add d4rkNinja/arcforge --skill context-doctor
 ```
 
-Ask: “Use context-doctor. Audit my entire coding environment.” It defaults to the current project and read-only configuration inspection. It can prepare authorized repairs and verify them against a recoverable baseline.
+Context Doctor audits instructions, skills, rules, memory, context loading, and harness configuration. It defaults to a read-only audit of your project.
 
-> **Detailed offline report.** See what was inspected, what changed, and what still needs verification. The report includes a file inventory, findings with supporting evidence, context footprint estimates, and a repair ledger with diffs and rollback notes. When a verified comparison is available, it shows before-and-after results and separates observed health, evidence coverage, and behavioral results. [See the complete example report](skills/context-doctor/examples/example.md).
+- “Use context-doctor. Audit my coding environment.”
+- “Use context-doctor. Review my skills and AGENTS.md, then produce a before-and-after report for the changes I approve.”
+
+> **Detailed offline report.** See what was inspected, what changed, and what still needs verification. The HTML report includes a file inventory, findings with evidence, context footprint estimates, and a repair ledger with diffs and rollback notes. It separates observed health, evidence coverage, and behavioral results. [See the complete synthetic example](skills/context-doctor/examples/example.md).
 
 The optional local tooling uses Node.js 22.18+ with no runtime dependencies. See the [diagnostic workflow](skills/context-doctor/examples/workflow.md) and [report commands](skills/context-doctor/references/report-generation.md).
 
@@ -98,13 +75,14 @@ Progressive disclosure keeps this practical: the entrypoint is small, a task-ori
 
 ## Compatibility and evidence
 
-The Skills CLI format is the compatibility boundary: any runtime that implements the Agent Skills specification can discover and load these packages. In this repository's checks, Skills CLI 1.5.22 discovered the portable skills and copied them successfully for Claude Code and Codex on Windows. Other agents supported by the CLI are documented by the CLI but were not exercised here.
+Skills follow the [Agent Skills specification](https://agentskills.io/specification). Repository checks cover Skills CLI discovery and standalone copies for Claude Code and Codex. Copying a skill does not establish live activation or model effectiveness; other runtimes may support the format but are not covered by those checks.
 
 Behavioral evaluation is described in the [evaluation protocol](evals/README.md), with historical result snapshots kept under `evals/results/`. Static integrity, executable examples, installation checks, and model behavior are separate claims; a historical result is not proof of the current architecture.
 
 ## Documentation
 
 - [Skill directory](docs/skills/README.md)
+- [Installation options](docs/install.md)
 - [Research and standards](docs/research-and-standards.md)
 - [Canonical knowledge base](backend-engineering-knowledge-base/README.md)
 - [Structured critical rules](backend-engineering-knowledge-base/rules/README.md)

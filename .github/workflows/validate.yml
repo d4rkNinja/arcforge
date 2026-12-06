@@ -8,35 +8,71 @@ permissions:
   contents: read
 
 jobs:
-  skills-cli-discovery:
+  integrity:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: Verify repository manifest
         run: sha256sum -c MANIFEST.sha256
-      - name: Validate catalogs, schema and corpus
-        run: npm ci && npm run validate
+      - name: Validate tracked files, catalogs, and corpus
+        if: ${{ !cancelled() }}
+        run: node .github/validate.mjs
+      - name: Validate JSON schemas and registry data
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/arcforge-schema"
+          "$RUNNER_TEMP/arcforge-schema/bin/python" -m pip install jsonschema==4.25.1
+          "$RUNNER_TEMP/arcforge-schema/bin/python" -B .github/validate-schemas.py
+  examples:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Run Context Doctor tests
         run: node --test skills/context-doctor/tests/context-doctor.test.mjs
-      - name: Run executable skill examples
+      - name: Run JavaScript engineering examples
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: node --test skills/system-architecture/examples/regional-fencing.test.mjs skills/engineering-review/examples/verdict.test.mjs skills/security-engineering/examples/versioned-aead/versioned_aead.test.mjs skills/ai-engineering/examples/context-budget/context_budget.test.mjs skills/production-engineering/examples/graceful-shutdown/runtime.test.mjs
+      - name: Run Python engineering examples
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: |
-          node --test skills/system-architecture/examples/regional-fencing.test.mjs skills/engineering-review/examples/verdict.test.mjs skills/security-engineering/examples/versioned-aead/versioned_aead.test.mjs skills/ai-engineering/examples/context-budget/context_budget.test.mjs skills/production-engineering/examples/graceful-shutdown/runtime.test.mjs
-          (cd skills/backend-engineering/examples/order-outbox && python3 -B -m unittest -v)
-          (cd skills/production-engineering/examples/resumable-expand-contract && python3 -B -m unittest -v)
-          python3 -B skills/security-engineering/examples/tenant-export/tenant_export.py
-          python3 -B skills/ai-engineering/examples/authorized-context/authorized_context.py
-      - run: npx --yes skills@1.5.22 add . --list
+          status=0
+          (cd skills/backend-engineering/examples/order-outbox && python3 -B -m unittest -v) || status=1
+          (cd skills/production-engineering/examples/resumable-expand-contract && python3 -B -m unittest -v) || status=1
+          python3 -B skills/security-engineering/examples/tenant-export/tenant_export.py || status=1
+          python3 -B skills/ai-engineering/examples/authorized-context/authorized_context.py || status=1
+          exit "$status"
+  standalone-installation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Discover all seven skills
+        run: npx --yes skills@1.5.22 add . --list
         env:
           DISABLE_TELEMETRY: "1"
       - name: Verify explicit Claude Code and Codex installation
         shell: bash
         run: |
           target="$(mktemp -d)"
+          trap 'rm -r "$target"' EXIT
           for skill_dir in "$GITHUB_WORKSPACE"/skills/*/; do
             skill="$(basename "$skill_dir")"
             mkdir "$target/$skill"
@@ -45,6 +81,11 @@ jobs:
               npx --yes skills@1.5.22 add "$GITHUB_WORKSPACE" --skill "$skill" -a claude-code -a codex --copy -y
               diff -r "$skill_dir" ".claude/skills/$skill"
               diff -r "$skill_dir" ".agents/skills/$skill"
+              if [[ "$skill" == context-doctor ]]; then
+                printf '# Standalone verification\n' > AGENTS.md
+                node .agents/skills/context-doctor/scripts/scan.mjs --root . --only AGENTS.md > inventory.json
+                node -e 'const x = require("./inventory.json"); if (x.files.length !== 1 || x.files[0].path !== "AGENTS.md") process.exit(1)'
+              fi
             )
           done
         env:
