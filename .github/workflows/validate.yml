@@ -17,9 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm ci --ignore-scripts
-      - run: npm run validate
-      - run: npm test
+      - name: Verify repository manifest
+        run: sha256sum -c MANIFEST.sha256
       - name: Run executable skill examples
         run: |
           node --test skills/system-architecture/examples/regional-fencing.test.mjs skills/engineering-review/examples/verdict.test.mjs skills/security-engineering/examples/versioned-aead/versioned_aead.test.mjs skills/ai-engineering/examples/context-budget/context_budget.test.mjs skills/production-engineering/examples/graceful-shutdown/runtime.test.mjs

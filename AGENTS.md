@@ -49,8 +49,8 @@ Portable skills live under `skills/*/`. Each skill must remain usable by Claude 
 ## Domain paper reference discipline
 
 - The canonical corpus is `backend-engineering-knowledge-base/papers/`; never edit it casually.
-- Skill papers and research maps are committed outputs of `npm run research:generate`. Update the canonical paper and regenerate each applicable package together. Review byte parity and links.
-- `research/ownership.json` assigns every canonical paper one primary skill owner. Use optional secondary copies only for material local dependencies. Preserve ontology layers and use generated pointers for other direct links.
+- Skill papers and research maps are committed outputs derived from the canonical corpus. When a canonical paper changes, update its packaged copies and knowledge maps together and review byte parity and links.
+- Every canonical paper has one primary skill owner. Use secondary copies only for material local dependencies, preserve ontology layers, and use small pointers for other direct links.
 
 ## Discovery
 

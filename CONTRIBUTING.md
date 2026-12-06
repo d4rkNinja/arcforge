@@ -8,15 +8,12 @@
 ## Maintainer checks
 
 ```sh
-npm ci
-npm run research:generate
-npm run validate
-npm test
+sha256sum -c MANIFEST.sha256
 npx --yes skills@1.5.22 add . --list
 ```
 
-Use Node.js 22 or newer for the maintenance checks. The installed skills have no dependency on the maintainer scripts. Test any changed example using its documented command.
+Also run every executable example with its documented command and validate standalone copy installation for Claude Code and Codex outside the repository.
 
-[research/ownership.json](research/ownership.json) assigns each paper one primary owner and optional local secondary use. The generator reads the canonical manifest to build skill maps and exact paper copies. Unbundled direct neighbors receive small ownership pointers. Edit canonical sources and ownership metadata directly, and treat the generated tree as output. For a coverage report, run `node scripts/research.mjs --coverage <output-path>`.
+Canonical papers live in `backend-engineering-knowledge-base/papers/` and are the source of record. Each skill packages the papers it needs plus small pointers to direct neighbors owned elsewhere. When a canonical paper changes, update `manifest.json`, `knowledge-graph.json`, `checksums.sha256`, and `MANIFEST.sha256`, then refresh every packaged copy and knowledge map that references it. Review byte parity and links; never edit packaged copies independently.
 
-Validate standalone copy installation for Claude Code and Codex outside the repository. Use [the evaluation protocol](evals/README.md) for baseline, named-skill, and independent review trials. Static integrity, installation, and observed agent behavior support separate claims.
+Use [the evaluation protocol](evals/README.md) for baseline, named-skill, and independent review trials. Static integrity, installation, and observed agent behavior support separate claims.

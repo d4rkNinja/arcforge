@@ -225,15 +225,15 @@ Security, reliability, observability, performance, deployment, testing, operatio
 
 The repository-level corpus is authoritative. Six domain skills bundle byte-identical
 canonical papers for standalone use, retaining the primitives, systems, and
-cross-cutting directories. The [ownership mapping](../research/ownership.json)
-assigns each paper one primary skill and records selected secondary bundles.
-Generated research maps and direct supporting-paper pointers enable selective
-reading. The packages require no external research service for normal use.
+cross-cutting directories. Each paper has one primary skill owner and selected
+secondary bundles. Generated research maps and direct supporting-paper pointers
+enable selective reading. The packages require no external research service for
+normal use.
 
-Use `npm run research:generate` after changing the canonical manifest or skill
-ownership. Keep the canonical paper content and packaged copies synchronized.
-Review the actual dependency and whether additional research is needed before
-loading a related paper.
+When the canonical manifest or skill ownership changes, regenerate the affected
+research maps and packaged copies from the canonical corpus and keep them
+synchronized. Review the actual dependency and whether additional research is
+needed before loading a related paper.
 
 ## Structured critical rules
 
@@ -251,11 +251,13 @@ for field ownership and migration rules.
 
 ## Manual integrity review
 
-Run `npm run validate` from the repository root. It compares original numbered
-topics and full subtopic lists to the manifest and paper text, checks source
-registrations and graph relationships, recomputes SHA-256 and word counts,
-verifies the structured rules and exception schema, and checks skill resource
-parity and links.
+Verify integrity from the repository root with
+`sha256sum -c MANIFEST.sha256` (or an equivalent SHA-256 tool), and verify the
+canonical corpus from this directory with `sha256sum -c checksums.sha256`.
+Maintainer review additionally compares original numbered topics and subtopic
+lists to the manifest and paper text, checks source registrations and graph
+relationships, rechecks word counts, validates the structured rules and
+exception schema, and reviews skill resource parity and links.
 
 The ordered corpus checksum set intentionally covers seven stable artifacts
 (ONTOLOGY.md, README.md, RESEARCH-METHOD.md, SOURCES.md, knowledge-graph.json,

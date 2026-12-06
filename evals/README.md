@@ -2,7 +2,7 @@
 
 [cases.json](cases.json) holds runtime-neutral cases for the six portable skills. Current cases cover system boundaries, scale and recovery evidence, durable effects, resource authorization, AI tool authority, mixed-version migration, and independent review. Retired entries preserve scenarios whose expected behavior depends on obsolete routing or mode contracts. Historical result snapshots and raw outputs keep the original evaluated definitions.
 
-Criterion IDs are suite-wide. Structured rule IDs and criterion relationships must resolve against the canonical registry. Where a case declares canonical paper IDs, the generated coverage report links its relevant research. Validate changes with `npm run validate`.
+Criterion IDs are suite-wide. Structured rule IDs and criterion relationships must resolve against the canonical registry. Where a case declares canonical paper IDs, the generated coverage report links its relevant research. Validate case JSON against [schema/cases.schema.json](schema/cases.schema.json).
 
 ## Evaluation Protocol
 
