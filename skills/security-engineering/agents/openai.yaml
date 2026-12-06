@@ -1,0 +1,4 @@
+interface:
+  display_name: "Security Engineering"
+  short_description: "Engineering controls for identity, trust, and privacy"
+  default_prompt: "Use $security-engineering to assess authorization and data controls for a multi-tenant export."

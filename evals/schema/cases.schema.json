@@ -195,6 +195,11 @@
           },
           "uniqueItems": true
         },
+        "research_papers": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 1},
+          "uniqueItems": true
+        },
         "criteria": {
           "type": "array",
           "items": {

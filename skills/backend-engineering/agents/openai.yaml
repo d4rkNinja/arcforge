@@ -1,0 +1,4 @@
+interface:
+  display_name: "Backend Engineering"
+  short_description: "Build correct backend contracts and durable workflows"
+  default_prompt: "Use $backend-engineering to design and verify this backend change."

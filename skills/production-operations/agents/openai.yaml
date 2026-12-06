@@ -1,4 +1,0 @@
-interface:
-  display_name: "Think Through Production Operations"
-  short_description: "Observability, recovery, and production operations"
-  default_prompt: "Use $production-operations in Think, Review, Change, or Verify mode for observability, runbooks, recovery, and multi-region operations."

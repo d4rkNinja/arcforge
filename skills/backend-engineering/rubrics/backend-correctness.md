@@ -1,0 +1,12 @@
+# Backend correctness evidence
+
+Use this rubric to review a backend design or executable artifact when an invariant crosses a request, storage, or delivery boundary. Select applicable rows and state the evidence for each. Treat plans as future checks and observed execution as evidence bounded to its environment.
+
+| Question | Acceptable evidence | Blocker |
+|---|---|---|
+| Can two concurrent requests violate an invariant? | Named authoritative state, writer inventory, enforced constraint or predicate, and a test at the real isolation level with a controlled start/interleaving and asserted loser state. [024](../references/papers/primitives/024-concurrency-anomalies.md#16-testing-and-verification-requirements) | Application-side check-then-write permits invalid commit. |
+| Can money lose precision? | Exact representation, currency, scale and rounding per boundary plus deterministic ties, signs, range, allocation, and round-trip tests. [020](../references/papers/primitives/020-money-numeric-precision.md#16-testing-and-verification-requirements) | ARC-CRIT-002, binary floating point in a monetary path or undefined precision conversion. |
+| Can accepted work disappear or happen twice? | Durable caller/operation identity and request fingerprint, measured abort and ambiguous-delivery windows, atomic state plus intent, consumer effect identity and a recovery check. [036](../references/papers/primitives/036-idempotency.md#16-testing-and-verification-requirements), [047](../references/papers/systems/047-transactional-outbox-inbox.md#16-testing-and-verification-requirements) | ARC-CRIT-001, independent mutations described as one atomic write. Also block loss of accepted work or unsupported exactly-once claims. |
+| Does degradation remain bounded and correct? | End-to-end and per-hop limits, maximum amplification calculation, quarantine and owner, and saturation evidence for both admission and recovery. [055](../references/papers/cross-cutting/055-resilience.md#16-testing-and-verification-requirements), [104](../references/papers/cross-cutting/104-backpressure.md#16-testing-and-verification-requirements) | ARC-CRIT-003, unbounded retry, queue, or timeout. Also block a degraded path that bypasses owning-boundary authorization. |
+
+The [order and outbox example](../examples/order-outbox/README.md) illustrates the testable delivery boundary. State an unresolved critical risk directly. A favorable aggregate cannot waive it.

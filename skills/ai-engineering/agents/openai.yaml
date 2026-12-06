@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Engineering"
+  short_description: "Build governed retrieval and tool-using AI systems"
+  default_prompt: "Use $ai-engineering to design tenant-scoped retrieval and safe tool execution."

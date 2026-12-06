@@ -1,38 +1,22 @@
 # Contributing
 
-## Change process
+1. Describe the observed failure, missing engineering case, or source update.
+2. Read the affected skill and research. Add or update a runtime-neutral case before changing behavior and review the case with an approved target model.
+3. Make the focused change. For paper changes, update the canonical record, manifest and provenance together. Regenerate packaged copies and review their meaning. Keep paper edits separate from changes to the task-oriented ownership map.
+4. Check the repository and retain the complete evaluation outputs for approved model trials. Report the runtime, model, trial counts, disagreements, and unrun checks.
 
-1. Open an issue or change description identifying the observed activation failure, missing architecture case, or standards update.
-2. Add or update a behavioral case under `evals/` before changing skill behavior.
-3. Run the affected case with an approved target model and retain the complete baseline and skill-assisted outputs.
-4. Make the smallest focused change to a skill, reference, example, asset, or documentation.
-5. Re-run the affected model cases and compare activation, blocker recall, evidence discipline, and output completeness.
-6. Verify frontmatter, required headings, line limits, local links, and Skills CLI discovery.
-7. Describe evidence, model/runtime identity, compatibility impact, and checks that were not executed.
+## Maintainer checks
 
-## Skill requirements
+```sh
+npm ci
+npm run research:generate
+npm run validate
+npm test
+npx --yes skills@1.5.22 add . --list
+```
 
-- Directory and frontmatter `name` match.
-- `description` begins with `Use when` and contains concrete activation signals.
-- Primary frontmatter stays portable: use only `name` and `description`.
-- Each skill includes `agents/openai.yaml` with valid Codex display metadata; keep it optional to other runtimes.
-- Keep the repository-level MIT license and `VERSION` as the source of legal and release metadata.
-- Primary `SKILL.md` remains at 500 lines or fewer.
-- Local links resolve from the file that contains them.
-- Long reference files include a contents section and every bundled resource is named from `SKILL.md`.
-- Deep reference material remains one link away from the primary skill when practical.
-- Behavioral examples expose enough context, expected reasoning, and failure boundaries to calibrate an AI reviewer.
+Use Node.js 22 or newer for the maintenance checks. The installed skills have no dependency on the maintainer scripts. Test any changed example using its documented command.
 
-## Portable runtime requirements
+[research/ownership.json](research/ownership.json) assigns each paper one primary owner and optional local secondary use. The generator reads the canonical manifest to build skill maps and exact paper copies. Unbundled direct neighbors receive small ownership pointers. Edit canonical sources and ownership metadata directly, and treat the generated tree as output. For a coverage report, run `node scripts/research.mjs --coverage <output-path>`.
 
-- Keep core activation compatible with the shared Agent Skills format across supported runtimes.
-- Keep shared frontmatter valid for the Agent Skills specification.
-- If a runtime-specific enhancement is useful, isolate it as optional metadata or documentation and preserve the basic skill path.
-
-## Review standard
-
-A contribution is not complete merely because one model gives a favorable answer. Review activation paths, frontmatter, compatibility, documentation, critical architecture blockers, repeated-run variance, and whether the changed behavioral case detects the intended failure.
-
-Manual structure checks and model trials provide different evidence. Review
-frontmatter, links, corpus/reference parity, release metadata, complete outputs,
-runtime/model identity, trial count, disagreements, and every unrun check.
+Validate standalone copy installation for Claude Code and Codex outside the repository. Use [the evaluation protocol](evals/README.md) for baseline, named-skill, and independent review trials. Static integrity, installation, and observed agent behavior support separate claims.

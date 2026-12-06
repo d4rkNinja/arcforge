@@ -3,45 +3,15 @@
   "notGrouped": "bottom",
   "groupings": [
     {
-      "title": "ArcForge Routing & Entry Point",
-      "description": "Start here when the owning skill, the mode, or the order is not settled: Using Forge routes the request and continues into the work, Think Forge answers the route only.",
+      "title": "ArcForge Engineering",
+      "description": "Portable engineering skills backed by canonical research and executable examples.",
       "skills": [
-        "using-forge",
-        "think-forge"
-      ]
-    },
-    {
-      "title": "ArcForge System Design",
-      "description": "Portable, evidence-backed skills for thinking through production systems and AI or agent systems.",
-      "skills": [
-        "system-architecture-harness",
-        "ai-agent-system-architecture"
-      ]
-    },
-    {
-      "title": "ArcForge Review Gates",
-      "description": "Independent evidence gates for architecture artifacts and concrete pull requests, patches, commit ranges, and repository diffs.",
-      "skills": [
-        "architecture-review-gate",
-        "pull-request-review-gate"
-      ]
-    },
-    {
-      "title": "ArcForge Backend & Repository Thinking",
-      "description": "Production guidance for thinking, reviewing, changing, and verifying backend systems and repository state with explicit rules, failure modes, authority boundaries, and evidence checks.",
-      "skills": [
-        "auth-access",
-        "api-contracts",
-        "data-storage",
-        "transactions-consistency",
-        "async-messaging",
-        "resilience-flow-control",
-        "security-privacy",
-        "production-operations",
-        "migration-evolution",
-        "quality-release",
-        "runtime-delivery",
-        "git-workflows"
+        "system-architecture",
+        "backend-engineering",
+        "security-engineering",
+        "ai-engineering",
+        "production-engineering",
+        "engineering-review"
       ]
     }
   ]

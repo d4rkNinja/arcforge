@@ -1,0 +1,13 @@
+# Stateful Client Architecture
+
+**Use when** browser, mobile, desktop, edge, or offline behavior changes authority, recovery, lifecycle, or a journey's latency and correctness. Keep the client in the system context.
+
+For each consequential state item name its authority and lifetime. Remote state caches and indexes require freshness, access filters, and rebuild. Durable local state requires atomic local acceptance, schema and key versions, quota and eviction, and status visible to the user. Identity/session state requires secure storage, expiry, revocation, and logout semantics. Offline permission must be explicit. Distinguish local acceptance, remote acknowledgment, conflict, and rejection.
+
+For synchronization define durable operation IDs, causal versions or per-stream sequence, snapshot and change cursor, duplicate handling, ordering scope, gap detection, full resync, tombstones, and bounded retry and catch-up. Choose operation or state sync, CRDT, or manual merge from product semantics. Convergence does not make lost edits, unauthorized updates, or resurrection of deleted data correct. Apply current authorization on replay and expose rejected or conflicted changes for repair. Model partial datasets, attachments, low storage, synchronization interruption, and device revocation limits while disconnected.
+
+Rehearse skipped-version client migrations, corrupt state reset or recovery, reconnect from an expired cursor, and device loss. Choose encrypted backups with tested compatible keys and restore, or explicit backup exclusion with a measured or bounded unsynced-loss window. Treat eviction and rollback as user-visible when accepted work could be lost. Real-time channels need reconnect, slow-consumer limits, and snapshot-plus-delta catch-up when events are missed. Search needs permission filtering, deletion freshness, backfill and reconciliation against the owner.
+
+Choose rendering per route from user journeys, reliability, personalization, and measurable latency on representative devices and networks. Specify meaningful operation, focus, keyboard, and assistive-technology checks. Include background limits, suspension/device death, client update and binary trust, distribution and minimum versions. Measure end-to-end rather than treating a healthy backend as a healthy experience.
+
+**Research.** Canonical 050 and 130 cover realtime and search lifecycle. Canonical 072, 123, and 124 ground state authority, synchronization, and reconciliation. Their generated pointers identify the primary owners in the [knowledge map](knowledge-map.md) when the local package does not bundle the full paper. Client-specific interpretation extends these mechanisms to local state, UI, and platform lifecycle.

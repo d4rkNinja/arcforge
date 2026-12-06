@@ -6,3 +6,7 @@ eval-results/
 *.sha256
 !MANIFEST.sha256
 .DS_Store
+node_modules/
+/.arcforge-legacy-1990360/
+__pycache__/
+*.pyc

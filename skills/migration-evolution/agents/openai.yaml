@@ -1,4 +1,0 @@
-interface:
-  display_name: "Think Through Migrations & Evolution"
-  short_description: "Safe schema, data, contract, and cutover decisions"
-  default_prompt: "Use $migration-evolution in Think, Review, Change, or Verify mode for schema, data, contract, backfill, and cutover work."

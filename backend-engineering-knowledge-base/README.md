@@ -5,7 +5,7 @@
 **Integrity verified through:** 2026-08-27
 **Papers:** 147
 **Canonical subtopics covered:** 1901
-**Approximate paper word count:** 938,492
+**Approximate paper word count:** 942,409
 
 This repository is designed as implementation intelligence for AI coding agents and experienced backend engineers. Each numbered topic from the canonical attachment is a separate research paper. The corpus emphasizes hidden correctness requirements, security boundaries, concurrency, failure recovery, compatibility, migration, observability, and operational evidence rather than framework syntax.
 
@@ -223,24 +223,17 @@ Security, reliability, observability, performance, deployment, testing, operatio
 
 ## Distribution into portable skills
 
-The canonical corpus stays in this directory. Portable, self-contained copies
-are committed under each owning skill's `references/papers/` directory. The root
-`../arcforge.catalog.yaml` records ownership (identity/auth maps to
-`auth-access`, transactions to `transactions-consistency`, Git workflow and
-release controls to `git-workflows`, papers 084–089 enrich
-`system-architecture-harness`, and 140–145 enrich
-`ai-agent-system-architecture`). Each portable copy:
+The repository-level corpus is authoritative. Six domain skills bundle byte-identical
+canonical papers for standalone use, retaining the primitives, systems, and
+cross-cutting directories. The [ownership mapping](../research/ownership.json)
+assigns each paper one primary skill and records selected secondary bundles.
+Generated research maps and direct supporting-paper pointers enable selective
+reading. The packages require no external research service for normal use.
 
-- strips corpus bookkeeping (frontmatter, the canonical scope map, the scope note, the metadata footer);
-- removes the template boilerplate the generator repeated across the invariants, subtopic, normative, bugs, questions, testing, and codebase-check sections, keeping the first occurrence of every distinct statement;
-- collapses subtopics whose entire entry is the generic template into one "Default obligations" list that keeps every subtopic name visible;
-- moves "Questions that must be answered before implementation" and "Existing-codebase checks" directly after the executive summary so a linear read reaches them first;
-- renumbers sections, keeps same-skill links relative, and converts cross-skill links into explicit skill pointers.
-
-The copies are roughly 30% smaller per paper while preserving domain-specific
-rules, failure modes, questions, and sources. When a canonical paper changes,
-update every owning portable copy in the same review and compare their meaning,
-links, headings, and source coverage manually.
+Use `npm run research:generate` after changing the canonical manifest or skill
+ownership. Keep the canonical paper content and packaged copies synchronized.
+Review the actual dependency and whether additional research is needed before
+loading a related paper.
 
 ## Structured critical rules
 
@@ -258,25 +251,21 @@ for field ownership and migration rules.
 
 ## Manual integrity review
 
-Review paper count, manifest paths and aggregate counts, SHA-256 entries,
-canonical topic titles and subtopics, knowledge-graph targets, source IDs,
-structured critical-rule anchors, evaluation criteria, local links, and empty
-files. `checksums.sha256` intentionally covers an explicit reviewed set; update
-or remove an entry only with the corresponding source change. Its ordered set is
-the seven support artifacts `ONTOLOGY.md`, `README.md`, `RESEARCH-METHOD.md`,
-`SOURCES.md`, `knowledge-graph.json`, `manifest.json`, and
-`original/Pasted text.txt`, followed by every canonical paper path in lexical
-order. Manual review rejects missing, unexpected, or reordered entries.
+Run `npm run validate` from the repository root. It compares original numbered
+topics and full subtopic lists to the manifest and paper text, checks source
+registrations and graph relationships, recomputes SHA-256 and word counts,
+verifies the structured rules and exception schema, and checks skill resource
+parity and links.
 
-Integrity hashes use SHA-256 over canonical bytes. Text files normalize CRLF to
-LF before hashing; manifest `byte_count` uses that same LF-normalized UTF-8
-buffer, and `word_count` splits trimmed text on Unicode whitespace. Files
-containing NUL are treated as binary and hashed byte-for-byte. The repository
-ships no scripts: verify the ordered checksum set with
-`sha256sum -c checksums.sha256` (or `shasum -a 256 -c checksums.sha256`) run
-from this directory, and recompute changed `manifest.json` fields and hashes by
-hand with any SHA-256 utility over the same canonical bytes, never changing the
-explicit checksum path set or order.
+The ordered corpus checksum set intentionally covers seven stable artifacts
+(ONTOLOGY.md, README.md, RESEARCH-METHOD.md, SOURCES.md, knowledge-graph.json,
+manifest.json, and the original topic specification) followed by the sorted
+canonical papers. The top-level repository checksum manifest separately binds
+the rule and exception registries and their schemas. Current validation
+checks their semantic integrity and cross-references as well.
+
+Hashes normalize text CRLF to LF, using the same representation for the
+manifest byte count. Validated word counts split trimmed text on whitespace.
 
 ## Source policy
 

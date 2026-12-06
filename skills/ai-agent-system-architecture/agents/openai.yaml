@@ -1,4 +1,0 @@
-interface:
-  display_name: "Think Through AI & Agent Systems"
-  short_description: "Governed decisions for AI and agent systems"
-  default_prompt: "Use $ai-agent-system-architecture in Think, Review, Change, or Verify mode for governed AI and agent-system work."

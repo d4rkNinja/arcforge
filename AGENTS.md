@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This repository publishes portable Agent Skills for production system architecture. Core behavior belongs in the portable skill format and must remain usable across compatible runtimes.
+This repository publishes research-backed portable Agent Skills for production engineering. Core behavior belongs in the portable skill format and must remain usable across compatible runtimes.
 
 Portable skills live under `skills/*/`. Each skill must remain usable by Claude Code, Codex, and other Agent Skills-compatible runtimes without depending on a vendor-specific control plane.
 
@@ -36,24 +36,12 @@ Portable skills live under `skills/*/`. Each skill must remain usable by Claude 
 
 ## File ownership
 
-- Skill routing, mode selection, companion resolution, and step order: `skills/using-forge/`
-- Route-only answers that inspect and change nothing: `skills/think-forge/`
-- General architecture: `skills/system-architecture-harness/`
-- AI/agent architecture: `skills/ai-agent-system-architecture/`
-- Independent AI review: `skills/architecture-review-gate/`
-- Pull requests, merge requests, patches, code-diff findings, false positives, fixes, approval verdicts, and instruction-derived review scores: `skills/pull-request-review-gate/`
-- Identity, authentication, authorization, tenancy: `skills/auth-access/`
-- APIs, validation, errors, pagination, webhooks, realtime, SDKs: `skills/api-contracts/`
-- Data modeling, storage, identifiers, money, files, search, lifecycle: `skills/data-storage/`
-- Transactions, concurrency, idempotency, consistency, distribution: `skills/transactions-consistency/`
-- Jobs, queues, events, outbox, email, notifications: `skills/async-messaging/`
-- Caching, rate limiting, quotas, retries, timeouts, breakers, backpressure: `skills/resilience-flow-control/`
-- Secrets, cryptography, TLS, privacy, abuse, randomness: `skills/security-privacy/`
-- Observability, runbooks, backup/DR, multi-region: `skills/production-operations/`
-- Schema, data, and contract migration and cutover: `skills/migration-evolution/`
-- Testing, performance, and release verification: `skills/quality-release/`
-- Runtime, configuration, deployment, CI/CD: `skills/runtime-delivery/`
-- Git repositories, branches, remotes, tags, versions, history, and repository workflow: `skills/git-workflows/`
+- Whole-system boundaries, topology, capacity, and evolution: `skills/system-architecture/`
+- APIs, data, transactions, messaging, caching, and backend load controls: `skills/backend-engineering/`
+- Identity, permissions, tenancy, secrets, privacy, and protection: `skills/security-engineering/`
+- AI models, retrieval, agents, and tool execution: `skills/ai-engineering/`
+- Runtime, delivery, migrations, recovery, observability, and Git: `skills/production-engineering/`
+- Independent changeset, architecture, incident, and readiness review: `skills/engineering-review/`
 - Canonical backend knowledge corpus and reference integrity: `backend-engineering-knowledge-base/`
 - Repository documentation: `README.md`, `docs/`, `CONTRIBUTING.md`, and `SECURITY.md`
 - Behavioral pressure cases: `evals/`
@@ -61,14 +49,12 @@ Portable skills live under `skills/*/`. Each skill must remain usable by Claude 
 ## Domain paper reference discipline
 
 - The canonical corpus is `backend-engineering-knowledge-base/papers/`; never edit it casually.
-- Skill copies under `skills/*/references/papers/` are committed portable reference artifacts. When a paper changes, update the canonical paper and every owning skill copy together, then review their semantic parity and links.
-- Keep canonical papers and owning skill copies semantically aligned and review their links together.
+- Skill papers and research maps are committed outputs of `npm run research:generate`. Update the canonical paper and regenerate each applicable package together. Review byte parity and links.
+- `research/ownership.json` assigns every canonical paper one primary skill owner. Use optional secondary copies only for material local dependencies. Preserve ontology layers and use generated pointers for other direct links.
 
-## Routing map discipline
+## Discovery
 
-- The canonical routing source is `arcforge.catalog.yaml`: technical IDs, routing descriptions, positive and negative triggers, typed companions, and installation groups.
-- `skills/using-forge/references/routing-map.md` and `skills/think-forge/references/routing-map.md` are identical committed copies derived from that catalog. When routing changes, update the catalog and both copies together and confirm they stay byte-identical.
-- Never hand-edit one routing map copy alone, and never let a skill route from a name that merely sounds related instead of from the map.
+- `arcforge.catalog.yaml` and `skills.sh.json` list the active distribution. Skill descriptions own implicit activation. Task-oriented knowledge maps link to specific research without a mandatory cross-skill routing chain.
 
 ## Maintainer review
 

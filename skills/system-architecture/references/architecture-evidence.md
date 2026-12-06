@@ -1,0 +1,13 @@
+# Architecture Evidence and Assurance
+
+**Use for** material uncertainty, competing sources, complexity review, and verification depth.
+
+Record each claim, supporting and conflicting evidence, applicable and failure context, limitations, confidence with reasons, decision implication, and next check. Distinguish norms and exact platform contracts from foundational research, SRE or book recommendations, observational studies, and incidents. Recheck changing provider capabilities for the deployed version. A study measured in one population can generate a hypothesis for another. A single incident or an observed correlation cannot establish that a style causes reliability.
+
+Assess alternatives across the dimensions that matter. Track added state and protocols, components, operations and failure load, expertise, dependencies, performance, security/privacy, economics, reversibility, and lifetime. Assign the operating and failure-response owner and measurable reason to introduce, keep, or remove each mechanism. Leave dimensions visible if an executive summary is requested. Approval remains an evidence and authority decision.
+
+After an incident trace the decision, hidden dependency, trigger, propagation, containment limits, recovery, and corrections. Compare observed and hypothetical sequences and the single or common failure domains. Assign corrective work to owners and show how a replay, fault experiment, or monitored rollout would demonstrate improved containment.
+
+Select a language or runtime from workload, failure modes, team fluency, ecosystem, deployment, and measured bounds. Account for OS file durability, cancellation, process and network semantics, queues, and pool exhaustion when relevant. Use property tests for transition invariants, systematic scheduling for concurrency, representative integrations for provider behavior, failure injection for recovery, and load and soak for resource claims. Formal verification proves model properties under assumptions. Link model properties to implementation conformance, deployed configuration, and runtime checks before making any production claim.
+
+**Research.** Canonical 087–089 and 091–095 provide implementation, failure, and verification context. Canonical 139 and 146 support incident readiness and cross-cutting evidence. See the [knowledge map](knowledge-map.md). The [Google Research study on architectural complexity](https://research.google/pubs/understanding-architectural-complexity-maintenance-burden-and-developer-sentiment-a-large-scale-study/) motivates measuring maintenance and developer experience in context. Local evidence determines the effect and any intervention.

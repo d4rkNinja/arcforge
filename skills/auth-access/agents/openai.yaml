@@ -1,4 +1,0 @@
-interface:
-  display_name: "Think Through Identity & Access"
-  short_description: "Identity, access, session, and tenancy decisions"
-  default_prompt: "Use $auth-access in Think, Review, Change, or Verify mode for identity, authentication, authorization, and tenancy work."

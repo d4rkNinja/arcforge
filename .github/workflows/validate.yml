@@ -1,4 +1,4 @@
-name: discover-portable-skills
+name: validate-arcforge
 
 on:
   push:
@@ -17,6 +17,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - run: npm ci --ignore-scripts
+      - run: npm run validate
+      - run: npm test
+      - name: Run executable skill examples
+        run: |
+          node --test skills/system-architecture/examples/regional-fencing.test.mjs skills/engineering-review/examples/verdict.test.mjs skills/security-engineering/examples/versioned-aead/versioned_aead.test.mjs skills/ai-engineering/examples/context-budget/context_budget.test.mjs skills/production-engineering/examples/graceful-shutdown/runtime.test.mjs
+          (cd skills/backend-engineering/examples/order-outbox && python3 -B -m unittest -v)
+          (cd skills/production-engineering/examples/resumable-expand-contract && python3 -B -m unittest -v)
+          python3 -B skills/security-engineering/examples/tenant-export/tenant_export.py
+          python3 -B skills/ai-engineering/examples/authorized-context/authorized_context.py
       - run: npx --yes skills@1.5.22 add . --list
         env:
           DISABLE_TELEMETRY: "1"
@@ -24,12 +34,15 @@ jobs:
         shell: bash
         run: |
           target="$(mktemp -d)"
-          cd "$target"
-          npx --yes skills@1.5.22 add "$GITHUB_WORKSPACE" --skill '*' -a claude-code -a codex --copy -y
           for skill_dir in "$GITHUB_WORKSPACE"/skills/*/; do
             skill="$(basename "$skill_dir")"
-            test -f ".claude/skills/$skill/SKILL.md"
-            test -f ".agents/skills/$skill/SKILL.md"
+            mkdir "$target/$skill"
+            (
+              cd "$target/$skill"
+              npx --yes skills@1.5.22 add "$GITHUB_WORKSPACE" --skill "$skill" -a claude-code -a codex --copy -y
+              diff -r "$skill_dir" ".claude/skills/$skill"
+              diff -r "$skill_dir" ".agents/skills/$skill"
+            )
           done
         env:
           DISABLE_TELEMETRY: "1"

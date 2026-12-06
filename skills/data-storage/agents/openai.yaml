@@ -1,4 +1,0 @@
-interface:
-  display_name: "Think Through Data & Storage"
-  short_description: "Data, storage, precision, and lifecycle decisions"
-  default_prompt: "Use $data-storage in Think, Review, Change, or Verify mode for data modeling, storage, files, search, and lifecycle work."

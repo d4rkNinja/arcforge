@@ -1,0 +1,36 @@
+# Operations and recovery
+
+Use when asking whether operators can detect a bad outcome, contain it, recover the authoritative state and demonstrate that a critical journey works again.
+
+## Tie signals to user outcomes
+
+For each critical journey, name an SLI, valid population, threshold/window, owner, alert action, and runbook. Focus on what a user received, such as durable checkout completion within the promised time. Use resource and dependency signals for diagnosis and early warning. Pair queue depth with oldest eligible work, lag from source to durable effect, retries and poison counts. A queue of ten jobs where the oldest job is twenty minutes old can be more urgent than a rapidly draining queue of a thousand.
+
+Separate structured logs, metrics, traces and durable audit. Use bounded labels for aggregation and place approved correlation identifiers in redacted logs or traces. Avoid tenant/user IDs and untrusted strings in metric labels. Propagate trace linkage across async boundaries with finite sampling and an explicit failure policy. Bound telemetry queues and surface exporter loss. Route audit to access-controlled evidence with the actor, action, target, outcome, policy context and integrity requirements.
+
+## Runbooks and incident decisions
+
+For each material failure, record detection, alert owner, authority, diagnostic checks, containment limits, escalation, communication, recovery verification and when to stand down. Link the runbook revision from the alert and rehearse it. For example, pause an outbox relay if its retry load threatens the checkout database but keep a visible oldest-unpublished age and enough retention to replay safely. Measure business-effect parity after replay before clearing the incident. Derive corrective actions from causal dependencies, failed assumptions and amplifying conditions, with a test or instrumentation change and an owner.
+
+## Rehearse recovery
+
+- Select data, dependencies, generation retention and restore point by failure class. A replica can propagate destructive changes. Prove the ability to reconstruct state from an independent recovery point, including database and event positions, object versions, keys and recovery permissions, identities, configuration, indexes or input needed to rebuild them, and third-party reconciliation.
+- Restore into isolation with outbound work and production writes disabled. Validate database and object integrity, authorization and tenant boundaries, and the critical workflows end to end. Exercise missing keys, partial recovery, undetected corruption predating the newest snapshot, and failing recovery dependencies.
+- Place timestamped, ordered sentinel writes around the recovery boundary and capture their acknowledgments independently. Compare the restored application state and replay position with the acknowledged sequence. Measure RPO against the latest contiguous recoverable acknowledged effect relative to the scenario's loss/cutover instant, and count missing or duplicate effects. Measure RTO from loss of the agreed service capability through validated service restoration, including identification, restore, replay and acceptance. Keep goals and measured results separate and name the tested system, artifact, config, runbook revision and drill date. Record traffic approval and gaps.
+- Name the human or governed role that declares and authorizes failover, the operator or automation owner executing and fencing it, and the independent business or service authority approving invariants and traffic restoration. Mark a missing role unknown. For failback, preserve a write-safe migration back with reconciliation and proof.
+
+ARC-CRIT-006 applies to snapshot, archive, replica and backup recovery claims. Describe each backup mechanism together with its verified restore behavior. Capture activity is a useful health signal. Establish recoverability with an executed restore drill and application validation.
+
+## Regional authority
+
+For each write path define owner, routing, commit and acknowledgment boundary, allowed lag and stale reads, conflict policy, partition availability, fencing and residency. Focus on the old writer that lost access to coordination but still reaches storage. A promotion is safe only when the old epoch loses authority at the commit boundary or an equivalent protocol maintains the invariant. DNS redirects alone leave old connections and writers alive.
+
+Test one-way partition, old-writer recovery, rolled-back config, lag reversal, divergent or unacknowledged effects, key access, and failback. Choose between fail-closed, designated write region, per-key ownership, quorum-backed writes or application-specific merge from the actual invariant. For an asynchronous standby, acknowledgments ahead of its recovered position may be lost. Publish that exposure and reconcile the survivors before promoting. ARC-CRIT-007 requires evidence of these semantics whenever regional authority can change.
+
+## Research basis
+
+- Papers 056–059 and 137, implementation subtopics and verification, establish instrumentation scope, cardinality, probe safety, causal tracing and async health.
+- Papers 076–078, correctness and recovery drills, govern independent restore points, protected recovery access, integrity validation, and measured RPO/RTO. Paper 076 owns ARC-CRIT-006.
+- Papers 132, 097, 100, and 103 support regional control, availability, replication and fenced authority. Paper 132 owns ARC-CRIT-007.
+- Papers 138–139, lifecycle and testing, support mitigation, escalation and independently accepted recovery. The checkout relay scenario is ArcForge application guidance. Use the [knowledge map](knowledge-map.md) to find applicable source sections.
+

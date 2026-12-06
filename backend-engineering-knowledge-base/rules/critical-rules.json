@@ -12,7 +12,7 @@
       "owner": {
         "paper": 47,
         "section": "Distributed failure, retries, timeouts, and recovery",
-        "skill": "async-messaging"
+        "skill": "backend-engineering"
       },
       "applicability": {
         "when": "One logical operation writes authoritative state and also invokes a broker, provider, cache, or separately owned store.",
@@ -40,7 +40,7 @@
       "owner": {
         "paper": 20,
         "section": "Normative requirements",
-        "skill": "data-storage"
+        "skill": "backend-engineering"
       },
       "applicability": {
         "when": "A value represents money, a precision-sensitive quantity, a rate, or an accumulated total whose rounding affects invariants.",
@@ -71,7 +71,7 @@
       "owner": {
         "paper": 55,
         "section": "Normative requirements",
-        "skill": "resilience-flow-control"
+        "skill": "backend-engineering"
       },
       "applicability": {
         "when": "Work waits on a dependency, retries an operation, buffers demand, or admits concurrent resource use.",
@@ -99,7 +99,7 @@
       "owner": {
         "paper": 83,
         "section": "Security, authorization, privacy, and abuse resistance",
-        "skill": "runtime-delivery"
+        "skill": "production-engineering"
       },
       "applicability": {
         "when": "Data or an instruction crosses a process, service, cache, administrative, import, model, or provider boundary.",
@@ -127,7 +127,7 @@
       "owner": {
         "paper": 8,
         "section": "Security, authorization, privacy, and abuse resistance",
-        "skill": "auth-access"
+        "skill": "security-engineering"
       },
       "applicability": {
         "when": "A protected action or resource can be reached through an API, job, event, admin path, bulk operation, cache, or recovery mechanism.",
@@ -155,7 +155,7 @@
       "owner": {
         "paper": 76,
         "section": "Normative requirements",
-        "skill": "production-operations"
+        "skill": "production-engineering"
       },
       "applicability": {
         "when": "A backup, snapshot, replica, archive, or recovery claim is used as evidence of recoverability.",
@@ -183,7 +183,7 @@
       "owner": {
         "paper": 132,
         "section": "Normative requirements",
-        "skill": "production-operations"
+        "skill": "production-engineering"
       },
       "applicability": {
         "when": "More than one region can accept authoritative writes or take write authority during failover/failback.",
@@ -211,7 +211,7 @@
       "owner": {
         "paper": 140,
         "section": "Executive engineering summary",
-        "skill": "ai-agent-system-architecture"
+        "skill": "ai-engineering"
       },
       "applicability": {
         "when": "A model proposes, selects, or invokes an action that can read protected data, spend resources, mutate durable state, or affect people or systems.",
@@ -239,7 +239,7 @@
       "owner": {
         "paper": 146,
         "section": "Normative requirements",
-        "skill": "quality-release"
+        "skill": "engineering-review"
       },
       "applicability": {
         "when": "A checklist, rubric, AI-generated contextual score, weighted summary, or model review is used to assess readiness, risk, or approval.",

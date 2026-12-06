@@ -1,0 +1,21 @@
+# Request and query contracts
+
+Use this reference when a client-visible API, query, or transport changes. Identify the callers, which versions coexist, what “accepted” means, and what a client can infer if it receives no response.
+
+## Admission, authority, and outcomes
+
+The request path should authenticate the caller, enforce parsing and body limits, authorize the action against the owning resource, and validate business rules again at authoritative commit when they can race. Separate syntax errors, authorization failures, version conflicts, unavailable dependencies, and unknown mutation outcomes. Public errors expose stable machine codes and safe correlation identifiers. Keep internal exception and provider detail in appropriately scoped telemetry. [011 Request Lifecycle](papers/primitives/011-request-lifecycle.md), [012 Input Validation](papers/primitives/012-input-validation.md), [013 Error Architecture](papers/primitives/013-error-architecture.md), [014 API Design](papers/systems/014-api-design.md).
+
+For a write, document whether idempotency keys and outcome lookup exist, what makes two requests equivalent, and which failures can safely retry. A race-sensitive test changes referenced state between validation and commit and checks that the owning boundary rejects the invalid operation without disclosing another tenant’s state. Include malformed and oversized payloads, missing/null/false values, unrecognized privileged fields, and response loss after commit.
+
+## Bounded list APIs
+
+Choose the read consistency first. A live feed can tolerate documented changes during traversal. A complete export generally needs a stable snapshot, retained watermark with appropriate query semantics, or a separately materialized result. An authenticated cursor binds tenant and canonical query shape to a total sort order, unique tie-breaker, and continuation position. Apply current authorization on every page. Allowlist operators and fields, cap complexity and page size, and verify the physical plan under tenant skew. A seek cursor on mutable sort keys does not itself give snapshot semantics. [016 Pagination](papers/primitives/016-pagination.md), [017 Filtering / Sorting / Query APIs](papers/primitives/017-filtering-sorting-query-apis.md), [027 Indexing](papers/systems/027-indexing.md), [028 Query Design](papers/systems/028-query-design.md).
+
+For example, an order history can use tenant-scoped traversal on immutable creation time and order ID, with newest-first browsing allowed to omit later inserts until refresh. Prove the promised behavior with identical timestamps, cross-tenant cursor reuse, and writes between pages. If the product instead requires an exact census, test snapshot lifetime, cancellation, and hard limits as part of the export contract.
+
+## Compatibility and delivery-facing endpoints
+
+- Test real old client and new server combinations for changed defaults, unknown enums, nullability, exact values, and error mappings. An additive field can still alter a client’s interpretation or rollout reversibility. SDK retries must compose with service and worker budgets. CLI stdout and exit status are an automation contract. [015 API Versioning & Compatibility](papers/systems/015-api-versioning-and-compatibility.md), [110 SDK Client Design](papers/systems/110-sdk-client-design.md), [111 CLI Backend Interaction](papers/systems/111-cli-backend-interaction.md), [116 Data Serialization](papers/primitives/116-data-serialization.md).
+- For bulk operations, choose atomic batch versus independent results. Define per-item status, idempotency scope, ordering expectations, and what a retry does after partial success. Bound item count and bytes. [119 Bulk Operations](papers/primitives/119-bulk-operations.md).
+- For realtime, set message size, idle and heartbeat bounds, retry/backoff, replay position and gaps, slow-consumer handling, and session revocation across reconnect. Validate the finite resume window and specify whether expired positions require a fresh snapshot. For webhook delivery and raw-body verification, use the [durable effects reference](delivery-and-effects.md). [050 Realtime Communication](papers/systems/050-realtime-communication.md).

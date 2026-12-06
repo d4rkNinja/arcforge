@@ -1,0 +1,4 @@
+interface:
+  display_name: "System Architecture"
+  short_description: "Design boundaries, capacity, and system evolution"
+  default_prompt: "Use $system-architecture to evaluate the system design, its trade-offs, and the evidence needed to validate it."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engineering Review"
+  short_description: "Review changes and claims against current evidence"
+  default_prompt: "Use $engineering-review to identify blocking findings and the evidence needed for an approval decision."

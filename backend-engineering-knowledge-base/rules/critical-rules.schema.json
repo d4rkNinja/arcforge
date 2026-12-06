@@ -21,7 +21,7 @@
       "additionalProperties": false,
       "required": ["paper", "section", "skill"],
       "properties": {
-        "paper": {"type": "integer", "minimum": 1, "maximum": 146},
+        "paper": {"type": "integer", "minimum": 1, "maximum": 147},
         "section": {"$ref": "#/$defs/nonEmptyString"},
         "skill": {"$ref": "#/$defs/nonEmptyString"}
       }

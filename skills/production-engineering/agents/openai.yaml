@@ -1,0 +1,5 @@
+interface:
+  display_name: "Production Engineering"
+  short_description: "Operate, release, migrate, and recover production systems"
+  default_prompt: "Use $production-engineering to assess this production change, its rollback boundaries, and the evidence needed to proceed."
+
