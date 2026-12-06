@@ -13,6 +13,11 @@
         "production-engineering",
         "engineering-review"
       ]
+    },
+    {
+      "title": "ArcForge Context Diagnostics",
+      "description": "Evidence-backed agent environment audits and repairs.",
+      "skills": ["context-doctor"]
     }
   ]
 }

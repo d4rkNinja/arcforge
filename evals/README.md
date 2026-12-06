@@ -1,8 +1,10 @@
 # Behavioral Evaluation Cases
 
-[cases.json](cases.json) holds runtime-neutral cases for the six portable skills. Current cases cover system boundaries, scale and recovery evidence, durable effects, resource authorization, AI tool authority, mixed-version migration, and independent review. Retired entries preserve scenarios whose expected behavior depends on obsolete routing or mode contracts. Historical result snapshots and raw outputs keep the original evaluated definitions.
+[cases.json](cases.json) holds runtime-neutral cases for the portable skills. Current cases cover system boundaries, scale and recovery evidence, durable effects, resource authorization, AI tool authority, mixed-version migration, and independent review. Retired entries preserve scenarios whose expected behavior depends on obsolete routing or mode contracts. Historical result snapshots and raw outputs keep the original evaluated definitions.
 
 Criterion IDs are suite-wide. Structured rule IDs and criterion relationships must resolve against the canonical registry. Where a case declares canonical paper IDs, the generated coverage report links its relevant research. Validate case JSON against [schema/cases.schema.json](schema/cases.schema.json).
+
+Context Doctor cases cover scoped instruction conflicts, untrusted skills, dirty repairs, score evidence, regression and negative activation. For each case, instantiate the described synthetic fixture, preserve an untouched baseline, and grade actual files/reports in addition to dialogue. See the [Context Doctor protocol](../skills/context-doctor/references/behavioral-evaluations.md).
 
 ## Evaluation Protocol
 

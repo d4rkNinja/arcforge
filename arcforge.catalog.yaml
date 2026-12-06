@@ -20,3 +20,6 @@ skills:
   - technical_id: engineering-review
     display_name: Engineering Review
     scope: Independent findings, candidate evidence, and verification of engineering claims.
+  - technical_id: context-doctor
+    display_name: ArcForge Context Doctor
+    scope: Audit, repair, and verify agent environment configuration and context with offline reports.

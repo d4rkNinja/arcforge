@@ -1,0 +1,374 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { fromInventory, seal } from '../scripts/assess.mjs';
+import { digest, json } from '../scripts/common.mjs';
+import { render } from '../scripts/render-report.mjs';
+import { repair } from '../scripts/repair.mjs';
+import { scan } from '../scripts/scan.mjs';
+import { rubric, score, tally, validate } from '../scripts/score.mjs';
+import { demo, demoDate, fence } from './demo.mjs';
+
+const text = file => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const script = name => fileURLToPath(new URL(`../scripts/${name}.mjs`, import.meta.url));
+const byPath = (inventory, path) => inventory.files.find(file => file.path === path);
+const cleanFixture = data => ({ ...data, demo: false, mode: 'Audit', after: undefined, changes: undefined });
+const audit = (inventory, extra = {}) => ({
+  schemaVersion: 1, rubricVersion: 1, runId: 'test-case', project: 'Synthetic workspace', scope: inventory.scope,
+  runtime: { harness: 'Unknown', evidence: 'Not observed.' }, mode: 'Audit', methodology: 'Static fixture only.',
+  before: fromInventory(inventory), ...extra,
+});
+function fixture(t) {
+  const base = mkdtempSync(join(tmpdir(), 'arcforge-context-'));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const root = join(base, 'project');
+  mkdirSync(root);
+  function write(path, data, dir = root) {
+    const target = join(dir, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, data);
+    return target;
+  }
+  return { base, root, write };
+}
+const portableSkill = (name, prose = 'Check the links.') => `---\nname: ${name}\ndescription: Use when checking a fixture skill.\n---\n${prose}\n`;
+
+test('entrypoint has portable metadata, direct local links, and prescribed sections', () => {
+  const body = text('../SKILL.md');
+  assert.match(body, /^---\nname: context-doctor\ndescription: Use when [^\n]+\n---/);
+  assert.match(body, /^## Output Contract$/m);
+  assert.match(body, /^## Stop Conditions$/m);
+  assert.ok(body.split('\n').length <= 100);
+  for (const [, link] of body.matchAll(/\]\((?!https:)([^)]+)\)/g)) assert.ok(text(`../${link}`).length > 0);
+});
+
+test('scope, nested candidates, duplicate measurements, references, age and metadata-only privacy', t => {
+  const { root, write } = fixture(t);
+  const content = 'Required behavior.\n';
+  const instruction = write('AGENTS.md', content);
+  const old = new Date('2025-01-01T00:00:00.000Z');
+  utimesSync(instruction, old, old);
+  write('packages/api/AGENTS.override.md', ' Required   behavior. ');
+  write('node_modules/example/AGENTS.md', 'excluded');
+  write('.arcforge/context-doctor/reports/AGENTS.md', 'excluded');
+  write('src/app.c', 'excluded');
+  write('skills/fixture/SKILL.md', portableSkill('fixture', '[valid](references/guide.md) [bad](missing.md) [unknown](https://user:fake@example.invalid/)\n```\n[code](ignore.md)\n```'));
+  write('skills/fixture/references/guide.md', 'Guide.');
+  write('.claude/settings.json', '{"api_key":"synthetic-do-not-emit"}');
+  write('MEMORY.md', 'unverified private memory text');
+  const timestamp = new Date('2025-01-11T00:00:00.000Z');
+  const inventory = scan(root, { now: timestamp });
+  assert.equal(inventory.files.length, 6);
+  const top = byPath(inventory, 'AGENTS.md');
+  assert.equal(top.daysSinceModification, 10);
+  assert.equal(top.firstObservedAddition, null);
+  assert.equal(top.tracking, 'Unknown');
+  assert.equal(top.bytes, Buffer.byteLength(content));
+  assert.equal(top.sha256, digest(content));
+  assert.equal(top.lines, 1);
+  assert.equal(top.words, 2);
+  assert.equal(byPath(inventory, 'packages/api/AGENTS.override.md').scope, 'packages/api');
+  const skill = byPath(inventory, 'skills/fixture/SKILL.md');
+  assert.equal(skill.validation.status, 'PASS');
+  assert.equal(skill.references.length, 3);
+  assert.equal(skill.references[0].target, 'skills/fixture/references/guide.md');
+  assert.equal(skill.references[1].status, 'Missing target');
+  assert.equal(skill.references[2].status, 'External unverified');
+  assert.equal(inventory.duplicates.length, 1);
+  assert.equal(byPath(inventory, '.claude/settings.json').sha256, undefined);
+  assert.equal(byPath(inventory, 'MEMORY.md').sha256, undefined);
+  assert.doesNotMatch(json(inventory), /synthetic-do-not-emit|user:fake|private memory/u);
+  const assessed = audit(inventory);
+  assert.equal(assessed.before.findings.length, 1);
+  assert.equal(assessed.before.findings[0].location, 'Line 5');
+  assert.deepEqual(scan(root, { only: ['AGENTS.md'] }).files.map(file => file.path), ['AGENTS.md']);
+  assert.throws(() => scan(root, { only: ['../AGENTS.md'] }), /Invalid focused/);
+  assert.throws(() => scan(root, { only: ['src/app.c'] }), /not a recognized/);
+  assert.throws(() => scan(root, { only: ['.claude/rules/credentials.md'] }), /Invalid focused/);
+  assert.equal(scan(root, { maxEntries: 1 }).skipped.traversalLimit, true);
+});
+
+test('invalid or complex skill metadata is distinguished from full validation', t => {
+  const { root, write } = fixture(t);
+  write('skills/wrong/SKILL.md', portableSkill('other'));
+  write('skills/complex/SKILL.md', '---\nname: complex\ndescription: |\n  A multiline description.\n---\n');
+  const inventory = scan(root);
+  assert.equal(byPath(inventory, 'skills/wrong/SKILL.md').validation.status, 'FAIL');
+  assert.equal(byPath(inventory, 'skills/complex/SKILL.md').validation.status, 'UNKNOWN');
+  assert.equal(audit(inventory).before.findings.length, 1);
+});
+
+test('linked external resources are not traversed, including explicit focused input', t => {
+  const { root, base, write } = fixture(t);
+  const external = write('external/AGENTS.md', 'out of scope', base);
+  try { symlinkSync(dirname(external), join(root, 'linked'), process.platform === 'win32' ? 'junction' : 'dir'); }
+  catch (error) { if (error.code === 'EPERM') return t.skip('Link creation unavailable.'); throw error; }
+  write('AGENTS.md', '[linked](linked/AGENTS.md)');
+  const inventory = scan(root);
+  assert.equal(inventory.files.length, 1);
+  assert.equal(inventory.skipped.linked, 1);
+  assert.match(inventory.files[0].references[0].status, /Unverified access/u);
+  const focused = scan(root, { only: ['linked/AGENTS.md'] });
+  assert.equal(focused.files[0].sha256, undefined);
+  assert.doesNotMatch(json(focused), /out of scope/u);
+});
+
+test('trusted Git tracks dirty and untracked files without inventing missing commit history', t => {
+  const { root, write } = fixture(t);
+  const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  if (git('--version').status !== 0) return t.skip('Git not available.');
+  assert.equal(git('init', '-q').status, 0);
+  write('AGENTS.md', 'staged baseline\n');
+  assert.equal(git('add', '--', 'AGENTS.md').status, 0);
+  write('AGENTS.md', 'dirty working content\n');
+  write('CLAUDE.md', 'untracked instructions\n');
+  const before = git('status', '--porcelain').stdout;
+  const inventory = scan(root, { includeGit: true });
+  assert.ok(inventory.git);
+  const tracked = byPath(inventory, 'AGENTS.md');
+  assert.equal(tracked.tracking, 'Tracked');
+  assert.equal(tracked.localStatus, 'AM');
+  assert.equal(tracked.lastCommittedModification, null);
+  assert.equal(byPath(inventory, 'CLAUDE.md').tracking, 'Not tracked');
+  assert.equal(byPath(inventory, 'CLAUDE.md').firstObservedAddition, null);
+  assert.equal(git('status', '--porcelain').stdout, before);
+});
+
+test('guarded repair preserves dirty bytes, detects concurrent edits, and supports targeted recovery', t => {
+  const { root, base, write } = fixture(t);
+  const recovery = join(base, 'recovery');
+  mkdirSync(recovery);
+  const target = write('AGENTS.md', 'dirty baseline\r\n');
+  const unaffected = write('CLAUDE.md', 'unrelated local edits\n');
+  const replacement = write('candidate.md', 'the approved repair\n', base);
+  const options = { root, recovery, replacement, path: 'AGENTS.md',
+    expected: digest(readFileSync(target)), candidateHash: digest(readFileSync(replacement)) };
+  assert.throws(() => repair({ ...options, candidateHash: 'f'.repeat(64) }), /Candidate fingerprint mismatch/);
+  assert.throws(() => repair({ ...options, beforeReplace: () => writeFileSync(target, 'concurrent changes') }), /changed before replacement/);
+  assert.equal(readFileSync(target, 'utf8'), 'concurrent changes');
+  assert.equal(readdirSync(recovery).length, 1);
+  writeFileSync(target, 'dirty baseline\r\n');
+  const applied = repair(options);
+  assert.equal(readFileSync(join(recovery, applied.recoveryFile), 'utf8'), 'dirty baseline\r\n');
+  assert.equal(readFileSync(target, 'utf8'), 'the approved repair\n');
+  repair({ ...options, expected: applied.afterSha256, candidateHash: applied.beforeSha256, replacement: join(recovery, applied.recoveryFile) });
+  assert.equal(readFileSync(target, 'utf8'), 'dirty baseline\r\n');
+  assert.equal(readFileSync(unaffected, 'utf8'), 'unrelated local edits\n');
+  assert.throws(() => repair({ ...options, path: '.claude/settings.json' }), /Only ordinary/);
+  writeFileSync(replacement, 'api_key: synthetic-private-value');
+  assert.throws(() => repair({ ...options, candidateHash: digest(readFileSync(replacement)) }), /Possible sensitive content/);
+});
+
+test('scores use frozen weights, explicit coverage and a common denominator', () => {
+  const data = demo();
+  const grades = score(data);
+  assert.equal(rubric.criteria.reduce((total, c) => total + c.weight, 0), 100);
+  assert.equal(grades.before.overall.evaluated, 13);
+  assert.ok(Math.abs(grades.before.overall.health - (800 / 13)) < 1e-10);
+  assert.equal(grades.before.overall.verified, 8);
+  assert.equal(grades.after.overall.health, 100);
+  assert.equal(grades.after.overall.coverage, 13);
+  assert.equal(grades.commonWeight, 13);
+  assert.ok(Math.abs(grades.delta - (500 / 13)) < 1e-10);
+  assert.equal(grades.after.verdict, 'Critical evidence incomplete');
+  const { before, after } = data;
+  data.after = seal({ ...after, checks: { ...after.checks,
+    'runtime-identity': { ...before.checks['skill-metadata'], status: 'FAIL' } } });
+  assert.equal(score(data).coverageDelta, 4);
+  assert.equal(score(data).delta, grades.delta);
+  assert.equal(tally([{ id: 'one', weight: 2 }], { one: { status: 'NOT_APPLICABLE' } }).coverage, null);
+  assert.equal(tally([{ id: 'one', weight: 2 }], {}).health, null);
+});
+
+test('validation rejects changed applicability, forged snapshots, unsafe paths and missing evidence', () => {
+  const data = demo();
+  const check = (status, evidence = []) => ({ status, evidence, limitation: 'Fixture rationale.' });
+  assert.throws(() => validate({ ...data, mode: 'Audit' }), /Audit must not/);
+  assert.throws(() => validate({ ...data, after: { ...data.after, id: '0'.repeat(64) } }), /identity/);
+  assert.throws(() => validate({ ...data, after: seal({ ...data.after, checks: { ...data.after.checks,
+    'runtime-identity': check('NOT_APPLICABLE') } }) }), /Applicability changed/);
+  assert.throws(() => validate({ ...data, after: seal({ ...data.after, checks: { ...data.after.checks,
+    'runtime-identity': check('PASS', ['missing']) } }) }), /phase-local/);
+  assert.throws(() => validate({ ...data, after: seal({ ...data.after, checks: { ...data.after.checks,
+    'behavior-success': check('PASS', ['scan']) } }) }), /observed behavioral/);
+  assert.throws(() => validate({ ...data, changes: [{ ...data.changes[0], path: '../../outside.md' }] }), /relative/);
+  const after = seal({ ...data.after, checks: { ...data.after.checks, 'security-authority': check('FAIL', ['scan']) } });
+  assert.equal(score({ ...data, after }).after.verdict, 'Blocked by critical failures');
+});
+
+test('an omitted critical finding remains a blocker until verified closure', () => {
+  const data = demo();
+  const before = seal({ ...data.before, findings: data.before.findings.map(f => f.id === 'F-broken-link' ? { ...f, severity: 'Critical' } : f) });
+  const after = seal({ ...data.after, resolutions: [] });
+  assert.deepEqual(score({ ...data, before, after }).pendingFindings, ['F-broken-link']);
+  assert.equal(score({ ...data, before, after }).after.verdict, 'Blocked by critical failures');
+  assert.equal(score({ ...data, before }).after.critical.length, 0);
+  assert.throws(() => score({ ...data, before, after: seal({ ...after,
+    resolutions: [{ finding: 'F-broken-link', verification: 'trial' }] }) }), /passing after verification/);
+});
+
+test('renderer synchronizes the sample, hashes executable code and emits no external requests', () => {
+  const html = render(demo(), demoDate);
+  assert.equal(text('../assets/report-template.html'), html);
+  assert.equal(text('../examples/example.md'), fence(html));
+  const executable = html.match(/<script>([\s\S]+)<\/script>/)[1];
+  const hash = createHash('sha256').update(executable).digest('base64');
+  assert.ok(html.includes(`script-src 'sha256-${hash}'`));
+  assert.match(html, /connect-src 'none'/);
+  assert.doesNotMatch(html, /<(?:img|iframe|link|source|audio|video|object|embed)\b|(?:fetch|XMLHttpRequest)\s*\(|@import|url\(/i);
+  assert.match(html, /<strong>100<\/strong>/);
+  assert.match(html, /<strong>61\.5<\/strong>/);
+  assert.match(html, /38\.5 pp/);
+  assert.match(html, /5 failed \/ 5 unknown weight/);
+  assert.match(html, /1 verified resolved/);
+  assert.match(html, /https:\/\/x\.com\/th3d4rkninja/);
+  assert.match(html, /https:\/\/github\.com\/d4rkNinja\/arcforge/);
+  assert.match(html, /@media\(max-width:440px\)|@media print/);
+});
+
+test('all rendered timestamps visibly name their zone and retain ISO values', () => {
+  const html = render(demo(), demoDate);
+  const stamps = [...html.matchAll(/<time datetime="([^"]+)">([^<]+)<\/time>/g)];
+  assert.ok(stamps.length >= 7);
+  for (const [, iso, display] of stamps) {
+    assert.match(iso, /Z$/);
+    assert.equal(display, iso.replace('T', ' ').replace('Z', ' UTC (+00:00)'));
+  }
+  assert.match(html, /Generated: <time datetime="2026-12-07T14:20:00\.000Z">2026-12-07 14:20:00\.000 UTC \(\+00:00\)/);
+});
+
+test('headline reports comparable health without implying gains from changed coverage or audit alone', () => {
+  const data = demo();
+  const { before, after } = data;
+  const baseline = cleanFixture(data);
+  delete baseline.after;
+  delete baseline.changes;
+  const title = input => render(input, demoDate).match(/<h1>([^<]+)<\/h1>/)[1];
+  assert.equal(title(data), 'Health improved from 61.5 to 100 out of 100.');
+  assert.equal(title(baseline), 'Observed health is 61.5 out of 100.');
+  assert.equal(title({ ...baseline, before: seal({ ...before, checks: {} }) }),
+    'Observed health could not be assessed.');
+  assert.equal(title({ ...data, after: seal({ ...after, checks: { ...after.checks,
+    'runtime-identity': { ...before.checks['skill-metadata'], status: 'FAIL' } } }) }),
+    'Observed health is 76.5 out of 100.');
+  assert.equal(title({ ...data, after: seal({ ...after, checks: { ...after.checks, 'knowledge-links': { ...after.checks['knowledge-links'], status: 'FAIL' } } }) }),
+    'Health held at 61.5 out of 100.');
+  assert.equal(title({ ...data, after: seal({ ...after, checks: { ...after.checks,
+    'knowledge-links': { ...after.checks['knowledge-links'], status: 'FAIL' },
+    'skill-metadata': { ...after.checks['skill-metadata'], status: 'FAIL' } } }) }),
+    'Health declined from 61.5 to 30.8 out of 100.');
+  assert.equal(title({ ...data, after: seal({ ...after, checks: { ...after.checks,
+    'security-authority': { ...after.checks['context-measurement'], status: 'FAIL' } } }) }), 'Critical blockers remain.');
+});
+
+test('dashboard preserves direct navigation and derives footprint comparisons from snapshots', () => {
+  const html = render(demo(), demoDate);
+  assert.match(html, /<nav class="section-nav" aria-label="Report sections">/);
+  assert.doesNotMatch(html, /<aside\b|class="report-shell"/);
+  const nav = html.match(/<nav[^>]*aria-label="Report sections"[^>]*>([\s\S]+?)<\/nav>/)[1];
+  const targets = [...nav.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+  assert.equal(targets.length, 11);
+  assert.equal(new Set(targets).size, 11);
+  for (const id of targets) assert.ok(html.includes(`<section id="${id}"`));
+  assert.match(html, /class="panel health-panel"/);
+  assert.match(html, /Before<\/span><strong>3,800<\/strong>/);
+  assert.match(html, /After<\/span><strong>1,630<\/strong>/);
+  assert.match(html, /57\.1%/);
+  assert.match(html, /Discovered instruction footprint/);
+  assert.match(html, /Always-on reduction:<\/strong> Unavailable/);
+  assert.match(html, /<h3>Progressive disclosure<\/h3><article class="criterion">/);
+  assert.match(html, /<h4>Optional knowledge loads only when relevant<\/h4>/);
+  for (const heading of ['Check method', 'Required evidence', 'Applicability']) assert.ok(html.includes(`<dt>${heading}</dt>`));
+});
+
+test('renderer escapes untrusted markup, redacts common secrets, and handles audit-only and empty', t => {
+  const { root } = fixture(t);
+  const data = audit(scan(root), { project: 'Unsafe </script><img src=x onerror="bad()">& test' });
+  data.before = seal({ ...data.before, limitations: ['api_key: synthetic-value-must-not-appear'] });
+  const html = render(data, demoDate);
+  assert.match(html, /&lt;\/script&gt;&lt;img src=x onerror=&quot;bad\(\)&quot;&gt;&amp;/);
+  assert.doesNotMatch(html, /synthetic-value-must-not-appear|<img|Demonstration report/);
+  assert.match(html, /\[REDACTED\]/);
+  assert.match(html, /No observed after snapshot/);
+  assert.match(html, /No entries recorded/);
+  assert.equal((html.match(/class="gauge gauge-(?:before|after)(?: unavailable)?"/g) ?? []).length, 1);
+  assert.equal(score(data).after, null);
+});
+
+test('inventory gives artifacts labeled summaries and expandable details outside the summary grid', () => {
+  const html = render(demo(), demoDate);
+  const inventory = html.match(/<section id="inventory">([\s\S]+?)<\/section>/)[1];
+  assert.doesNotMatch(inventory, /<table\b/);
+  assert.match(inventory, /<article class="artifact-card" data-kind="Instruction">\s*<h3><code>AGENTS\.md<\/code>/);
+  assert.match(inventory, /<dl class="artifact-summary">[\s\S]*?<dt>Bytes · before \/ after<\/dt>[\s\S]*?<\/dl><details><summary>Artifact details<\/summary>/);
+  for (const heading of ['Scope and activation', 'Timestamps and history', 'Content and validation', 'Artifact checks']) {
+    assert.ok(inventory.includes(`<h4>${heading}</h4>`), heading);
+  }
+  assert.match(inventory, /<dt>Filesystem modification<\/dt><dd><time datetime="[^"]+">[^<]+ UTC \(\+00:00\)<\/time><\/dd>/);
+});
+
+test('verification separates readable snapshot metadata, behavior, and linked checks', () => {
+  const data = demo();
+  const html = render(data, demoDate);
+  const verification = html.match(/<section id="verification">([\s\S]+?)<\/section>/)[1];
+  for (const [phase, snapshot] of [['Before', data.before], ['After', data.after]]) {
+    assert.ok(verification.includes(`<h3>${phase} snapshot</h3>`));
+    assert.ok(verification.includes(`<time datetime="${snapshot.capturedAt}">${snapshot.capturedAt.replace('T', ' ').replace('Z', ' UTC (+00:00)')}</time>`));
+    assert.ok(verification.includes(`<dt>Snapshot SHA-256</dt><dd><code>${snapshot.id}</code></dd>`));
+    for (const check of snapshot.verification) {
+      assert.ok(verification.includes(`id="${phase.toLowerCase()}-${check.id}"`));
+    }
+  }
+  assert.match(verification, /<dt>Behavioral trials<\/dt><dd>Unavailable<\/dd>/);
+  assert.match(verification, /<h4>Behavior<\/h4><span class="status muted">UNKNOWN<\/span>/);
+  assert.match(verification, /<h4>Verification checks<\/h4>[\s\S]*?class="table-wrap table-cards"/);
+});
+
+test('footer separates maintainer contact from project links and keeps the offline notice', () => {
+  const footer = render(demo(), demoDate).match(/<footer[^>]*>([\s\S]+?)<\/footer>/)[1];
+  assert.match(footer, /<h2>Contact the maintainer<\/h2>/);
+  assert.equal((footer.match(/href="https:\/\/x\.com\/th3d4rkninja"/g) ?? []).length, 1);
+  assert.match(footer, /<a href="https:\/\/x\.com\/th3d4rkninja">@th3d4rkninja on X<\/a>/);
+  assert.match(footer, /<nav aria-label="ArcForge project links">/);
+  assert.match(footer, /href="https:\/\/github\.com\/d4rkNinja\/arcforge\/issues">Report an issue<\/a>/);
+  assert.match(footer, /Generated locally\. No telemetry or remote dependencies\./);
+});
+
+test('large inventory renders in full and absent artifact scores stay unavailable', () => {
+  const data = cleanFixture(demo());
+  delete data.after;
+  delete data.changes;
+  const files = Array.from({ length: 2500 }, (_, index) => ({ ...data.before.files[0], path: `area-${index}/AGENTS.md` }));
+  const context = { ...data.before.context, discovered: 2500 * 2400, byType: { Instruction: 2500 * 2400 } };
+  data.before = seal({ ...data.before, files, context });
+  const html = render(data, demoDate);
+  assert.match(html, /2,500/);
+  assert.match(html, /area-2499\/AGENTS\.md/);
+  assert.match(html, /No file-specific assessment recorded/);
+  assert.equal((html.match(/data-kind="Instruction"/g) ?? []).length, 2500);
+});
+
+test('public commands run outside the skill, refuse overwrites, and accept UTF-8 BOM', t => {
+  const { root, write } = fixture(t);
+  write('AGENTS.md', 'Local build guidance\n');
+  const run = (name, ...args) => spawnSync(process.execPath, [script(name), ...args], { cwd: root, encoding: 'utf8' });
+  const inventory = run('scan', '--only', 'AGENTS.md');
+  assert.equal(inventory.status, 0, inventory.stderr);
+  write('inventory.json', `\uFEFF${inventory.stdout}`);
+  const assessment = run('assess', 'inventory.json');
+  assert.equal(assessment.status, 0, assessment.stderr);
+  write('assessment.json', assessment.stdout);
+  const scoreResult = run('score', 'assessment.json');
+  assert.equal(scoreResult.status, 0, scoreResult.stderr);
+  assert.equal(JSON.parse(scoreResult.stdout).before.overall.coverage, 4);
+  assert.equal(run('render-report', 'assessment.json', 'report.html').status, 0);
+  const report = readFileSync(join(root, 'report.html'), 'utf8');
+  assert.match(report, /Local project/);
+  assert.equal(run('render-report', 'assessment.json', 'report.html').status, 1);
+  assert.equal(readFileSync(join(root, 'report.html'), 'utf8'), report);
+});

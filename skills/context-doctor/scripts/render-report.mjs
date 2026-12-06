@@ -1,0 +1,310 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { parseArgs } from 'node:util';
+import { cli, load, redact } from './common.mjs';
+import { rubric, score } from './score.mjs';
+
+const escape = value => redact(String(value ?? 'Unavailable')).replace(/[&<>"']/g, char =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const label = n => Number.isFinite(n) ? new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(n) : 'Unavailable';
+const percentage = n => Number.isFinite(n) ? `${n.toFixed(1)}%` : 'Unavailable';
+const deltaLabel = n => Number.isFinite(n) ? `${n > 0 ? '+' : ''}${n.toFixed(1)} pp` : 'Unavailable';
+const plain = text => `<p class="muted">${escape(text)}</p>`;
+const field = (name, value) => `<p><strong>${escape(name)}:</strong> ${escape(value)}</p>`;
+const definitionHtml = (name, html) => `<div><dt>${escape(name)}</dt><dd>${html}</dd></div>`;
+const definition = (name, value) => definitionHtml(name, escape(value));
+const artifactFacts = (title, facts) => `<div><h4>${title}</h4><dl>${facts}</dl></div>`;
+const time = iso => iso
+  ? `<time datetime="${escape(iso)}">${escape(iso.replace('T', ' ').replace(/Z$/, ' UTC (+00:00)'))}</time>`
+  : 'Unavailable';
+const tag = (text, tone = 'muted') => `<span class="status ${tone}">${escape(text)}</span>`;
+const status = state => tag(state ?? 'UNKNOWN', state === 'PASS' ? 'pass' : state === 'FAIL' ? 'fail' : 'muted');
+const anchor = (phase, id) => `${phase}-${id}`;
+const headings = ['overview', 'dimensions', 'footprint', 'freshness', 'inventory', 'findings', 'conflicts', 'repairs', 'verification', 'methodology', 'recommendations'];
+const section = (id, heading, body, intro = '') =>
+  `<section id="${id}"><div class="section-heading"><div class="eyebrow">${String(headings.indexOf(id) + 1).padStart(2, '0')} / Diagnostics</div><h2>${heading}</h2>${intro ? plain(intro) : ''}</div>${body}</section>`;
+const panel = (body, variant = '') => `<div class="panel${variant ? ` ${variant}` : ''}">${body}</div>`;
+const details = (title, body) => `<details><summary>${escape(title)}</summary><div class="detail-body">${body}</div></details>`;
+const table = (headers, body, cards = false) => body ? `<div class="table-wrap${cards ? ' table-cards' : ''}" tabindex="0" role="region" aria-label="${escape(headers[0])} table"><table role="table"><thead role="rowgroup"><tr role="row">${headers.map(h => `<th scope="col" role="columnheader">${escape(h)}</th>`).join('')}</tr></thead><tbody role="rowgroup">${body}</tbody></table></div>` : plain('No entries recorded.');
+const cells = (...items) => items.map(item => `<td>${item}</td>`).join('');
+const filters = (group, all, options, body, count) => count ? `<div data-filter><div class="toolbar js-only">
+  <label class="search-control"><span class="control-label">Search</span><span class="search-shell"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="Search ${group}" placeholder="Search ${group}"></span></label>
+  <label class="filter-control"><span class="control-label">Filter</span><span class="select-shell"><select aria-label="Filter ${group}"><option value="">${all}</option>${options.map(option => `<option>${escape(option)}</option>`).join('')}</select></span></label>
+  <span role="status">${count} of ${count} shown</span></div>${body}</div>` : body;
+const row = (headers, items, { kind, id }) => `<tr role="row"${kind ? ` data-kind="${escape(kind)}"` : ''}${id ? ` id="${escape(id)}"` : ''}>${items.map((item, index) =>
+  `<td role="cell"><span aria-hidden="true" class="cell-label">${escape(headers[index])}</span><div>${item}</div></td>`).join('')}</tr>`;
+const severities = ['Critical', 'High', 'Medium', 'Low', 'Informational'];
+const phases = data => [['before', data.before], ...(data.after ? [['after', data.after]] : [])];
+const phaseName = phase => phase === 'before' ? 'Before' : 'After';
+
+function bar(values, max, kind = '') {
+  return `<div class="bars ${kind}" aria-hidden="true">${values.map(n =>
+    `<i style="width:${max ? 100 * n / max : 0}%"></i>`).join('')}</div>`;
+}
+
+function gauge(phase, result) {
+  const { health, coverage, verified } = result.overall;
+  return `<div class="score-phase"><div class="gauge gauge-${phase}${health === null ? ' unavailable' : ''}" style="--score:${health ?? 0}%"><div class="gauge-inner"><strong>${health === null ? 'N/A' : label(health)}</strong><span class="eyebrow">${phaseName(phase)}</span></div></div>
+    ${plain(`Evidence coverage ${percentage(coverage)} · verified passes ${percentage(verified)}`)}
+    ${result.critical.length || result.overall.blockers.length ? '<p class="score-blocked">Critical blocker present</p>' : ''}</div>`;
+}
+
+function verification(phase, snapshot) {
+  const headers = ['Check', 'Status', 'Evidence'];
+  const checks = table(headers, snapshot.verification.map(v =>
+    row(headers, [escape(v.check), status(v.status), escape(v.evidence)], { id: anchor(phase, v.id) })).join(''), true);
+  return panel(`<h3>${phaseName(phase)} snapshot</h3>
+    <dl class="snapshot-meta">${definitionHtml('Captured', time(snapshot.capturedAt))}
+    ${definition('Behavioral trials', label(snapshot.behavior.trials))}
+    ${definitionHtml('Snapshot SHA-256', `<code>${escape(snapshot.id)}</code>`)}</dl>
+    <div class="snapshot-behavior"><div class="row"><h4>Behavior</h4>${status(snapshot.behavior.status)}</div>${plain(snapshot.behavior.summary)}</div>
+    <div class="snapshot-checks"><h4>Verification checks</h4>${checks}</div>`, 'snapshot-panel');
+}
+
+function outcome(phase, result) {
+  return `${status(result?.status)}${result?.evidence.length ? `<div class="evidence-links"><span class="eyebrow">Evidence</span>${result.evidence.map(id =>
+    `<a href="#${anchor(phase, id)}">${escape(id)}</a>`).join('')}</div>` : ''}${plain(result?.limitation ?? 'No observation recorded.')}`;
+}
+
+function rubricBody(data) {
+  return [...new Set(rubric.criteria.map(c => c.category))].map(category => `<section class="rubric-category">
+    <h3>${escape(category)}</h3>${rubric.criteria.filter(c => c.category === category).map(c => `<article class="criterion">
+      <div class="criterion-copy"><div class="criterion-meta"><code>${escape(c.id)}</code><span>${c.weight} points</span>${c.critical ? tag('Critical', 'fail') : ''}</div>
+      <h4>${escape(c.expected)}</h4><dl class="evidence-fields">${definition('Check method', c.method)}${definition('Required evidence', c.evidenceRequired)}
+      ${definition('Applicability', c.applicability)}</dl></div>
+      <div class="criterion-results${data.after ? ' is-paired' : ''}">${phases(data).map(([phase, p]) =>
+        `<div class="criterion-result"><h5 class="eyebrow">${phaseName(phase)} assessment</h5>${outcome(phase, p.checks[c.id])}</div>`).join('')}</div>
+    </article>`).join('')}</section>`).join('');
+}
+
+function inventoryTable(data, stats, skillsOnly) {
+  const headers = ['Skill', 'Last modified', 'Age (days)', 'Last validated', 'Freshness', 'Health', 'Action'];
+  const byPath = new Map();
+  const criticalByPhase = {};
+  for (const [phase, snapshot] of phases(data)) {
+    const byFile = new Map();
+    for (const finding of snapshot.findings.filter(f => f.severity === 'Critical')) {
+      if (!byFile.has(finding.path)) byFile.set(finding.path, []);
+      byFile.get(finding.path).push(finding);
+    }
+    criticalByPhase[phase] = byFile;
+  }
+  for (const [phase, snapshot] of phases(data)) for (const file of snapshot.files) {
+    if (skillsOnly && file.type !== 'Skill') continue;
+    if (!byPath.has(file.path)) byPath.set(file.path, {});
+    byPath.get(file.path)[phase] = file;
+  }
+  const body = [...byPath.entries()].sort(([a], [b]) => a.localeCompare(b, 'en')).map(([path, pair]) => {
+    const current = pair.after ?? pair.before;
+    const phase = pair.after ? 'after' : 'before';
+    const view = stats[phase].artifacts[path];
+    const pathLabel = `<code>${escape(path)}</code>`;
+    const phaseNote = data.after && !pair.after ? plain('Baseline only') : data.after && !pair.before ? plain('After only') : '';
+    const numberDetails = value => data.after ? `${label(pair.before?.[value])} / ${label(pair.after?.[value])}` : label(current[value]);
+    const checklist = Object.entries(current.checks ?? {}).map(([id, result]) =>
+      `<div class="dimension"><strong class="artifact-check-id">${escape(id)}</strong>${outcome(phase, result)}</div>`).join('');
+    const critical = criticalByPhase[phase].get(path) ?? [];
+    const artifactHealth = result => result ? `${escape(label(result.health))} · ${escape(percentage(result.coverage))} coverage` : 'Unavailable';
+    const health = data.after
+      ? field('Before', artifactHealth(stats.before.artifacts[path])) + field('After', artifactHealth(stats.after.artifacts[path]))
+      : escape(artifactHealth(view));
+    const healthCell = health + (view.blockers.length || critical.length ? tag('Critical finding', 'fail') : '');
+    if (skillsOnly) return row(headers, [pathLabel + phaseNote, time(current.lastCommittedModification ?? current.modified), escape(label(current.daysSinceModification)),
+      time(current.lastValidated), escape(current.freshness) + (current.freshnessEvidence ? plain(current.freshnessEvidence) : ''), healthCell, escape(current.action)], { kind: current.freshness });
+    const detail = `<div class="artifact-facts">${artifactFacts('Scope and activation', definition('Scope', current.scope) +
+      definition('Activation', current.inferredActivation) + (current.activationEvidence ? definition('Activation evidence', current.activationEvidence) : '') +
+      definition('Skill', current.skill))}${artifactFacts('Timestamps and history', definitionHtml('First observed Git addition', time(current.firstObservedAddition)) +
+      definitionHtml('Latest committed modification', time(current.lastCommittedModification)) + definition('History', current.history) +
+      definitionHtml('Filesystem modification', time(current.modified)) + definition('Timestamp basis', current.timestampBasis))}${artifactFacts('Content and validation',
+      definitionHtml('SHA-256', `<code>${escape(current.sha256)}</code>`) + definition('Lines / words', `${label(current.lines)} / ${label(current.words)}`) +
+      definition('Validation', current.validation?.reason))}</div><div class="artifact-checks"><h4>Artifact checks</h4>` +
+      (current.references?.length ? `<ul>${current.references.map(ref =>
+        `<li>Line ${ref.line}: ${escape(ref.status)}${ref.target ? ` · <code>${escape(ref.target)}</code>` : ''}</li>`).join('')}</ul>` : '') +
+      (current.referencesTruncated ? plain('Reference list truncated.') : '') +
+      critical.map(f => `<p><a href="#${anchor(phase, f.id)}">${escape(f.title)}</a></p>`).join('') +
+      (current.issues?.length ? `<ul>${current.issues.map(issue => `<li>${escape(issue)}</li>`).join('')}</ul>` : '') +
+      (checklist ? field('Applicable / passed / failed / unknown checks', [Object.values(current.checks).filter(c => c.status !== 'NOT_APPLICABLE').length,
+        ...['PASS', 'FAIL', 'UNKNOWN'].map(state => Object.values(current.checks).filter(c => c.status === state).length)].join(' / ')) + checklist
+        : plain('No file-specific assessment recorded.')) + '</div>';
+    const comparison = data.after ? ' · before / after' : '';
+    return `<article class="artifact-card" data-kind="${escape(current.type)}"><h3>${pathLabel}</h3>${phaseNote}
+      <dl class="artifact-summary">${definitionHtml('Type / candidate harness', `${escape(current.type)}${plain(current.candidateHarness)}`)}${definition(`Bytes${comparison}`, numberDetails('bytes'))}
+      ${definition(`Estimated tokens${comparison}`, numberDetails('estimatedTokens'))}${definitionHtml('Git', `${escape(current.tracking)}${plain(current.localStatus)}`)}
+      ${definitionHtml('Health', healthCell)}${definition('Action', current.action)}</dl>${details('Artifact details', detail)}</article>`;
+  }).join('');
+  const keys = [...new Set([...byPath.values()].map(pair => (pair.after ?? pair.before)[skillsOnly ? 'freshness' : 'type']))].sort();
+  return filters(skillsOnly ? 'skills' : 'inventory', skillsOnly ? 'All freshness states' : 'All artifact types', keys,
+    skillsOnly ? table(headers, body, true) : body ? `<div class="artifact-list">${body}</div>` : plain('No entries recorded.'), byPath.size);
+}
+
+function findingsTable(rows, phase, currentIds, resolutions, hasAfter) {
+  const state = f => !hasAfter || phase === 'after' ? tag('Open')
+    : resolutions.has(f.id) ? `<a href="#${anchor('after', resolutions.get(f.id))}">${tag('Resolved', 'pass')}</a>`
+      : tag(currentIds.has(f.id) ? 'Still open' : 'Not re-evaluated', 'warn');
+  const body = rows.map(f => `<article class="finding" id="${anchor(phase, f.id)}" data-kind="${escape(f.severity)}">
+    <div class="row">${tag(f.severity, /Critical|High/.test(f.severity) ? 'fail' : 'warn')}${state(f)}</div>
+    <h3>${escape(f.title)}</h3><p class="mono small">${escape(f.path)} · ${escape(f.location)}</p>
+    <dl class="evidence-fields">${definition('Scope', f.scope)}${definition('Evidence', f.evidence)}${definition('Impact', f.impact)}
+    ${definition('Recommendation', f.recommendation)}${definition('Limitation', f.limitation)}</dl></article>`).join('');
+  return filters(`${phaseName(phase).toLowerCase()} findings`, 'All severities', severities,
+    body || plain('No findings recorded for this snapshot.'), rows.length);
+}
+
+function diffBlock(diff) {
+  if (!diff) return plain('No shareable diff supplied.');
+  const sections = [];
+  let block = [];
+  for (const line of redact(diff).split('\n')) {
+    if (block.length && (line.startsWith('@@') || block.length === 200)) { sections.push(block); block = []; }
+    block.push(line);
+  }
+  if (block.length) sections.push(block);
+  return sections.map((lines, index) => details(`Diff block ${index + 1} of ${sections.length} · ${lines.length} lines`,
+    `<pre>${lines.map(line => `<span class="${line.startsWith('+') ? 'add' : line.startsWith('-') ? 'remove' : 'muted'}">${escape(line)}</span>`).join('\n')}</pre>`)).join('');
+}
+
+function healthHeadline({ before, after, commonWeight }) {
+  const current = after ?? before;
+  const health = current.overall.health;
+  if (current.critical.length || current.overall.blockers.length) return 'Critical blockers remain.';
+  if (health === null) return 'Observed health could not be assessed.';
+  if (!after || commonWeight !== before.overall.evaluated || commonWeight !== after.overall.evaluated) {
+    return `Observed health is ${label(health)} out of 100.`;
+  }
+  const baseline = label(before.overall.health);
+  const latest = label(health);
+  if (baseline === latest) return `Health held at ${latest} out of 100.`;
+  const direction = health > before.overall.health ? 'improved' : 'declined';
+  return `Health ${direction} from ${baseline} to ${latest} out of 100.`;
+}
+
+export function render(data, generatedAt = new Date()) {
+  const stats = score(data);
+  const current = data.after ?? data.before;
+  const currentStats = stats.after ?? stats.before;
+  const currentIds = new Set(current.findings.map(f => f.id));
+  const resolutions = new Map(data.after?.resolutions?.map(entry => [entry.finding, entry.verification]));
+  const removed = data.before.findings.filter(f => resolutions.has(f.id));
+  const pendingIds = new Set(stats.pendingFindings);
+  const pending = data.before.findings.filter(f => pendingIds.has(f.id));
+  const open = [...current.findings, ...pending];
+  const changes = data.changes ?? [];
+  const contextKeys = [['discovered', 'Total discovered'], ['rootCandidates', 'Root candidates'], ['scopedCandidates', 'Scoped candidates'],
+    ['alwaysOn', 'Always-on'], ['skillMetadata', 'Skill metadata'], ['activated', 'Activated instructions'], ['optional', 'Optional knowledge'],
+    ['duplicates', 'Duplicate candidates'], ['observedInput', 'Observed input tokens'], ['cachedInput', 'Cached input tokens'],
+    ['uncachedInput', 'Uncached input tokens'], ['outputTokens', 'Output tokens'], ['toolCalls', 'Tool calls'],
+    ['latencyMs', 'Latency (ms)'], ['costPerSuccess', 'Cost per successful task']];
+  const contextValue = x => typeof x === 'string' ? escape(x) : escape(label(x));
+  const comparableFootprint = data.after && data.before.context.method === data.after.context.method
+    && data.before.context.alwaysOn > 0 && Number.isFinite(data.after.context.alwaysOn);
+  const reduction = comparableFootprint ? 100 * (data.before.context.alwaysOn - data.after.context.alwaysOn) / data.before.context.alwaysOn : null;
+  const discoveredReduction = data.after && data.before.context.method === data.after.context.method && data.before.context.discovered > 0
+    ? 100 * (data.before.context.discovered - data.after.context.discovered) / data.before.context.discovered : null;
+  const artifactTypes = [...new Set(phases(data).flatMap(([, p]) => Object.keys(p.context.byType)))].sort();
+  const footprintMax = Math.max(data.before.context.discovered, data.after?.context.discovered ?? 0, 1);
+  const footprintChart = [`<h3>Estimated discovered footprint by type</h3>`,
+    ...artifactTypes.map(type => `<div class="dimension"><h3>${escape(type)}</h3>${phases(data).map(([phase, p]) => {
+      const value = p.context.byType[type] ?? 0;
+      return `${plain(`${phaseName(phase)} · ${label(value)} tokens`)}${bar([value], footprintMax)}`;
+    }).join('')}</div>`)].join('');
+  const verificationState = current.verification.some(v => v.status === 'FAIL') ? 'Failures recorded'
+    : !current.verification.length || current.verification.some(v => v.status === 'UNKNOWN') ? 'Partial / unrun checks'
+      : current.verification.some(v => v.status === 'PASS') ? 'All evaluated checks passed' : 'No applicable checks recorded';
+  const freshness = Object.fromEntries([...new Set(current.files.filter(f => f.type === 'Skill').map(f => f.freshness))].sort().map(state =>
+    [state, current.files.filter(f => f.type === 'Skill' && f.freshness === state).length]));
+  const verdict = `<p class="health-verdict"><strong>${escape(currentStats.verdict)}</strong></p>`;
+  const dimensions = `<div class="dimension-intro"><div><h3>Weighted evidence by category</h3>
+    ${plain('Observed health uses evaluated checks. Bar segments show how the applicable weight was assessed.')}</div>
+    <ul class="dimension-legend" aria-label="Evidence legend"><li class="pass">Passed</li><li class="fail">Failed</li><li class="muted">Unknown</li></ul></div>
+    ${Object.entries(stats.before.dimensions).map(([category, baseline]) => {
+    const weight = rubric.criteria.filter(c => c.category === category).reduce((total, c) => total + c.weight, 0);
+    return `<article class="dimension-line"><div class="dimension-title"><span class="weight-label">${weight} / 100</span><h3>${escape(category)}</h3></div>
+      <div class="dimension-phases${data.after ? ' is-paired' : ''}">${phases(data).map(([phase]) => {
+      const d = phase === 'before' ? baseline : stats.after.dimensions[category];
+      return `<div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">${phaseName(phase)}</span>
+        <strong>${d.health === null ? (d.applicable ? 'Not evaluated' : 'Not applicable') : `${percentage(d.health)} observed`}</strong></div>
+        ${bar([d.passed, d.failed, d.unknown], d.applicable)}
+        <div class="dimension-readout"><span>${d.passed} passed / ${d.failed} failed / ${d.unknown} unknown weight</span><span>${percentage(d.coverage)} coverage</span></div></div>`;
+    }).join('')}</div></article>`;
+  }).join('')}`;
+  const nav = ['Overview', 'Health dimensions', 'Context footprint', 'Skill freshness', 'File inventory', 'Findings', 'Instruction conflicts', 'Repair ledger', 'Verification', 'Methodology', 'Recommendations'];
+  const navigation = `<nav class="section-nav" aria-label="Report sections"><span class="eyebrow">On this page</span><ul>${headings.map((id, index) =>
+    `<li><a href="#${id}">${nav[index]}</a></li>`).join('')}</ul></nav>`;
+  const footprint = phases(data).map(([phase, snapshot]) => `<div class="footprint-phase${phase === 'before' ? ' baseline-bar' : ''}">
+    <div class="footprint-label"><span>${phaseName(phase)}</span><strong>${label(snapshot.context.discovered)}</strong></div>
+    ${bar([snapshot.context.discovered], footprintMax)}</div>`).join('');
+  const body = [
+    `<div class="hero"><div class="hero-heading"><div><div class="eyebrow">Workspace diagnostics · ${escape(data.project)}</div><h1>${healthHeadline(stats)}</h1></div>
+    <span class="report-status">${escape(verificationState)}</span></div>
+    <p class="hero-subtitle">Diagnose your agent. Repair its context. Prove the improvement.</p><div class="metadata">
+    <span>Generated: ${time(generatedAt.toISOString())}</span>
+    ${[data.scope, `Run: ${data.runId}`, `Harness: ${data.runtime.harness}`,
+      `Version: ${data.runtime.version ?? 'Unknown'}`, `Model: ${data.runtime.model ?? 'Unknown'}`, `Intent: ${data.mode}`]
+      .map(value => `<span>${escape(value)}</span>`).join('')}</div>
+    ${data.demo ? '<p class="notice">Demonstration report. All project, measurement and evaluation data are synthetic.</p>' : ''}</div>`,
+    navigation,
+    section('overview', 'Environment at a glance', `<div class="two-column">${panel(`<h3>Observed health</h3>
+      ${plain('Weighted pass rate · Not a readiness guarantee')}<div class="score-comparison${data.after ? ' is-comparison' : ''}">
+      ${phases(data).map(([phase]) => gauge(phase, stats[phase])).join('')}</div>
+      <div class="health-summary">${data.after ? `<div><strong class="headline-number">${deltaLabel(stats.delta)}</strong>
+        <span class="eyebrow">Comparable score change</span></div><div>${plain(`${stats.commonWeight} common criterion weight`)}
+        ${plain(`Evidence coverage change: ${deltaLabel(stats.coverageDelta)}`)}</div>` : plain('No observed after snapshot.')}</div>${verdict}`, 'health-panel')}
+      ${panel(`<div class="footprint-heading"><h3>Discovered instruction footprint</h3><span class="eyebrow">Estimated tokens</span></div>
+      ${data.after ? `<p class="footprint-headline"><strong class="headline-number">${percentage(discoveredReduction)}</strong><span>static footprint reduction</span></p>` : ''}
+      ${footprint}<div class="footprint-notes">${field('Always-on reduction', percentage(reduction))}
+      ${plain('Disk-based estimates do not prove runtime token or cost savings.')}
+      ${field('Behavioral status', `${current.behavior.status}: ${current.behavior.summary}`)}${field('Runtime evidence', data.runtime.evidence)}</div>`, 'footprint-panel')}</div>
+      <div class="metrics">${[['Artifacts inventoried', current.files.length], ['Text artifacts inspected', current.files.filter(f => f.sha256).length],
+        ['Files repaired', new Set(changes.map(c => c.path)).size], ['Open findings', open.length],
+        ['Critical blockers', new Set([...currentStats.critical, ...currentStats.overall.blockers]).size]].map(([key, value]) =>
+        `<div class="metric"><span>${key}</span><strong>${label(value)}</strong></div>`).join('')}</div>`),
+    section('dimensions', 'Health dimensions', `${panel(dimensions)}
+      <div class="distribution panel"><h3>Finding distribution</h3>${plain('Open counts include baseline findings without closure evidence.')}
+      <div class="distribution-grid">${severities.map(level => {
+        const count = open.filter(f => f.severity === level).length;
+        const resolved = removed.filter(f => f.severity === level).length;
+        const tone = level === 'Critical' || level === 'High' ? 'fail' : level === 'Medium' ? 'warn' : 'muted';
+        return `<div class="distribution-cell"><h3 class="${tone}">${level}</h3>${plain(`${count} open${data.after ? ` · ${resolved} verified resolved` : ''}`)}${bar([count, resolved], Math.max(open.length + removed.length, 1), 'finding-bars')}</div>`;
+      }).join('')}</div></div>`),
+    section('footprint', 'Context footprint', panel(phases(data).map(([phase, p]) => field(`${phaseName(phase)} method`, p.context.method)
+      + (p.context.observedEvidence ? field('Runtime observation', p.context.observedEvidence) : '')).join('')
+      + (artifactTypes.length ? footprintChart : '') + table(['Measurement', ...phases(data).map(([phase]) => phaseName(phase))], contextKeys.map(([key, title]) =>
+        `<tr>${cells(escape(title), ...phases(data).map(([, p]) => contextValue(p.context[key])))}</tr>`).join('')
+      + artifactTypes.map(type => `<tr>${cells(escape(`Discovered · ${type}`), ...phases(data).map(([, p]) => label(p.context.byType[type] ?? 0)))}</tr>`).join('')))),
+    section('freshness', 'Skill freshness', panel((Object.keys(freshness).length ? plain(Object.entries(freshness).map(([key, count]) => `${key}: ${count}`).join(' · ')) : '')
+      + inventoryTable(data, stats, true)), 'Age is not proof of obsolescence.'),
+    section('inventory', 'File inventory', panel(inventoryTable(data, stats, false))),
+    section('findings', 'Findings', phases(data).map(([phase, p]) => panel(`<h3>${phaseName(phase)} snapshot</h3>${findingsTable(p.findings, phase, currentIds, resolutions, !!data.after)}`)).join('')),
+    section('conflicts', 'Instruction conflicts', panel(table(['Snapshot', 'Location', 'Scope', 'Evidence', 'Resolution / uncertainty'],
+      phases(data).flatMap(([phase, p]) => p.findings.filter(f => f.kind === 'Conflict').map(f => `<tr>${cells(phaseName(phase),
+        `<a href="#${anchor(phase, f.id)}">${escape(f.path)} · ${escape(f.location)}</a>`, escape(f.scope), escape(f.evidence),
+        escape(f.recommendation) + plain(f.limitation))}</tr>`)).join('')))),
+    section('repairs', 'Repair ledger and diffs', panel(changes.map(c => details(`${c.path}: ${c.action}`,
+      field('Previous problem', c.problem) + field('Reason', c.reason) + field('Evidence', c.evidence) + field('Before / after', `${c.before} / ${c.after}`)
+      + field('Verification', c.verification) + field('Rollback', c.rollback) + diffBlock(c.diff))).join('') || plain('No changes applied.'))),
+    section('verification', 'Verification', phases(data).map(([phase, p]) => verification(phase, p)).join('')),
+    section('methodology', 'Assessment methodology', panel('<h3>How scores are calculated</h3>' + plain(data.methodology)
+      + `<dl class="formula-grid">${definition('Observed health', 'Passed weight ÷ evaluated weight')}
+        ${definition('Evidence coverage', 'Evaluated weight ÷ applicable weight')}
+        ${definition('Verified pass coverage', 'Passed weight ÷ applicable weight')}</dl>`
+      + plain('Unknown checks are not passes. Comparisons use only the criteria evaluated in both snapshots, with applicability held fixed.')
+      + details('Complete weighted rubric and evidence', rubricBody(data))
+      + details('Evidence limitations', phases(data).map(([phase, p]) => field(phaseName(phase), p.limitations.join(' ') || 'None recorded.')).join(''))
+      + `<p>References: <a href="https://agentskills.io/specification">Agent Skills</a> · <a href="https://arxiv.org/abs/2602.11988v3">Repository context evaluation</a> · <a href="https://arxiv.org/abs/2602.12670v4">SkillsBench</a> · <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Agent evaluations</a></p>`)),
+    section('recommendations', 'Remaining recommendations', panel(open.length
+      ? `<ol>${open.sort((a,b) => severities.indexOf(a.severity) - severities.indexOf(b.severity)).map(f =>
+        `<li><a href="#${anchor(data.after && !pendingIds.has(f.id) ? 'after' : 'before', f.id)}">${escape(f.title)}</a>: ${escape(f.recommendation)}</li>`).join('')}</ol>`
+      : plain('No actionable findings recorded. Check evidence coverage and unrun verification before drawing conclusions.'))),
+  ].join('\n');
+  const template = readFileSync(new URL('../assets/report-template.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const script = /<script>([\s\S]+)<\/script>/.exec(template)?.[1];
+  const hash = createHash('sha256').update(script).digest('base64');
+  return template.replace(/script-src '[^']+'/u, `script-src 'sha256-${hash}'`)
+    .replace(/<!-- REPORT START -->[\s\S]*?<!-- REPORT END -->/u, () => `<!-- REPORT START -->\n${body}\n<!-- REPORT END -->`);
+}
+
+if (import.meta.main) cli(() => {
+  const { positionals } = parseArgs({ allowPositionals: true });
+  if (positionals.length !== 2) throw new Error('Usage: node render-report.mjs assessment.json report.html');
+  writeFileSync(positionals[1], render(load(positionals[0])), { flag: 'wx', mode: 0o600 });
+});

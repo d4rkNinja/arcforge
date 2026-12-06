@@ -10,3 +10,4 @@ node_modules/
 /.arcforge-legacy-1990360/
 __pycache__/
 *.pyc
+/.arcforge/context-doctor/

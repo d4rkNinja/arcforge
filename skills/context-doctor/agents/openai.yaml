@@ -1,0 +1,4 @@
+interface:
+  display_name: "ArcForge Context Doctor"
+  short_description: "Audit and verify coding agent environments"
+  default_prompt: "Use $context-doctor to audit my coding agent environment and generate a local health report."

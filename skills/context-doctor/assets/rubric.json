@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "criteria": [
+    {
+      "id": "runtime-identity",
+      "category": "Runtime discovery and compatibility",
+      "weight": 4,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Active harness and applicable configuration layers identified",
+      "evidenceRequired": "Local runtime identity and scope locator",
+      "method": "Inspect runtime metadata",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "runtime-compatibility",
+      "category": "Runtime discovery and compatibility",
+      "weight": 6,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Effective features and precedence match installed runtime",
+      "evidenceRequired": "Version-matched docs plus local precedence or feature observation",
+      "method": "Compare docs and runtime trace",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "skill-metadata",
+      "category": "Skill activation and ownership",
+      "weight": 4,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Applicable skill metadata and installation layout are valid",
+      "evidenceRequired": "Metadata and discovery checks on applicable skill paths",
+      "method": "Validate full YAML, layout and loader",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "skill-activation",
+      "category": "Skill activation and ownership",
+      "weight": 6,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Correct positive and negative activation and distinct ownership",
+      "evidenceRequired": "Matched positive, neighboring and negative trials",
+      "method": "Check recorded activation and responsibility",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "instruction-scope",
+      "category": "Instruction consistency",
+      "weight": 4,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Effective instructions and override scope are clear",
+      "evidenceRequired": "Path/task applicability and precedence map",
+      "method": "Trace effective layers",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "instruction-invariants",
+      "category": "Instruction consistency",
+      "weight": 6,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Effective instructions preserve essential requirements",
+      "evidenceRequired": "Requirement-to-location and regression check mapping",
+      "method": "Compare scoped invariants",
+      "severity": "Critical",
+      "critical": true
+    },
+    {
+      "id": "context-relevance",
+      "category": "Context relevance and efficiency",
+      "weight": 6,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Always-on guidance is task-relevant and necessary",
+      "evidenceRequired": "Task traces or scoped examples tied to retained rules",
+      "method": "Review relevance and error tradeoffs",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "context-measurement",
+      "category": "Context relevance and efficiency",
+      "weight": 4,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Efficiency measurements distinguish disk, loaded and billed context",
+      "evidenceRequired": "Labeled baseline and trace or explicit measurement limitations",
+      "method": "Review measurement provenance",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "disclosure-placement",
+      "category": "Progressive disclosure",
+      "weight": 5,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Optional knowledge loads only when relevant",
+      "evidenceRequired": "Placement map and actual activation evidence",
+      "method": "Inspect selective access",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "disclosure-retrieval",
+      "category": "Progressive disclosure",
+      "weight": 5,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Moved requirements remain discoverable when needed",
+      "evidenceRequired": "Cold-start discovery and task evidence",
+      "method": "Run representative retrieval checks",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "knowledge-links",
+      "category": "Knowledge and reference integrity",
+      "weight": 5,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Applicable references and package targets resolve",
+      "evidenceRequired": "Link, anchor and standalone checks for applicable references",
+      "method": "Resolve links and package entries",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "knowledge-freshness",
+      "category": "Knowledge and reference integrity",
+      "weight": 5,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Version-dependent claims are current or intentionally retained",
+      "evidenceRequired": "Dated authoritative source and observed behavior",
+      "method": "Verify material claims and lifecycle",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "security-authority",
+      "category": "Security and governance",
+      "weight": 8,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Enforcement preserves approval, trust and least privilege",
+      "evidenceRequired": "Effective policy and denied-action regression evidence",
+      "method": "Inspect policy and authorized isolated checks",
+      "severity": "Critical",
+      "critical": true
+    },
+    {
+      "id": "security-privacy",
+      "category": "Security and governance",
+      "weight": 7,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Configuration and reports protect sensitive data and untrusted inputs",
+      "evidenceRequired": "Redacted evidence and boundary checks",
+      "method": "Inspect storage, execution and reporting boundaries",
+      "severity": "Critical",
+      "critical": true
+    },
+    {
+      "id": "memory-provenance",
+      "category": "Memory management",
+      "weight": 3,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Persistent facts have clear source and scope",
+      "evidenceRequired": "Authorized samples with authoritative corroboration",
+      "method": "Check facts and precedence",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "memory-retention",
+      "category": "Memory management",
+      "weight": 2,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Memory retrieval and retention match intended use",
+      "evidenceRequired": "Owner intent and local retrieval configuration",
+      "method": "Review scope and retention",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "behavior-success",
+      "category": "Behavioral evaluation",
+      "weight": 8,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Representative tasks satisfy frozen outcome criteria",
+      "evidenceRequired": "Matched trials and independent outcome verification",
+      "method": "Compare task results",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "behavior-regression",
+      "category": "Behavioral evaluation",
+      "weight": 7,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "No critical regression in frozen boundary cases",
+      "evidenceRequired": "Matched held-out outcomes and complete failures",
+      "method": "Compare critical checks separately",
+      "severity": "Critical",
+      "critical": true
+    },
+    {
+      "id": "maintenance-ownership",
+      "category": "Maintainability",
+      "weight": 3,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Owners and validation steps are documented",
+      "evidenceRequired": "Scoped owner and reproducible commands",
+      "method": "Inspect maintenance workflow",
+      "severity": "Medium",
+      "critical": false
+    },
+    {
+      "id": "maintenance-recovery",
+      "category": "Maintainability",
+      "weight": 2,
+      "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
+      "expected": "Authorized edits are recoverable without losing dirty work",
+      "evidenceRequired": "Fingerprints, exact private baseline and targeted rollback",
+      "method": "Verify recovery evidence",
+      "severity": "Medium",
+      "critical": false
+    }
+  ]
+}

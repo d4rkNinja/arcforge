@@ -10,3 +10,4 @@ Choose the skill that owns the decision. Open its research map when a specific m
 | AI engineering | [Instructions](../../skills/ai-engineering/SKILL.md) | [Research](../../skills/ai-engineering/references/knowledge-map.md) |
 | Production engineering | [Instructions](../../skills/production-engineering/SKILL.md) | [Research](../../skills/production-engineering/references/knowledge-map.md) |
 | Engineering review | [Instructions](../../skills/engineering-review/SKILL.md) | [Research](../../skills/engineering-review/references/knowledge-map.md) |
+| Context Doctor | [Instructions](../../skills/context-doctor/SKILL.md) | [Research](../../skills/context-doctor/references/research.md) |

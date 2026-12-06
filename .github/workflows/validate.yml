@@ -19,6 +19,10 @@ jobs:
           node-version: "22"
       - name: Verify repository manifest
         run: sha256sum -c MANIFEST.sha256
+      - name: Validate catalogs, schema and corpus
+        run: npm ci && npm run validate
+      - name: Run Context Doctor tests
+        run: node --test skills/context-doctor/tests/context-doctor.test.mjs
       - name: Run executable skill examples
         run: |
           node --test skills/system-architecture/examples/regional-fencing.test.mjs skills/engineering-review/examples/verdict.test.mjs skills/security-engineering/examples/versioned-aead/versioned_aead.test.mjs skills/ai-engineering/examples/context-budget/context_budget.test.mjs skills/production-engineering/examples/graceful-shutdown/runtime.test.mjs

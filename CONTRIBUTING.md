@@ -12,6 +12,8 @@ sha256sum -c MANIFEST.sha256
 npx --yes skills@1.5.22 add . --list
 ```
 
+Run `node --test skills/context-doctor/tests/context-doctor.test.mjs` for Context Doctor. Regenerate its HTML example with `node skills/context-doctor/tests/demo.mjs --write` after template or rendering changes. This writes the executable template and fenced example together. Run `node scripts/research.mjs --write --write-manifest` to refresh repository integrity checksums.
+
 Also run every executable example with its documented command and validate standalone copy installation for Claude Code and Codex outside the repository.
 
 Canonical papers live in `backend-engineering-knowledge-base/papers/` and are the source of record. Each skill packages the papers it needs plus small pointers to direct neighbors owned elsewhere. When a canonical paper changes, update `manifest.json`, `knowledge-graph.json`, `checksums.sha256`, and `MANIFEST.sha256`, then refresh every packaged copy and knowledge map that references it. Review byte parity and links; never edit packaged copies independently.
