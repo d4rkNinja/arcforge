@@ -13,7 +13,12 @@ Append each safe observation to `before.diagnostics.registry` or `after.diagnost
 ```json
 {
   "id": "CD-local-scope",
-  "criterionIds": ["instruction-scope"],
+  "criterionIds": ["IN-01"],
+  "checkId": "scope",
+  "evidenceType": "SEMANTIC_INSPECTION",
+  "basis": "Root instructions for the frozen project task scope",
+  "sampleSize": 1,
+  "evidenceReferences": ["AGENTS.md", "CD-scan"],
   "phase": "baseline",
   "method": "semantic",
   "artifact": "AGENTS.md",
@@ -27,7 +32,7 @@ Append each safe observation to `before.diagnostics.registry` or `after.diagnost
 }
 ```
 
-Use the actual UTC timestamp. `criterionIds` takes one rubric ID for a scoring record or an empty array for supporting checks. Use project-relative locators or `.`; use one record per conclusion that meets the rubric's proof requirements, not one PASS per file for a project-wide criterion. Methods: `static`, `semantic`, `runtime`, `trusted-test`, `independent-review`, `behavioral`. Do not manufacture a PASS from an empty findings list, a changed file, an unrelated test, a simulated activation, or a setting that merely exists. A confirmed missing required security control can be a semantic FAIL; a PASS for enforced authority requires effective runtime evidence.
+Use the actual UTC timestamp. `criterionIds` takes one rubric ID for a scoring record or an empty array for supporting checks. Bind scoring records to the exact atom, phase, method, evidence type, sample size, stable basis and phase-local evidence or artifact IDs. Use project-relative locators or `.`. Pool the sample once for each atom; a targeted finding check is not a project-wide PASS. Methods: `static`, `semantic`, `runtime`, `trusted-test`, `independent-review`, `behavioral`. Do not manufacture a PASS from an empty findings list, a changed file, an unrelated test, a simulated activation, or a setting that merely exists. A confirmed missing required security control can be a semantic FAIL; a PASS for enforced authority requires effective runtime evidence.
 
 Confirm capability overrides with concrete local or owner evidence. `REQUIRED_BUT_MISSING` means the active project actually requires it. `UNSUPPORTED` requires an observed version or platform limitation and cannot waive a mandatory control. `OUT_OF_SCOPE` must refer to the authorized boundary; access denied inside scope is UNKNOWN. Discovery markers are not an exhaustive inventory of runtime-specific extensions or global settings.
 
@@ -35,4 +40,4 @@ Run `assess.mjs --seal draft.json`. The tool rebuilds criterion outcomes and ver
 
 ## Compare observed repairs
 
-Freeze the original profile and preservation ledger. Rerun `assess.mjs --root . --phase after` and attach the returned snapshot and applied change ledger to the draft. Rerun trusted checks that cover the actual edit, register after observations, and independently verify preservation. The tool resolves a known structural finding only if a corresponding after check passes and the source artifact was inspected. For other findings, cite an after registry record with the same artifact and the finding ID in `observations.finding`; if the finding declares a `criterion`, the evidence must also map to that criterion. Capability changes are disclosed; comparable improvement uses only shared evaluated criteria. Do not consume external resources, widen the scan, or modify security settings just to increase coverage.
+Freeze the original profile and preservation ledger. Rerun `assess.mjs --root . --phase after` and attach the returned snapshot and applied change ledger to the draft. Rerun trusted checks that cover the actual edit, register after observations, and independently verify preservation. A disappeared link is not a verified repair. Cite an after registry record with the same artifact and the finding ID in `observations.finding`; map it to the finding's criterion. Capability changes are disclosed. Set the same `diagnostics.comparisonBasis` only if scope, method, task cases, model, harness and execution conditions actually match, and match each atomic record's `basis`. Without that evidence the comparison is unavailable. Do not widen the scan or modify security settings just to increase coverage.

@@ -26,3 +26,19 @@ Checked 2026-12-07. Links below returned content at review; redirects and editio
 | Agrawal et al., [GEPA](https://arxiv.org/abs/2507.19457v2), first July 25, 2025, v2 Feb. 14, 2026 | Reflects on trial traces and tests candidate prompts; reports improvements against comparison methods over six tasks. | No claimed transfer to arbitrary skills. Use bounded iterations and held-out verification; no automatic grader or policy changes. |
 
 We found evidence for context relevance, placement and task-specific skill value, not a universal threshold for context pollution, skill age or instruction length. Measure on the relevant model/harness and record contradictory or inconclusive results.
+
+## v4 methodology trace
+
+This map uses the supplied assessment findings. It is not a new literature review or proof that a specific runtime passes the rubric.
+
+| Ref | Source | Assessment implication |
+| --- | --- | --- |
+| R01 | [Claude 5 context engineering](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/) | Measure relevance and verify retained behavior. The vendor's reported reduction is not an 80% target. |
+| R02 | [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | Separate essential guidance from task-time retrieval. Measure whether intended users can recover it. |
+| R03 | [Agent Skills specification](https://agentskills.io/specification) | Validate declared skills and staged resource loading where applicable. Skills are not required for progressive disclosure. |
+| R04 | [Evaluating skills](https://developers.openai.com/blog/eval-skills) | Test triggering and task effects separately, including near misses that should not activate a skill. |
+| R05 | [Demystifying evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) | Freeze representative cases, distinguish trials from outcomes, and report both eventual and consistent success. |
+| R06 | [LongMemEval](https://arxiv.org/abs/2410.10813) | Test correct recall, updates, temporal reasoning and abstention; do not assume a custom persistence layer helps. |
+| R07 | [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988) | Separate instruction compliance, task success and cost. Adding or removing guidance alone does not establish value. |
+| R08 | [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) | Verify that fresh contexts can recover authoritative progress, decisions and the next action, including using native project records. |
+| R09 | [OpenAI prompt caching](https://platform.openai.com/docs/guides/prompt-caching) | Use actual provider telemetry; record cached and uncached input and match warm/cold conditions before comparing. |

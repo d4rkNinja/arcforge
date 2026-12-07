@@ -18,8 +18,20 @@ export function collect(inventory, rubric, phase = 'before') {
   const profile = {};
   const registry = [];
   const add = (id, criterionIds, result, check, observations, { reason, artifact = '.', limitations = [] } = {}) => {
+    const v4 = rubric.version === 4;
+    const binding = v4 && ({
+      'CD-footprint': ['CE-02', 'footprint', 'STATIC_MEASUREMENT'],
+      'CD-skill': ['SK-02', 'metadata', 'DETERMINISTIC_VALIDATION'],
+      'CD-links': ['KI-01', 'links', 'DETERMINISTIC_VALIDATION'],
+      'CD-config': ['RT-03', 'configuration', 'DETERMINISTIC_VALIDATION'],
+      'CD-git': ['MA-02', 'trace', 'DETERMINISTIC_VALIDATION'],
+      'CD-skill-resources': ['SK-02', 'resources', 'DETERMINISTIC_VALIDATION'],
+    })[id];
+    if (binding) criterionIds = [binding[0]];
     registry.push({ id, criterionIds, phase: phaseName(phase), method: 'static', artifact, check, result,
-      observations, limitations, verifiedAt: capturedAt, ...(reason ? { reason } : {}) });
+      observations, limitations, verifiedAt: capturedAt, ...(reason ? { reason } : {}),
+      ...(binding ? { checkId: binding[1], evidenceType: binding[2], basis: id, sampleSize: observations.checked ?? 1,
+        evidenceReferences: ['CD-scan'] } : {}) });
   };
   const discover = (name, present, uncertain = false, evidence = 'Project inventory') => {
     profile[name] = { state: present ? 'PRESENT' : uncertain || !diagnostics || !complete ? 'UNKNOWN' : 'ABSENT', evidence };
@@ -55,13 +67,18 @@ export function collect(inventory, rubric, phase = 'before') {
   if (featureChecks.length) {
     const failed = featureChecks.filter(f => f.status === 'FAIL').length;
     const unread = featureChecks.filter(f => f.status === 'UNKNOWN').length;
-    add('CD-config', [], failed ? 'FAIL' : unread ? 'UNKNOWN' : 'PASS', 'Local configuration syntax and capability declarations',
+    const status = failed ? 'FAIL' : unread || rubric.version === 4 ? 'UNKNOWN' : 'PASS';
+    add('CD-config', [], status, 'Local configuration syntax and capability declarations',
       { inspected: featureChecks.length - unread, invalid: failed, unverified: unread },
-      { reason: !failed && unread ? 'TOOL_UNAVAILABLE' : undefined,
+      { reason: status === 'UNKNOWN' ? unread ? 'TOOL_UNAVAILABLE' : 'INSUFFICIENT_EVIDENCE' : undefined,
         limitations: ['Strict JSON only. No values, commands, policy verdicts or external connections.'] });
   }
   add('CD-footprint', ['context-measurement'], 'PASS', 'Calculate and label static context footprint',
-    { estimatedTokens: inventory.context.discovered }, { limitations: ['Not actual activation, model input or billed tokens.'] });
+    { estimatedTokens: inventory.context.discovered, rootCandidateTokens: inventory.context.rootCandidates,
+      scopedCandidateTokens: inventory.context.scopedCandidates, skillMetadataTokens: inventory.context.skillMetadata,
+      referenceTokens: inventory.context.byType.Reference ?? 0, duplicateTokens: inventory.context.duplicates,
+      memoryBytes: files.filter(f => f.type === 'Memory').reduce((sum,f) => sum + (f.bytes ?? 0), 0) },
+    { limitations: ['Not actual activation, model input or billed tokens. Memory content not read.'] });
 
   const skills = files.filter(f => f.type === 'Skill');
   const failedSkills = skills.filter(f => f.validation?.status === 'FAIL');
@@ -73,10 +90,19 @@ export function collect(inventory, rubric, phase = 'before') {
   const links = text.flatMap(relevantLinks);
   const broken = links.filter(ref => ref.status === 'Missing target').length;
   const linkStatus = broken ? 'FAIL' : !complete || text.some(uncertainLinks) ? 'UNKNOWN' : 'PASS';
-  if (profile.references.state !== 'ABSENT') add('CD-links', ['knowledge-links'], linkStatus, 'Validate supported local reference targets',
-    { checked: links.filter(ref => ['Present', 'Missing target'].includes(ref.status)).length, broken },
+  const checked = links.filter(ref => ['Present', 'Missing target'].includes(ref.status)).length;
+  if (profile.references.state !== 'ABSENT' || rubric.version === 4) add('CD-links', ['knowledge-links'], linkStatus, 'Validate supported local reference targets',
+    { checked, valid: checked - broken, broken, unresolved: links.length - checked,
+      externalUnverified: text.flatMap(f => f.references ?? []).filter(ref => ref.status === 'External unverified').length,
+      noApplicableItems: profile.references.state === 'ABSENT' },
     { reason: linkStatus === 'UNKNOWN' ? 'INSUFFICIENT_EVIDENCE' : undefined,
       limitations: ['Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.'] });
+  if (rubric.version === 4 && skills.length) {
+    const broken = skills.flatMap(relevantLinks).filter(r => r.status === 'Missing target').length;
+    const status = broken ? 'FAIL' : !complete || skills.some(uncertainLinks) ? 'UNKNOWN' : 'PASS';
+    add('CD-skill-resources', [], status, 'Probe portable skill resource links', { checked: skills.flatMap(relevantLinks).length, broken },
+      { reason: status === 'UNKNOWN' ? 'INSUFFICIENT_EVIDENCE' : undefined, limitations: ['Local paths only; no installed runtime probe.'] });
+  }
   return { profile, registry, stack: markers.filter(m => m.includes('/') || ['Python', 'Go', 'Rust', 'JVM', 'Ruby', 'PHP'].includes(m)) };
 }
 

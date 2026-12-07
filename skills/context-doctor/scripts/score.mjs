@@ -2,9 +2,12 @@ import { parseArgs } from 'node:util';
 import { cli, digest, json, load } from './common.mjs';
 import { criterion, hostPath, preservation, validatePreservation } from './preservation.mjs';
 import { capabilities, reconcile, verificationRows } from './diagnostics.mjs';
+import { atomsFor, evaluate } from './assessment-v4.mjs';
 
 const schema = load(new URL('../assets/assessment-schema.json', import.meta.url));
 export const rubric = load(new URL('../assets/rubric.json', import.meta.url));
+export const legacyRubric = load(new URL('../assets/rubric-v3.json', import.meta.url));
+export const rubricFor = version => version === 4 ? rubric : legacyRubric;
 const known = status => status === 'PASS' || status === 'FAIL';
 const ratio = (a, b) => b ? 100 * a / b : null;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -38,27 +41,40 @@ function conforms(value, rule) {
   }
 }
 
-export function validateRubric() {
+export function validateRubric(definition = rubric) {
   const expected = [10, 10, 10, 10, 10, 10, 15, 5, 15, 5];
   const weights = new Map(), ids = new Set();
-  for (const c of rubric.criteria) {
+  for (const c of definition.criteria) {
     need(!ids.has(c.id) && Number.isSafeInteger(c.weight) && c.weight > 0
       && ['id', 'category', 'expected', 'applicability', 'evidenceRequired', 'method', 'severity'].every(key => typeof c[key] === 'string' && c[key])
       && typeof c.critical === 'boolean', 'Invalid rubric criterion.');
     ids.add(c.id);
     weights.set(c.category, (weights.get(c.category) ?? 0) + c.weight);
+    if (definition.version === 4) need(c.atoms.length && new Set(c.atoms.map(a => a.id)).size === c.atoms.length
+      && c.atoms.every(a => a.weight > 0 && a.types.length)
+      && Math.abs(c.atoms.reduce((sum, a) => sum + a.weight, 0) - c.weight) < 1e-10, 'Invalid atomic weights.');
   }
-  need(rubric.version === 3 && JSON.stringify([...weights.values()]) === JSON.stringify(expected), 'Invalid rubric weights.');
+  need(JSON.stringify([...weights.values()]) === JSON.stringify(expected), 'Invalid rubric weights.');
   return ids;
 }
 
 export function validate(data) {
-  need([2, rubric.version].includes(data?.rubricVersion) && data.schemaVersion === data.rubricVersion,
+  need([2, 3, 4].includes(data?.rubricVersion) && data.schemaVersion === data.rubricVersion,
     'Incompatible rubric version; do not compare with historical scores.');
   need(conforms(data, schema), 'Assessment does not conform to the assessment schema.');
-  const ids = validateRubric();
-  const adaptive = data.rubricVersion === 3;
+  const rubric = rubricFor(data.rubricVersion);
+  const ids = validateRubric(rubric);
+  const v4 = data.rubricVersion === 4;
+  const adaptive = data.rubricVersion >= 3;
+  const atomicDefinitions = new Map(v4 ? atomsFor(rubric.criteria).map(a => [a.id, a]) : []);
   const definitions = new Map(rubric.criteria.map(c => [c.id, c]));
+  if (data.focusedScope) {
+    const excluded = Object.keys(data.focusedScope.excluded);
+    need(v4 && excluded.length > 0 && excluded.length < atomicDefinitions.size
+      && excluded.every(id => atomicDefinitions.has(id))
+      && (!data.changes?.length || !excluded.some(id => /^(IN-03|IN-04|SG-0[1-3]|BE-04|MA-03)\./.test(id))),
+    'Focused scope requires explicit atom IDs and cannot exclude repair safety gates.');
+  }
   need(data.mode !== 'Audit' || (!data.after && !data.changes?.length), 'Audit must not contain repairs or an after snapshot.');
   need(data.mode !== 'Repair' || !data.after || data.changes?.length, 'A repair after snapshot requires an applied change ledger.');
   need(!data.changes?.length || data.after, 'Applied changes require an observed after snapshot.');
@@ -66,9 +82,25 @@ export function validate(data) {
     && data.after.id !== data.before.id), 'After snapshot must be distinct and later.');
   for (const phase of [data.before, data.after].filter(Boolean)) {
     need(phase.id === snapshotId(phase), 'Snapshot identity does not match its contents.');
-    need(Boolean(phase.diagnostics) === adaptive, 'Adaptive evidence registry is required only for v3 assessments.');
+    need(Boolean(phase.diagnostics) === adaptive, 'Adaptive evidence registry is required for v3 and v4 assessments.');
     if (adaptive) {
       const { profile, registry } = phase.diagnostics;
+      if (v4) {
+        need(profile.skills.state !== 'OUT_OF_SCOPE', 'Use assessment-level focused scope to declare exclusions.');
+        const trialCount = phase.diagnostics.repeatedTrials?.reduce((sum, t) => sum + t.length, 0);
+        need(trialCount === undefined || (trialCount > 0 && trialCount <= phase.behavior.trials),
+          'Repeated trials must refer to observed behavioral trials.');
+        const digestScan = registry.find(r => r.id === 'CD-scan' && r.method === 'static');
+        need(profile.skills.state !== 'ABSENT' || (!phase.files.some(file => file.type === 'Skill')
+          && digestScan?.result === 'PASS'), 'Skill absence requires a completed inventory without skill candidates.');
+        need(!['REQUIRED_BUT_MISSING', 'UNSUPPORTED'].includes(profile.skills.state)
+          || registry.some(row => row.criterionIds.length === 0 && row.result === 'PASS'
+            && row.observations.skillsState === profile.skills.state && row.evidenceReferences?.length
+            && ['runtime', 'semantic', 'independent-review'].includes(row.method)),
+        'Skill requirements and runtime limitations need supporting evidence.');
+      }
+      const sources = new Set([...registry.map(row => row.id), ...phase.verification.map(row => row.id),
+        ...phase.findings.map(row => row.id), ...phase.files.map(file => file.path)]);
       need(Object.keys(profile).length === capabilities.length && capabilities.every(key => Object.hasOwn(profile, key)),
         'Capability profile is incomplete.');
       for (const row of registry) {
@@ -76,8 +108,27 @@ export function validate(data) {
           && (row.artifact === '.' || hostPath(row.artifact)) && (row.result === 'UNKNOWN') === Boolean(row.reason)
           && (row.result === 'UNKNOWN' || Object.keys(row.observations).length > 0),
         'Evidence requires a phase-local scope, timestamp and applicable reason.');
+        if (v4) need(Date.parse(row.verifiedAt) >= Date.parse(phase.capturedAt)
+          && (phase !== data.before || !data.after || Date.parse(row.verifiedAt) < Date.parse(data.after.capturedAt))
+          && (row.evidenceReferences ?? []).every(ref => ref !== row.id && sources.has(ref)),
+        'Evidence requires phase-local source references and timestamp.');
         need(row.criterionIds.length <= 1 && row.criterionIds.every(id => {
           const c = definitions.get(id);
+          if (v4) {
+            const atom = atomicDefinitions.get(`${id}.${row.checkId}`);
+            const methods = { STATIC_MEASUREMENT: ['static'], DETERMINISTIC_VALIDATION: ['static', 'trusted-test'],
+              SEMANTIC_INSPECTION: ['semantic'], RUNTIME_OBSERVATION: ['runtime'],
+              BEHAVIORAL_TRIAL: ['behavioral'], INDEPENDENT_REVIEW: ['independent-review'],
+              USER_CONFIRMED_REQUIREMENT: ['semantic'] };
+            return atom && id !== 'IN-04' && row.basis && row.sampleSize !== undefined && row.evidenceReferences?.length
+              && methods[row.evidenceType]?.includes(row.method)
+              && (atom.types.includes(row.evidenceType)
+                || (id === 'SG-01' && ['SEMANTIC_INSPECTION', 'USER_CONFIRMED_REQUIREMENT'].includes(row.evidenceType) && row.result !== 'PASS'))
+              && (row.evidenceType !== 'BEHAVIORAL_TRIAL' || row.result === 'UNKNOWN'
+                || (row.sampleSize > 0 && row.sampleSize <= phase.behavior.trials
+                  && (atom.metric !== 'success' || row.observations.validTrials === row.sampleSize || row.result === 'FAIL')
+                  && (atom.metric !== 'reliability' || row.sampleSize === phase.diagnostics.repeatedTrials?.flat().length || row.result === 'FAIL')));
+          }
           if (!c || c.strategy === 'preservation') return false;
           if (row.method === c.strategy) return c.strategy !== 'behavioral' || row.result === 'UNKNOWN' || phase.behavior.trials > 0;
           if (row.method === 'trusted-test') return c.strategy === 'static' || id === 'maintenance-recovery';
@@ -85,7 +136,7 @@ export function validate(data) {
           return id === 'security-authority' && row.method === 'semantic' && row.result !== 'PASS';
         }), 'Evidence method does not satisfy its registered criterion.');
       }
-      const expected = reconcile(phase.diagnostics, rubric, data.mode);
+      const expected = v4 ? evaluate(phase.diagnostics, rubric, data.mode, undefined, false, data.focusedScope).checks : reconcile(phase.diagnostics, rubric, data.mode);
       const verifications = new Map(phase.verification.map(row => [row.id, row]));
       need(verificationRows(registry).every(row => JSON.stringify(canonical(row)) === JSON.stringify(canonical(verifications.get(row.id)))),
         'Registered evidence must match verification records.');
@@ -98,7 +149,7 @@ export function validate(data) {
     }
     const ensureChecks = checks => {
       for (const [id, result] of Object.entries(checks)) {
-        need(ids.has(id) && id !== criterion, 'Unknown or derived-only criterion identifier.');
+        need(ids.has(id) && id !== criterion && id !== 'IN-04', 'Unknown or derived-only criterion identifier.');
         need((!known(result.status) || result.evidence.length || (adaptive && checks === phase.checks && result.status === 'FAIL'))
           && result.evidence.every(ref => evidence.has(ref)),
           'Evaluated criteria need valid, phase-local evidence.');
@@ -139,8 +190,8 @@ export function validate(data) {
       if (adaptive) {
         const finding = baselineFindings.get(entry.finding);
         const row = records.get(entry.verification);
-        const matchingProbe = finding.kind === 'Structural' && inspected.has(finding.path)
-          && entry.verification === { 'knowledge-links': 'CD-links', 'skill-metadata': 'CD-skill' }[finding.criterion];
+        const matchingProbe = structuralProbe(finding, data.after.files.find(f => f.path === finding.path), data.rubricVersion) === entry.verification
+          && inspected.has(finding.path);
         const targeted = row?.artifact === finding.path && row.observations.finding === finding.id;
         need(row?.result === 'PASS' && (matchingProbe || targeted)
           && (!finding.criterion || row.criterionIds.includes(finding.criterion)),
@@ -164,31 +215,41 @@ export function validate(data) {
 }
 
 export function tally(criteria, checks) {
-  let applicable = 0, passed = 0, failed = 0, unknown = 0;
+  let applicable = 0, passed = 0, failed = 0, unknown = 0, notApplicable = 0;
   const blockers = [], missingCritical = [];
   for (const c of criteria) {
     const state = checks[c.id]?.status ?? 'UNKNOWN';
-    if (state === 'NOT_APPLICABLE') continue;
+    if (state === 'NOT_APPLICABLE') { notApplicable += c.weight; continue; }
     applicable += c.weight;
-    if (state === 'PASS') passed += c.weight;
-    else if (state === 'FAIL') { failed += c.weight; if (c.critical) blockers.push(c.id); }
+    const outcome = checks[c.id];
+    if (typeof outcome?.value === 'number' && known(state)) {
+      passed += c.weight * outcome.value;
+      failed += c.weight * (1 - outcome.value);
+      if ((c.critical || outcome.criticalFailure) && state === 'FAIL') blockers.push(c.id);
+    }
+    else if (state === 'PASS') passed += c.weight;
+    else if (state === 'FAIL') { failed += c.weight; if (c.critical || outcome?.criticalFailure) blockers.push(c.id); }
     else { unknown += c.weight; if (c.critical) missingCritical.push(c.id); }
   }
   const evaluated = passed + failed;
-  return { applicable, evaluated, passed, failed, unknown, health: ratio(passed, evaluated),
-    coverage: ratio(evaluated, applicable), verified: ratio(passed, applicable), blockers, missingCritical };
+  return { applicable, evaluated, passed, failed, unknown, notApplicable, health: ratio(passed, evaluated),
+    coverage: ratio(evaluated, applicable), verified: ratio(passed, applicable), upper: ratio(passed + unknown, applicable), blockers, missingCritical };
 }
 
 export function score(data) {
   validate(data);
+  const rubric = rubricFor(data.rubricVersion);
   const instruction = preservation(data);
   const categories = [...new Set(rubric.criteria.map(c => c.category))];
   const resolved = new Set(data.after?.resolutions?.map(entry => entry.finding));
   const currentIds = new Set(data.after?.findings.map(f => f.id));
   const pending = data.after ? data.before.findings.filter(f => !resolved.has(f.id) && !currentIds.has(f.id)) : [];
-  const adaptive = data.rubricVersion === 3;
+  const adaptive = data.rubricVersion >= 3;
+  const v4 = data.rubricVersion === 4;
+  const atoms = v4 ? atomsFor(rubric.criteria) : null;
   function snapshot(phase, inherited = []) {
-    const checks = phase === data.after ? { ...phase.checks, [criterion]: {
+    const assessed = v4 ? evaluate(phase.diagnostics, rubric, data.mode, instruction, phase === data.after, data.focusedScope) : null;
+    const checks = v4 ? { ...assessed.checks, 'IN-04': assessed.atomic['IN-04.ledger'] } : phase === data.after ? { ...phase.checks, [criterion]: {
       status: instruction.status, evidence: instruction.evidence,
       limitation: 'Derived from the ledger and independent verification; see Instruction Preservation.',
       ...(adaptive && instruction.status === 'UNKNOWN' ? { reason: 'INSUFFICIENT_EVIDENCE' } : {}),
@@ -196,24 +257,56 @@ export function score(data) {
       status: 'NOT_APPLICABLE', evidence: [], limitation: 'No instruction restructuring in read-only audit.',
     } : { status: 'UNKNOWN', evidence: [], limitation: 'Baseline frozen; verify the candidate after repair.', reason: 'INSUFFICIENT_EVIDENCE' } }
       : phase.checks;
-    const overall = tally(rubric.criteria, checks);
+    const weights = atoms ?? rubric.criteria;
+    const outcomes = assessed?.atomic ?? checks;
+    const overall = tally(weights, outcomes);
     const critical = [...phase.findings, ...inherited].filter(f => f.severity === 'Critical').map(f => f.id);
     const value = overall.health;
     const missing = overall.missingCritical.filter(id => id !== criterion || phase === data.after || (!data.after && data.mode === 'Repair'));
-    const verdict = critical.length || overall.blockers.length ? 'Blocked by critical failures'
+    const verdict = v4 ? critical.length || overall.blockers.length ? 'BLOCKED'
+      : missing.length ? 'CRITICAL_EVIDENCE_INCOMPLETE'
+        : overall.unknown > 0 ? 'PARTIALLY_VERIFIED' : overall.failed > 0 ? 'NEEDS_IMPROVEMENT' : 'VERIFIED_WITHIN_SCOPE'
+      : critical.length || overall.blockers.length ? 'Blocked by critical failures'
       : missing.length ? 'Critical evidence incomplete'
         : value === null ? 'Observed health unavailable'
           : value >= 90 ? 'Excellent observed health' : value >= 75 ? 'Healthy, with improvements available'
             : value >= 60 ? 'Needs improvement' : value >= 40 ? 'Significant issues' : 'Poor observed health';
-    const incomplete = adaptive && Object.values(checks).some(check => check.reason === 'CHECK_NOT_EXECUTED');
-    return { overall, critical, verdict: incomplete && !critical.length && !overall.blockers.length
+    const incomplete = adaptive && Object.values(outcomes).some(check => check.reason === 'CHECK_NOT_EXECUTED');
+    return { overall, critical, ...assessed, verdict: !v4 && incomplete && !critical.length && !overall.blockers.length
       ? 'Diagnostic execution incomplete' : verdict, checks, missing, incomplete,
       dimensions: Object.fromEntries(categories.map(category =>
-        [category, tally(rubric.criteria.filter(c => c.category === category), checks)])),
+        [category, tally(weights.filter(c => c.category === category), outcomes)])),
       artifacts: Object.fromEntries(phase.files.map(file =>
         [file.path, tally(rubric.criteria.filter(c => Object.hasOwn(file.checks ?? {}, c.id)), file.checks ?? {})])) };
   }
   const before = snapshot(data.before), after = data.after ? snapshot(data.after, pending) : null;
+  if (v4) {
+    const basis = data.before.diagnostics.comparisonBasis;
+    const comparable = after && !!basis && basis === data.after.diagnostics.comparisonBasis
+      && (data.demo || (data.runtime.version && data.runtime.model && data.runtime.harness !== 'Unknown'));
+    const common = comparable ? atoms.filter(a => {
+      const b = before.atomic[a.id], n = after.atomic[a.id];
+      return known(b.status) && known(n.status) && b.applicability === n.applicability
+        && b.provenance === n.provenance && b.observedMethod === n.observedMethod && b.basis && b.basis === n.basis;
+    }) : [];
+    const commonWeight = common.reduce((sum, a) => sum + a.weight, 0);
+    const old = tally(common, before.atomic), next = tally(common, after?.atomic ?? {});
+    const excluded = state => state.status === 'NOT_APPLICABLE';
+    const applicabilityChanges = after ? atoms.filter(a => before.atomic[a.id].applicability !== after.atomic[a.id].applicability).map(a => a.id) : [];
+    const frozen = after ? atoms.filter(a => !excluded(before.atomic[a.id])) : [];
+    const frozenAfter = after ? tally(frozen, Object.fromEntries(frozen.filter(a => !excluded(after.atomic[a.id])).map(a => [a.id, after.atomic[a.id]]))) : null;
+    const relative = (a,b) => a > 0 && b !== null && b !== undefined ? (a-b)/a : null;
+    const p = before.measurements.performance, q = after?.measurements.performance;
+    return { before, after, instruction, applicabilityChanges, frozenAfter, commonWeight, comparableBefore: old.health, comparableAfter: next.health,
+      commonCoverage: ratio(commonWeight, before.overall.applicable), comparisonEstablished: !!comparable,
+      pendingFindings: pending.map(f => f.id), delta: commonWeight ? next.health - old.health : null,
+      coverageDelta: comparable && !applicabilityChanges.length && before.overall.coverage !== null && after.overall.coverage !== null
+        ? after.overall.coverage - before.overall.coverage : null,
+      performanceChange: comparable && common.some(a => a.id === 'CE-03.telemetry') && p && q ? {
+        cost: relative(p.costPerSuccessMicrounits, q.costPerSuccessMicrounits), tokens: relative(p.tokensPerSuccess, q.tokensPerSuccess),
+        latency: relative(p.medianLatencyMs, q.medianLatencyMs),
+      } : null };
+  }
   const common = data.after ? rubric.criteria.filter(c => known(data.before.checks[c.id]?.status) && known(data.after.checks[c.id]?.status)) : [];
   const applicabilityChanges = adaptive && after ? rubric.criteria.filter(c =>
     (before.checks[c.id].status === 'NOT_APPLICABLE') !== (after.checks[c.id].status === 'NOT_APPLICABLE')).map(c => c.id) : [];
@@ -224,6 +317,14 @@ export function score(data) {
     delta: common.length ? tally(common, data.after.checks).health - tally(common, data.before.checks).health : null,
     coverageDelta: after && !applicabilityChanges.length && before.overall.coverage !== null && after.overall.coverage !== null
       ? after.overall.coverage - before.overall.coverage : null };
+}
+
+export function structuralProbe(finding, file, version) {
+  if (finding.kind !== 'Structural' || !file?.sha256) return null;
+  if (version !== 4) return { 'knowledge-links': 'CD-links', 'skill-metadata': 'CD-skill' }[finding.criterion] ?? null;
+  // A missing link can disappear from scan output just by deleting it. Closing it
+  // needs a targeted after observation, not a project-wide green link check.
+  return finding.criterion === 'SK-02' && file.validation?.status === 'PASS' ? 'CD-skill' : null;
 }
 
 if (import.meta.main) cli(() => {

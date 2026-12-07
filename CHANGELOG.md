@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — 2026-12-07
+
+- Context Doctor rubric v4 assesses ten dimensions with fixed weights and separates observed health, evidence coverage, verified health, and critical evidence gaps.
+- Reports distinguish structural checks from observed retrieval, continuity, behavior, and runtime measurements. Instruction preservation and approval gates still block unsafe repairs.
+- Historical v2 and v3 reports remain readable. Their scores are not comparable with v4.
+- Local checks and synthetic fixtures were verified. No fresh matched model trials or runtime savings are claimed.
+
 ## 0.5.2 — 2026-12-07
 
 - Minor fixes to Context Doctor's diagnostic flow: local checks register evidence automatically, optional absent features no longer count against coverage, and the report explains remaining gaps. Rubric v3 keeps the base weights and critical gates; historical v2 scores remain separate.

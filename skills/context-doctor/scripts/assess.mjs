@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { cli, digest, json, load } from './common.mjs';
-import { rubric, snapshotId, validate } from './score.mjs';
+import { rubric, rubricFor, snapshotId, structuralProbe, validate } from './score.mjs';
+import { evaluate } from './assessment-v4.mjs';
 import { collect, reconcile, verificationRows } from './diagnostics.mjs';
 import { scan } from './scan.mjs';
 
@@ -55,9 +56,9 @@ export function fromInventory(inventory) {
     behavior: { status: 'UNKNOWN', summary: 'No live model trials were run.' }, limitations: inventory.limitations });
 }
 
-export function adaptiveSnapshot(inventory, phase = 'before') {
+export function adaptiveSnapshot(inventory, phase = 'before', version = 4) {
   const snapshot = fromInventory(inventory);
-  const diagnostics = collect(inventory, rubric, phase);
+  const diagnostics = collect(inventory, rubricFor(version), phase);
   const passed = new Set(diagnostics.registry.filter(row => row.result === 'PASS').map(row => row.id));
   const findings = snapshot.findings.map(finding => ({ ...finding,
     criterion: finding.title === 'Invalid skill metadata' ? 'skill-metadata' : 'knowledge-links' }));
@@ -73,20 +74,26 @@ export function adaptiveSnapshot(inventory, phase = 'before') {
     }
     return Object.keys(checks).length ? { ...file, checks } : file;
   });
-  return reconcileSnapshot({ ...snapshot, files, findings, diagnostics, verification: [] }, 'Audit');
+  const ids = { 'knowledge-links': 'KI-01', 'skill-metadata': 'SK-02' };
+  if (version === 4) {
+    for (const f of findings) f.criterion = ids[f.criterion];
+    for (const f of files) if (f.checks) f.checks = Object.fromEntries(Object.entries(f.checks).map(([id,v]) => [ids[id],v]));
+  }
+  return reconcileSnapshot({ ...snapshot, files, findings, diagnostics, verification: [] }, 'Audit', version);
 }
 
-export function reconcileSnapshot(snapshot, mode) {
+export function reconcileSnapshot(snapshot, mode, version = 4, focusedScope) {
   const { diagnostics } = snapshot;
   const records = verificationRows(diagnostics.registry);
   const ids = new Set(records.map(row => row.id));
-  return seal({ ...snapshot, checks: reconcile(diagnostics, rubric, mode),
+  const definition = rubricFor(version);
+  return seal({ ...snapshot, checks: version === 4 ? evaluate(diagnostics, definition, mode, undefined, false, focusedScope).checks : reconcile(diagnostics, definition, mode),
     verification: [...snapshot.verification.filter(row => !ids.has(row.id)), ...records] });
 }
 
 export function sealAssessment(draft) {
-  const adaptive = draft.rubricVersion === 3;
-  const prepare = snapshot => adaptive ? reconcileSnapshot(snapshot, draft.mode) : seal(snapshot);
+  const adaptive = draft.rubricVersion >= 3;
+  const prepare = snapshot => adaptive ? reconcileSnapshot(snapshot, draft.mode, draft.rubricVersion, draft.focusedScope) : seal(snapshot);
   const before = prepare(draft.before);
   let after = draft.after ? prepare(draft.after) : null;
   if (adaptive && after) {
@@ -95,7 +102,7 @@ export function sealAssessment(draft) {
     const files = new Map(after.files.map(f => [f.path, f]));
     const records = new Map(after.diagnostics.registry.map(row => [row.id, row]));
     for (const f of before.findings) {
-      const check = f.kind === 'Structural' && { 'knowledge-links': 'CD-links', 'skill-metadata': 'CD-skill' }[f.criterion];
+      const check = structuralProbe(f, files.get(f.path), draft.rubricVersion);
       if (check && !currentIds.has(f.id) && files.get(f.path)?.sha256
         && records.get(check)?.result === 'PASS') {
         resolutions.set(f.id, { finding: f.id, verification: check });
@@ -125,7 +132,7 @@ if (import.meta.main) cli(() => {
     console.log(json(snapshot).trimEnd());
     return;
   }
-  console.log(json(validate({ schemaVersion: 3, rubricVersion: rubric.version, runId: values.run, project: values.project,
+  console.log(json(validate({ schemaVersion: rubric.version, rubricVersion: rubric.version, runId: values.run, project: values.project,
     scope: inventory.scope, mode: 'Audit', runtime: { harness: values.harness, evidence: values['runtime-evidence'] },
     methodology: 'Capability-aware local checks and registered observations; semantic and runtime conclusions require their own evidence.',
     before: snapshot })).trimEnd());

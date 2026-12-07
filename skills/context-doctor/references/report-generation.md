@@ -6,7 +6,7 @@ JSON inputs must be ordinary UTF-8 files up to 32 MiB. Narrow the scope or use m
 
 The report labels every timestamp UTC (+00:00), including file and Git timestamps. The original assessment uses ISO 8601 UTC timestamps; displayed Git times are normalized, not reported as the author's local time.
 
-Run `node "<skill>/scripts/assess.mjs" --root .` for the combined v3 workflow, or use the separate scanner and assessment commands below. Then complete and reconcile the [diagnostic registry](diagnostic-execution.md).
+Run `node "<skill>/scripts/assess.mjs" --root .` for the combined v4 workflow, or use the separate scanner and assessment commands below. Then complete and reconcile the [diagnostic registry](diagnostic-execution.md).
 
 From the project, replace `<skill>` with the installed path. Choose a new approved run directory first. These commands use POSIX redirection; in Windows PowerShell 5.1 pipe JSON stdout to `Set-Content -Encoding UTF8` (the CLI accepts its BOM). Check exit status before moving to the next command.
 
@@ -27,4 +27,4 @@ Reuse a finding's ID when it persists. To close one, add an entry to `after.reso
 
 Keep `report.html`, `assessment.json`, `inventory-before.json` and, for actual repairs only, `inventory-after.json` and `changes.json` under `.arcforge/context-doctor/reports/<run-id>/` or another approved path. The report renderer uses an exclusive create and will not overwrite. The other artifacts are the caller's responsibility. Keep them private and gitignored by default. Review all authored prose, paths, change records and diffs for privacy before saving; rendering escapes strings and applies pattern redaction as a secondary safeguard. Never include raw settings, backup bytes, or trial transcripts. Open the HTML, inspect critical verdicts and empty/unknown states, and give the user its full absolute path in the final response.
 
-For preservation reports, freeze `before.instructionBaseline` before edits and use `--phase after` for the after snapshot. Keep v2 assessments historical; do not relabel them as v3.
+For preservation reports, freeze `before.instructionBaseline` before edits and use `--phase after` for the after snapshot. Keep historical assessments in their original version. For an expressly focused request, record `focusedScope.authority` and each out-of-scope atomic ID and reason in `focusedScope.excluded`. A path filter alone does not prove criterion exclusions.

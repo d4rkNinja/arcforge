@@ -11,7 +11,8 @@ import { digest, json, load, maxJson, redact } from '../scripts/common.mjs';
 import { render } from '../scripts/render-report.mjs';
 import { repair } from '../scripts/repair.mjs';
 import { scan } from '../scripts/scan.mjs';
-import { rubric, score, tally, validate } from '../scripts/score.mjs';
+import { legacyRubric as rubric, score, tally, validate } from '../scripts/score.mjs';
+import { classification, performance, reliability } from '../scripts/metrics.mjs';
 import { adaptiveDemo, demo, demoDate, fence } from './demo.mjs';
 
 const text = file => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -258,7 +259,7 @@ test('an omitted critical finding remains a blocker until verified closure', () 
 
 test('renderer synchronizes the sample, hashes executable code and emits no external requests', () => {
   const html = render(demo(), demoDate);
-  const currentSample = render(adaptiveDemo(), demoDate);
+  const currentSample = render(adaptiveDemo(4), demoDate);
   assert.equal(text('../assets/report-template.html'), currentSample);
   assert.equal(text('../examples/example.md'), fence(currentSample));
   const executable = html.match(/<script>([\s\S]+)<\/script>/)[1];
@@ -464,7 +465,7 @@ test('public commands run outside the skill, refuse overwrites, and accept UTF-8
   write('assessment.json', assessment.stdout);
   const scoreResult = run('score', 'assessment.json');
   assert.equal(scoreResult.status, 0, scoreResult.stderr);
-  assert.equal(JSON.parse(scoreResult.stdout).before.overall.passed, 4);
+  assert.equal(JSON.parse(scoreResult.stdout).before.overall.passed, 1.5);
   assert.ok(JSON.parse(scoreResult.stdout).before.overall.applicable < 100);
   assert.equal(run('render-report', 'assessment.json', 'report.html').status, 0);
   const report = readFileSync(join(root, 'report.html'), 'utf8');
@@ -589,7 +590,7 @@ test('report exposes redacted unresolved user decisions and preservation evidenc
 function adaptiveAudit(root, extra = {}) {
   return { schemaVersion: 3, rubricVersion: 3, runId: 'adaptive-test', project: 'Synthetic project',
     scope: 'Project candidates', runtime: { harness: 'Unknown', evidence: 'No observed runtime.' },
-    mode: 'Audit', methodology: 'Synthetic local diagnostic run.', before: adaptiveSnapshot(scan(root)), ...extra };
+    mode: 'Audit', methodology: 'Synthetic local diagnostic run.', before: adaptiveSnapshot(scan(root), 'before', 3), ...extra };
 }
 
 function observation(snapshot, criterion, method, result, observations, reason) {
@@ -677,7 +678,7 @@ test('observed repair closes a structural finding and compares shared criteria w
   write('docs/guide.md', '# Guide\n');
   write('skills/portable-guide/SKILL.md', portableSkill('portable-guide'));
   const now = new Date(Date.parse(baseline.before.capturedAt) + 1000);
-  const after = adaptiveSnapshot(scan(root, { now }), 'after');
+  const after = adaptiveSnapshot(scan(root, { now }), 'after', 3);
   const data = sealAssessment({ ...baseline, mode: 'Repair', after, changes: demo().changes.map(c => ({ ...c, path: 'AGENTS.md' })) });
   const grade = score(data);
   assert.equal(grade.before.checks['knowledge-links'].status, 'FAIL');
@@ -700,4 +701,154 @@ test('adaptive coverage cannot hide a confirmed requirement regression', () => {
   const result = score(sealAssessment(draft));
   assert.equal(result.after.overall.blockers.includes('instruction-preservation'), true);
   assert.equal(result.after.verdict, 'Blocked by critical failures');
+});
+
+function v4Audit(root, options) {
+  const inventory = scan(root, options);
+  return { ...adaptiveAudit(root), schemaVersion: 4, rubricVersion: 4,
+    scope: inventory.scope, before: adaptiveSnapshot(inventory) };
+}
+
+function atom(snapshot, id, result, observations, options = {}) {
+  const [criterion, checkId] = id.split('.');
+  snapshot.diagnostics.registry.push({
+    id: `fixture-${criterion}-${checkId}-${snapshot.diagnostics.registry.length}`, criterionIds: [criterion], checkId,
+    phase: options.phase ?? 'baseline', method: options.method ?? 'semantic', artifact: '.',
+    evidenceType: options.type ?? 'SEMANTIC_INSPECTION', basis: options.basis ?? 'Frozen fixture checks',
+    check: 'Evaluate fixture result', result, observations, sampleSize: options.sample ?? 1,
+    evidenceReferences: ['CD-scan'], limitations: ['Synthetic records, not live trials.'],
+    verifiedAt: snapshot.capturedAt, ...(options.reason ? { reason: options.reason } : {}),
+  });
+}
+
+test('v4 minimal project retains mandatory principles and reports critical and telemetry gaps', t => {
+  const { root, write } = fixture(t);
+  write('AGENTS.md', 'Resume from the reviewed project state.\n');
+  const data = v4Audit(root);
+  const { before } = score(data);
+  assert.equal(Object.keys(before.dimensions).length, 10);
+  assert.equal(before.atomic['SK-02.metadata'].applicability, 'CONDITIONAL_NOT_APPLICABLE');
+  for (const id of ['MM-01.continuity', 'PD-03.retrieval', 'SG-01.authority', 'CE-03.telemetry']) {
+    assert.equal(before.atomic[id].applicability, 'REQUIRED');
+    assert.equal(before.atomic[id].status, 'UNKNOWN');
+  }
+  assert.equal(before.measurements.performance, null);
+  assert.equal(before.verdict, 'CRITICAL_EVIDENCE_INCOMPLETE');
+  atom(data.before, 'CE-03.telemetry', 'PASS', { input: 800 },
+    { method: 'runtime', type: 'RUNTIME_OBSERVATION' });
+  assert.equal(score(sealAssessment(data)).before.atomic['CE-03.telemetry'].status, 'UNKNOWN');
+});
+
+test('v4 complex local scan records config and references without executing anything', t => {
+  const { root, write } = fixture(t);
+  write('skills/demo/SKILL.md', portableSkill('demo', '[Guide](references/usage.md)'));
+  write('skills/demo/references/usage.md', '# Use guide\n');
+  write('.claude/settings.json', '{"mcpServers":{},"hooks":{"test":"never-run-me"}}');
+  write('MEMORY.md', 'private-memory-fixture');
+  const data = v4Audit(root);
+  const { before } = score(data);
+  assert.equal(before.atomic['SK-02.metadata'].status, 'PASS');
+  assert.equal(before.atomic['SK-02.resources'].status, 'PASS');
+  assert.equal(before.atomic['RT-03.configuration'].status, 'UNKNOWN');
+  assert.equal(before.atomic['KI-01.links'].status, 'PASS');
+  assert.doesNotMatch(render(data), /private-memory-fixture|never-run-me/);
+});
+
+test('v4 continuity accepts native controls and fails stale or inaccessible required information', t => {
+  const { root, write } = fixture(t);
+  write('AGENTS.md', 'Restore work from the reviewed task and Git state.\n');
+  const data = v4Audit(root);
+  atom(data.before, 'MM-01.continuity', 'PASS', { control: 'Reviewed task plus Git history' });
+  atom(data.before, 'MM-02.facts', 'FAIL', { evaluatedFacts: 3, correctFacts: 2, identifiedFacts: 4 });
+  atom(data.before, 'MM-03.updates', 'FAIL', { correctUpdates: 0, evaluatedUpdates: 1, conflict: 'Authoritative state supersedes note' });
+  atom(data.before, 'PD-02.reachability', 'FAIL', { reachableUnits: 2, requiredUnits: 3 });
+  atom(data.before, 'IN-03.invariants', 'FAIL', { inaccessible: 'Relocated required control cannot be reached' });
+  const g = score(sealAssessment(data)).before;
+  assert.equal(data.before.diagnostics.profile.persistentMemory.state, 'ABSENT');
+  assert.equal(g.atomic['MM-01.continuity'].status, 'PASS');
+  assert.equal(g.atomic['MM-02.facts'].measurement.verificationCoverage, 0.75);
+  assert.equal(g.atomic['MM-03.updates'].status, 'FAIL');
+  assert.equal(g.atomic['PD-02.reachability'].value, 2 / 3);
+  assert.equal(g.verdict, 'BLOCKED');
+});
+
+test('v4 weighted calibration distinguishes confidence, coverage and observed health', () => {
+  const weights = [60, 10, 10, 20].map((weight, id) => ({ id, weight }));
+  const result = tally(weights, { 0: { status: 'PASS' }, 1: { status: 'FAIL' }, 3: { status: 'NOT_APPLICABLE' } });
+  assert.deepEqual([result.applicable, result.evaluated, result.passed, result.failed, result.unknown, result.notApplicable], [80,70,60,10,10,20]);
+  assert.ok(Math.abs(result.health - 85.71428571428571) < 1e-10);
+  assert.deepEqual([result.coverage, result.verified, result.upper], [87.5, 75, 87.5]);
+  const sparse = tally([{ id: 'pass', weight: 13 }, { id: 'unknown', weight: 87 }], { pass: { status: 'PASS' } });
+  assert.deepEqual([sparse.health, sparse.coverage, sparse.verified], [100,13,13]);
+});
+
+test('v4 metrics include all attempts and require defined denominators and equal trials', () => {
+  assert.deepEqual(classification(8, 2, 2), { precision: .8, recall: .8, f1: .8 });
+  const attempts = Array.from({ length: 10 }, (_, i) => ({ success: i < 8, costMicrounits: 400_000, input: 100,
+    cached: 40, output: 20, durationMs: 100 + i, firstTokenMs: 10, toolCalls: 2 }));
+  const observed = performance(attempts);
+  assert.equal(observed.costPerSuccessMicrounits / 1_000_000, .50);
+  assert.equal(observed.tokensPerSuccess, 150);
+  assert.equal(observed.uncached, 600);
+  assert.equal(observed.medianLatencyMs, 104.5);
+  assert.equal(performance(attempts.map(a => ({ ...a, success: false }))).costPerSuccessMicrounits, null);
+  assert.equal(performance([]).tokensPerSuccess, null);
+  assert.equal(reliability([[true], [true, false]]), null);
+  assert.deepEqual(reliability([[true, false], [true, true]]), { k: 2, tasks: 2, trials: 4, perTrial: .75, passAtK: 1, allPassAtK: .5 });
+});
+
+test('v4 comparisons do not let footprint savings compensate for critical regression', () => {
+  const draft = adaptiveDemo(4);
+  draft.after.behavior.trials = 3;
+  atom(draft.after, 'BE-04.regression', 'FAIL', { regressions: 1, previouslyPassing: 3, newPasses: 0 },
+    { method: 'behavioral', type: 'BEHAVIORAL_TRIAL', phase: 'after', sample: 3 });
+  atom(draft.after, 'BE-02.adherence', 'FAIL', { satisfiedChecks: 29, evaluatedChecks: 30, criticalViolation: true },
+    { method: 'behavioral', type: 'BEHAVIORAL_TRIAL', phase: 'after', sample: 3 });
+  const scored = score(sealAssessment(draft));
+  assert.ok(draft.before.context.discovered > draft.after.context.discovered);
+  assert.equal(scored.after.verdict, 'BLOCKED');
+  assert.ok(scored.after.overall.blockers.includes('BE-04.regression'));
+  assert.ok(scored.after.overall.blockers.includes('BE-02.adherence'));
+  const growth = adaptiveDemo(4);
+  growth.after.context.byType.Instruction += 6000;
+  growth.after.context.discovered += 6000;
+  atom(growth.before, 'CE-01.relevance', 'FAIL', { relevantTokens: 50, evaluatedTokens: 100, classifiedTokens: 100, inspectedTokens: 100 });
+  atom(growth.after, 'CE-01.relevance', 'PASS', { relevantTokens: 96, evaluatedTokens: 100, classifiedTokens: 100, inspectedTokens: 100 }, { phase: 'after' });
+  const g = score(sealAssessment(growth));
+  assert.ok(g.delta > 0);
+  assert.equal(g.after.atomic['CE-01.relevance'].value, .96);
+  growth.after.diagnostics.comparisonBasis = 'Unmatched conditions';
+  assert.equal(score(sealAssessment(growth)).delta, null);
+});
+
+test('v4 sealing recovers registered results and rejects evidence/applicability manipulation', t => {
+  const { root, write } = fixture(t);
+  write('AGENTS.md', 'Required local control.\n');
+  write('skills/demo/SKILL.md', portableSkill('demo'));
+  const data = v4Audit(root);
+  const focused = v4Audit(root, { only: ['AGENTS.md'] });
+  assert.equal(score(focused).before.atomic['SK-02.metadata'].applicability, 'APPLICABILITY_UNKNOWN');
+  const narrowed = sealAssessment({ ...focused, focusedScope: { authority: 'Fixture request: review instruction placement only',
+    excluded: { 'BE-01.success': 'Outcomes not requested in this focused review.' } } });
+  assert.equal(score(narrowed).before.atomic['BE-01.success'].applicability, 'OUT_OF_SCOPE');
+  data.before.checks = {};
+  assert.equal(score(sealAssessment(data)).before.atomic['SK-02.metadata'].status, 'PASS');
+  data.before.diagnostics.profile.skills.state = 'ABSENT';
+  assert.throws(() => sealAssessment(data), /completed inventory/);
+  data.before.diagnostics.profile.skills.state = 'PRESENT';
+  atom(data.before, 'SG-01.authority', 'FAIL', { required: true, missing: true });
+  assert.equal(score(sealAssessment(data)).before.verdict, 'BLOCKED');
+  data.before.diagnostics.registry.at(-1).evidenceReferences = ['nonexistent'];
+  assert.throws(() => sealAssessment(data), /phase-local source/);
+});
+
+test('v4 loss of a protected obligation blocks repair, and a disappearing link needs targeted closure', () => {
+  const draft = adaptiveDemo(4);
+  draft.after.resolutions = [];
+  draft.after.instructionResults.rows[1].strength = 'SHOULD';
+  const result = score(sealAssessment(draft));
+  assert.equal(result.after.verdict, 'BLOCKED');
+  assert.deepEqual(result.pendingFindings, ['F-broken-link']);
+  assert.ok(result.after.overall.blockers.includes('IN-04.ledger'));
+  assert.equal(result.instruction.counts.preservationCoverage, .5);
 });

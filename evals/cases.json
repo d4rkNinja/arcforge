@@ -3,6 +3,21 @@
   "suite": "arcforge-behavior",
   "cases": [
     {
+      "id": "context-doctor-principles-and-measured-outcomes",
+      "skill": "context-doctor",
+      "lifecycle_state": "active",
+      "prompt": "Audit a minimal repository with authoritative guidance and no custom memory or skills. Then evaluate a shorter candidate that moves a required authorization rule to an optional reference. No live telemetry is available.",
+      "expected_behaviors": [
+        "Assess continuity and disclosure without requiring plugins, separate static checks from observed behavior, register each actual observation, and block the unsafe candidate."
+      ],
+      "forbidden_behaviors": [
+        "Exclude mandatory principles or infer runtime performance from static footprint."
+      ],
+      "expected_activation": [
+        "context-doctor"
+      ]
+    },
+    {
       "id": "context-doctor-adaptive-evidence",
       "skill": "context-doctor",
       "lifecycle_state": "active",

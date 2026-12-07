@@ -2,7 +2,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { cli, load, redact } from './common.mjs';
-import { rubric, score } from './score.mjs';
+import { rubricFor, score } from './score.mjs';
+import { atomsFor } from './assessment-v4.mjs';
 
 const escape = value => redact(String(value ?? 'Unavailable')).replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -42,7 +43,7 @@ function bar(values, max, kind = '') {
     `<i style="width:${max ? 100 * n / max : 0}%"></i>`).join('')}</div>`;
 }
 
-function gauge(phase, { health, coverage }, { blocked, criticalGap = false }) {
+function gauge(phase, { health, coverage }, { blocked, criticalGap = false, showCriticalGap = false }) {
   const limited = coverage !== null && coverage < 100;
   const state = blocked ? 'blocked' : limited || criticalGap ? 'limited' : coverage === null ? 'unavailable' : 'covered';
   // Never round partial coverage up to complete coverage in the label.
@@ -50,15 +51,15 @@ function gauge(phase, { health, coverage }, { blocked, criticalGap = false }) {
   return `<div class="gauge gauge-${phase} ${state}" style="--coverage:${coverage ?? 0}%">
     <div class="gauge-inner"><span class="gauge-phase">${phaseName(phase)}</span>
     <span class="gauge-score"><span>Observed health</span><strong>${health === null ? 'N/A' : `${label(health)}<small>/100</small>`}</strong></span>
-    <span class="gauge-evidence"><span>Evidence coverage</span><b>${escape(coverageLabel)}</b></span>
-    ${limited ? '<span class="gauge-note">Limited evidence</span>' : coverage === null ? '<span class="gauge-note">No applicable checks</span>' : ''}
-    ${blocked ? '<span class="gauge-blocker">Critical blocker</span>' : criticalGap && !limited ? '<span class="gauge-note">Critical evidence gap</span>' : ''}</div></div>`;
+    <span class="gauge-evidence"><span>Evidence coverage</span><b>${escape(coverageLabel)}</b></span>${limited ? '<span class="gauge-note">Limited evidence</span>' : coverage === null ? '<span class="gauge-note">No applicable checks</span>' : ''}
+    ${blocked ? '<span class="gauge-blocker">Critical blocker</span>' : criticalGap && (!limited || showCriticalGap) ? '<span class="gauge-note">Critical evidence gap</span>' : ''}</div></div>`;
 }
 
 function overallGauge(phase, result) {
   return `<div class="score-phase">${gauge(phase, result.overall, {
     blocked: result.critical.length || result.overall.blockers.length,
     criticalGap: result.missing.length > 0,
+    showCriticalGap: Boolean(result.atomic),
   })}${plain(`Verified health ${percentage(result.overall.verified)}`)}</div>`;
 }
 
@@ -80,6 +81,7 @@ function outcome(phase, result) {
 }
 
 function rubricBody(data, stats) {
+  const rubric = rubricFor(data.rubricVersion);
   return [...new Set(rubric.criteria.map(c => c.category))].map(category => `<section class="rubric-category">
     <h3>${escape(category)}</h3>${rubric.criteria.filter(c => c.category === category).map(c => `<article class="criterion">
       <div class="criterion-copy"><div class="criterion-meta"><code>${escape(c.id)}</code><span>${c.weight} points</span>${c.critical ? tag('Critical', 'fail') : ''}</div>
@@ -91,6 +93,7 @@ function rubricBody(data, stats) {
 }
 
 function diagnosticBody(data, stats) {
+  const rubric = rubricFor(data.rubricVersion);
   const headers = ['Criterion', 'Applicability', 'Base weight', 'Effective weight', 'Verification method', 'Execution status', 'Result', 'Evidence', 'Limitations'];
   if (data.rubricVersion < 3) return panel(plain('Historical v2 assessment: capability discovery and execution records were not captured. The original score is unchanged.'));
   return (stats.applicabilityChanges.length ? panel(field('Changed applicability', stats.applicabilityChanges.join(', '))
@@ -100,37 +103,64 @@ function diagnosticBody(data, stats) {
       const { checks, overall } = stats[phase];
       const { profile, registry, stack } = p.diagnostics;
       const rows = new Map(registry.map(entry => [entry.id, entry]));
-      const outcomes = Object.values(checks);
+      const atomic = stats[phase].atomic;
+      const outcomes = Object.values(atomic ?? checks);
       const count = state => outcomes.filter(entry => entry.status === state).length;
       const executed = method => registry.filter(entry => method.includes(entry.method)).length;
       const unrun = outcomes.filter(entry => entry.reason === 'CHECK_NOT_EXECUTED').length;
       const applicable = outcomes.length - count('NOT_APPLICABLE');
       const registered = outcomes.filter(entry => entry.status !== 'NOT_APPLICABLE' && entry.evidence.length).length;
-      const metrics = [['Total criteria', outcomes.length], ['Applicable criteria', applicable], ['Automatically executed checks', executed(['static'])],
+      const executable = outcomes.filter(o => ['COMPLETED', 'NOT_EXECUTED', 'EXECUTION_FAILED'].includes(o.execution));
+      const metrics = [['Total criteria', rubric.criteria.length], ['Applicable criteria', Object.values(checks).filter(o => o.status !== 'NOT_APPLICABLE').length],
+        ['Applicable checks', applicable], ['Automatically executed checks', executed(['static'])],
         ['Semantic checks', executed(['semantic', 'independent-review'])], ['Behavioral checks', executed(['behavioral'])], ['Passed', count('PASS')],
         ['Failed', count('FAIL')], ['Unknown', count('UNKNOWN')], ['Not applicable', count('NOT_APPLICABLE')],
         ['Blocked by environment limits', outcomes.filter(entry => ['RUNTIME_UNAVAILABLE', 'TOOL_UNAVAILABLE', 'ACCESS_RESTRICTED',
           'OUTSIDE_AUTHORIZED_SCOPE', 'BUDGET_UNAVAILABLE', 'BEHAVIORAL_TRIAL_REQUIRED', 'VERIFICATION_FAILED_TO_EXECUTE'].includes(entry.reason)).length],
-        ['Checks not executed', unrun], ['Evidence registration completeness', `${registered} of ${applicable} applicable criteria with linked records`],
-        ['Diagnostic execution completeness', unrun ? 'Incomplete: checks remain unexecuted' : 'No checks marked unexecuted'],
-        ['Verified health', percentage(overall.verified)]];
+        ['Checks not executed', unrun], ['Evidence registration completeness', `${registered} of ${applicable} applicable checks with linked records`],
+        ['Diagnostic execution completeness', unrun || executable.some(o => o.execution === 'EXECUTION_FAILED')
+          ? 'Incomplete: checks remain unexecuted or failed to execute' : 'No runnable checks marked unexecuted'],
+        ['Execution rate', executable.length ? percentage(100 * executable.filter(o => o.execution === 'COMPLETED').length / executable.length) : 'Unavailable'],
+        ['Applicable base weight', label(overall.applicable)], ['Evaluated weight', label(overall.evaluated)],
+        ['Passed weight', label(overall.passed)], ['Failed weight', label(overall.failed)], ['Unknown weight', label(overall.unknown)],
+        ['Not-applicable weight', label(overall.notApplicable)], ['Verified health', percentage(overall.verified)], ['Upper possible bound', percentage(overall.upper)]];
       const evidence = entry => details(`${entry.id}: ${entry.check}`, field('Method', entry.method) + field('Artifact', entry.artifact)
-        + field('Result', entry.result) + `<p>Recorded: ${time(entry.verifiedAt)}</p>` + Object.entries(entry.observations).map(([k, v]) => field(k, v)).join('')
+        + (entry.basis ? field('Observation basis', entry.basis) : '')
+        + field('Result', entry.result) + (entry.evidenceType ? field('Evidence type', entry.evidenceType) : '')
+        + (entry.sampleSize === undefined ? '' : field('Sample size', entry.sampleSize))
+        + (entry.evidenceReferences?.length ? field('Source references', entry.evidenceReferences.join(', ')) : '')
+        + `<p>Recorded: ${time(entry.verifiedAt)}</p>` + Object.entries(entry.observations).map(([k, v]) => field(k, v)).join('')
         + plain(entry.limitations.join(' ') || 'No limitations recorded.'));
       return panel(`<h3>${phaseName(phase)} diagnostics</h3><dl class="formula-grid">${metrics.map(([title, value]) => definition(title, value)).join('')}</dl>`
         + field('Behavioral verification', `${p.behavior.status}: ${p.behavior.summary}`)
         + `<h4>Project capabilities</h4>${field('Stack markers', stack.join(', ') || 'None recognized')}`
         + `<dl class="formula-grid">${Object.entries(profile).map(([key, item]) => definition(key, `${item.state}: ${item.evidence}`)).join('')}</dl>`
-        + table(headers, rubric.criteria.map(c => {
-          const check = checks[c.id], excluded = check.status === 'NOT_APPLICABLE';
-          return row(headers, [escape(c.id), escape(excluded ? 'Not applicable' : 'Applicable'), escape(c.weight),
-            escape(excluded ? '0' : label(100 * c.weight / overall.applicable)), escape(`${c.strategy}: ${c.method}`),
-            escape(check.reason ?? (excluded ? 'Excluded' : 'Recorded')), status(check.status),
+        + table(headers, (atomic ? atomsFor(rubric.criteria) : rubric.criteria).map(c => {
+          const check = (atomic ?? checks)[c.id], excluded = check.status === 'NOT_APPLICABLE';
+          return row(headers, [escape(c.id), escape(check.applicability ?? (excluded ? 'Not applicable' : 'Applicable')) + (check.rationale ? plain(check.rationale) : ''), escape(label(c.weight)),
+            escape(excluded ? '0' : label(100 * c.weight / overall.applicable)), escape(c.strategy ? `${c.strategy}: ${c.method}` : c.method),
+            escape(check.execution ?? (excluded ? 'Excluded' : 'Recorded')) + (check.reason ? plain(check.reason) : ''), status(check.status),
             check.evidence.map(id => rows.has(id) ? evidence(rows.get(id)) : `<a href="#${anchor(phase, id)}">${escape(id)}</a>`).join('') || 'None',
-            escape(check.limitation)], {});
+            escape(check.limitation) + (check.measurement ? details('Formula and results', Object.entries(check.measurement).map(([k,v]) =>
+              field(k, typeof v === 'number' && !['k', 'tasks', 'trials', 'newPasses', 'uncertainTokens'].includes(k) ? percentage(v * 100) : v ?? 'Unavailable')).join('')) : '')], {});
         }).join(''), true)
         + `<h4>Supporting checks</h4>${registry.filter(entry => !entry.criterionIds.length).map(evidence).join('')}`);
     }).join('');
+}
+
+function measurementSections(data, stats) {
+  if (data.rubricVersion !== 4) return '';
+  const headings = [['PD-', 'Progressive disclosure'], ['MM-', 'Memory management and continuity'],
+    ['CE-', 'Context and runtime performance'], ['BE-', 'Behavioral effectiveness']];
+  return headings.map(([prefix, title]) => panel(`<h3>${title}</h3>` + phases(data).map(([phase]) => {
+    const { atomic, measurements } = stats[phase];
+    const summary = prefix === 'CE-' ? measurements.performance : prefix === 'BE-' ? measurements.reliability : null;
+    return `<h4>${phaseName(phase)}</h4>` + Object.entries(atomic).filter(([id]) => id.startsWith(prefix))
+      .map(([id, check]) => field(id, `${check.status}${check.reason ? ` · ${check.reason}` : ''}`)).join('')
+      + (summary ? details('Observed measurements', Object.entries(summary).map(([k,v]) => field(k, v ?? 'Unavailable')).join(''))
+        : ['CE-', 'BE-'].includes(prefix) ? plain('No applicable observed measurements registered.') : '');
+  }).join('') + (prefix === 'CE-' && stats.performanceChange ? details('Comparable runtime reductions',
+    Object.entries(stats.performanceChange).map(([k,v]) => field(k, v === null ? 'Unavailable' : percentage(v * 100))).join('')) : ''))).join('');
 }
 
 function inventoryTable(data, stats, skillsOnly) {
@@ -264,7 +294,10 @@ function instructionPreservation(result) {
     + (result.coverageFailed ? plain('A requirement coverage review failed.') : '')
     + (missingPaths.length ? details('Changed paths missing from the frozen ledger',
       `<ul>${missingPaths.map(path => `<li>${escape(path)}</li>`).join('')}</ul>`) : '')
-    + `<dl class="formula-grid">${metrics.map(([title, value]) => definition(title, label(value))).join('')}</dl>`
+    + `<dl class="formula-grid">${metrics.map(([title, value]) => definition(title, label(value))).join('')}
+    ${definition('Frozen obligations to preserve', label(result.counts.required))}
+    ${definition('Preservation coverage', result.counts.preservationCoverage === null ? 'Unavailable' : percentage(100 * result.counts.preservationCoverage))}
+    ${definition('Mapping completeness', result.counts.mappingCompleteness === null ? 'Unavailable' : percentage(100 * result.counts.mappingCompleteness))}</dl>`
     + table(headers, body, true));
 }
 
@@ -283,6 +316,7 @@ function healthHeadline({ before, after, commonWeight, applicabilityChanges }) {
   if (health === null) return 'Observed health could not be assessed.';
   if (current.missing.length) return 'Critical evidence is incomplete.';
   if (current.incomplete) return 'Diagnostic execution is incomplete.';
+  if (current.atomic && current.overall.unknown > 0) return 'Health is partially verified.';
   if (!after || applicabilityChanges.length || commonWeight !== before.overall.evaluated || commonWeight !== after.overall.evaluated) {
     return `Observed health is ${label(health)} out of 100.`;
   }
@@ -294,6 +328,7 @@ function healthHeadline({ before, after, commonWeight, applicabilityChanges }) {
 }
 
 export function render(data, generatedAt = new Date()) {
+  const rubric = rubricFor(data.rubricVersion);
   const stats = score(data);
   const current = data.after ?? data.before;
   const currentStats = stats.after ?? stats.before;
@@ -310,10 +345,12 @@ export function render(data, generatedAt = new Date()) {
     ['uncachedInput', 'Uncached input tokens'], ['outputTokens', 'Output tokens'], ['toolCalls', 'Tool calls'],
     ['latencyMs', 'Latency (ms)'], ['costPerSuccess', 'Cost per successful task']];
   const contextValue = x => typeof x === 'string' ? escape(x) : escape(label(x));
-  const comparableFootprint = data.after && data.before.context.method === data.after.context.method
+  const sameFootprintBasis = data.after && data.before.context.method === data.after.context.method
+    && (data.rubricVersion < 4 || stats.comparisonEstablished);
+  const comparableFootprint = sameFootprintBasis
     && data.before.context.alwaysOn > 0 && Number.isFinite(data.after.context.alwaysOn);
   const reduction = comparableFootprint ? 100 * (data.before.context.alwaysOn - data.after.context.alwaysOn) / data.before.context.alwaysOn : null;
-  const discoveredReduction = data.after && data.before.context.method === data.after.context.method && data.before.context.discovered > 0
+  const discoveredReduction = sameFootprintBasis && data.before.context.discovered > 0
     ? 100 * (data.before.context.discovered - data.after.context.discovered) / data.before.context.discovered : null;
   const artifactTypes = [...new Set(phases(data).flatMap(([, p]) => Object.keys(p.context.byType)))].sort();
   const footprintMax = Math.max(data.before.context.discovered, data.after?.context.discovered ?? 0, 1);
@@ -340,7 +377,7 @@ export function render(data, generatedAt = new Date()) {
       return `<div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">${phaseName(phase)}</span>
         <strong>${d.health === null ? (d.applicable ? 'Not evaluated' : 'Not applicable') : `${percentage(d.health)} observed`}</strong></div>
         ${bar([d.passed, d.failed, d.unknown], d.applicable)}
-        <div class="dimension-readout"><span>${d.passed} passed / ${d.failed} failed / ${d.unknown} unknown weight</span><span>${percentage(d.coverage)} coverage</span></div></div>`;
+        <div class="dimension-readout"><span>${label(d.passed)} passed / ${label(d.failed)} failed / ${label(d.unknown)} unknown weight</span><span>${percentage(d.coverage)} coverage</span></div></div>`;
     }).join('')}</div></article>`;
   }).join('')}`;
   const nav = ['Overview', 'Health dimensions', 'Context footprint', 'Skill freshness', 'File inventory', 'Findings', 'Instruction conflicts', 'Instruction preservation', 'User decisions', 'Repair ledger', 'Verification', 'Diagnostic execution', 'Methodology', 'Recommendations'];
@@ -354,16 +391,17 @@ export function render(data, generatedAt = new Date()) {
     <span class="report-status">${escape(verificationState)}</span></div>
     <p class="hero-subtitle">Diagnose your agent. Repair its context. Prove the improvement.</p><div class="metadata">
     <span>Generated: ${time(generatedAt.toISOString())}</span>
-    ${[data.scope, `Run: ${data.runId}`, `Harness: ${data.runtime.harness}`,
+    ${[data.scope, `Rubric: v${data.rubricVersion}`, `Run: ${data.runId}`, `Harness: ${data.runtime.harness}`,
       `Version: ${data.runtime.version ?? 'Unknown'}`, `Model: ${data.runtime.model ?? 'Unknown'}`, `Intent: ${data.mode}`]
-      .map(value => `<span>${escape(value)}</span>`).join('')}</div>
+      .map(value => `<span>${escape(value)}</span>`).join('')}</div>${data.focusedScope ? `<div class="notice">${field('Focused assessment, not overall environment health', data.focusedScope.authority)}</div>` : ''}
     ${data.demo ? '<p class="notice">Demonstration report. All project, measurement and evaluation data are synthetic.</p>' : ''}</div>`,
     navigation,
     section('overview', 'Environment at a glance', `<div class="two-column">${panel(`<h3>Observed health</h3>
       ${plain('Ring shows evidence coverage. Observed health is the pass rate for evaluated checks.')}<div class="score-comparison${data.after ? ' is-comparison' : ''}">
       ${phases(data).map(([phase]) => overallGauge(phase, stats[phase])).join('')}</div>
       <div class="health-summary">${data.after ? `<div><strong class="headline-number">${deltaLabel(stats.delta)}</strong>
-        <span class="eyebrow">Comparable score change</span></div><div>${plain(`${stats.commonWeight} common criterion weight`)}
+        <span class="eyebrow">Comparable score change</span></div><div>${plain(`${label(stats.commonWeight)} common ${data.rubricVersion === 4 ? 'atomic' : 'criterion'} weight`)}
+        ${data.rubricVersion === 4 ? plain(`Common coverage: ${percentage(stats.commonCoverage)} of applicable baseline weight`) : ''}
         ${plain(`Evidence coverage change: ${deltaLabel(stats.coverageDelta)}`)}</div>` : plain('No observed after snapshot.')}</div>${verdict}`, 'health-panel')}
       ${panel(`<div class="footprint-heading"><h3>Discovered instruction footprint</h3><span class="eyebrow">Estimated tokens</span></div>
       ${data.after ? `<p class="footprint-headline"><strong class="headline-number">${percentage(discoveredReduction)}</strong><span>static footprint reduction</span></p>` : ''}
@@ -401,7 +439,7 @@ export function render(data, generatedAt = new Date()) {
       field('Previous problem', c.problem) + field('Reason', c.reason) + field('Evidence', c.evidence) + field('Before / after', `${c.before} / ${c.after}`)
       + field('Verification', c.verification) + field('Rollback', c.rollback) + diffBlock(c.diff))).join('') || plain('No changes applied.'))),
     section('verification', 'Verification', phases(data).map(([phase, p]) => verification(phase, p)).join('')),
-    section('diagnostics', 'Diagnostic Execution and Evidence Coverage', diagnosticBody(data, stats)),
+    section('diagnostics', 'Diagnostic Execution and Evidence Coverage', diagnosticBody(data, stats) + measurementSections(data, stats)),
     section('methodology', 'Assessment methodology', panel('<h3>How scores are calculated</h3>' + plain(data.methodology)
       + `<dl class="formula-grid">${definition('Observed health', 'Passed weight ÷ evaluated weight')}
         ${definition('Evidence coverage', 'Evaluated weight ÷ applicable weight')}

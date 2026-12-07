@@ -133,7 +133,15 @@ export function preservation(data) {
     && !missingPaths.length && (paths.size > 0 || entries.length > 0);
   const status = failed.length || coverageFailed ? 'FAIL'
     : complete && entries.every(entry => entry.status === 'PASS') ? 'PASS' : 'UNKNOWN';
+  const approvedRemovals = entries.filter(e => e.status === 'PASS' && e.row?.action === 'REMOVE_WITH_APPROVAL');
+  const required = entries.filter(e => !approvedRemovals.includes(e));
+  const preserved = required.filter(e => e.status === 'PASS').length;
+  const mapped = required.filter(e => e.row?.destination && e.row?.activation && e.row?.activationKind !== 'UNKNOWN'
+    && afterFiles.has(e.row.destination)).length;
   return { status, entries, missingPaths, coverageFailed, complete: !!complete,
+    counts: { required: required.length, preserved, mapped, approvedRemovals: approvedRemovals.length,
+      preservationCoverage: required.length ? preserved / required.length : null,
+      mappingCompleteness: required.length ? mapped / required.length : null },
     evidence: [...new Set([results?.coverage, ...entries.flatMap(e => Object.values(e.row?.checks ?? {}))].filter(Boolean))].slice(0, 40),
     blockers: failed.length + Number(coverageFailed) };
 }

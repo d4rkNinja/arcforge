@@ -1,358 +1,1019 @@
 {
-  "version": 3,
+  "version": 4,
   "criteria": [
     {
-      "id": "runtime-identity",
+      "id": "RT-01",
+      "category": "Runtime discovery and compatibility",
+      "weight": 2,
+      "expected": "Actual active harness identity",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "identity",
+      "evidenceRequired": "RUNTIME_OBSERVATION",
+      "failure": "Authoritative session identity contradicts the assumed harness.",
+      "atoms": [
+        {
+          "id": "identity",
+          "weight": 2,
+          "method": "runtime",
+          "types": [
+            "RUNTIME_OBSERVATION"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RT-02",
       "category": "Runtime discovery and compatibility",
       "weight": 4,
-      "applicability": "Applies regardless of optional features.",
-      "expected": "Active harness and applicable configuration layers identified",
-      "evidenceRequired": "Local runtime identity and scope locator",
-      "method": "Inspect runtime metadata",
-      "severity": "Medium",
+      "expected": "Effective instruction loading and precedence",
       "critical": false,
-      "strategy": "runtime",
-      "capabilities": [],
+      "severity": "Medium",
       "mandatory": true,
-      "failure": "Effective local harness identity or configuration layer is contradicted."
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "loading, precedence",
+      "evidenceRequired": "RUNTIME_OBSERVATION, RUNTIME_OBSERVATION",
+      "failure": "Observed loading or override behavior violates the intended scope.",
+      "atoms": [
+        {
+          "id": "loading",
+          "weight": 2,
+          "method": "runtime",
+          "types": [
+            "RUNTIME_OBSERVATION"
+          ]
+        },
+        {
+          "id": "precedence",
+          "weight": 2,
+          "method": "runtime",
+          "types": [
+            "RUNTIME_OBSERVATION"
+          ]
+        }
+      ]
     },
     {
-      "id": "runtime-compatibility",
+      "id": "RT-03",
       "category": "Runtime discovery and compatibility",
-      "weight": 6,
-      "applicability": "Applies regardless of optional features.",
-      "expected": "Effective features and precedence match installed runtime",
-      "evidenceRequired": "Version-matched docs plus local precedence or feature observation",
-      "method": "Compare docs and runtime trace",
-      "severity": "Medium",
+      "weight": 4,
+      "expected": "Compatibility with installed or documented runtime",
       "critical": false,
-      "strategy": "runtime",
-      "capabilities": [],
+      "severity": "Medium",
       "mandatory": true,
-      "failure": "Observed features or precedence conflict with installed-version support."
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "configuration, compatibility",
+      "evidenceRequired": "DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION",
+      "failure": "Commands, conventions, metadata or settings are incompatible.",
+      "atoms": [
+        {
+          "id": "configuration",
+          "weight": 2,
+          "method": "static",
+          "types": [
+            "DETERMINISTIC_VALIDATION"
+          ]
+        },
+        {
+          "id": "compatibility",
+          "weight": 2,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
     },
     {
-      "id": "skill-metadata",
+      "id": "SK-01",
+      "category": "Skill activation and ownership",
+      "weight": 2,
+      "expected": "Appropriate strategy for reusable workflows",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "strategy",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "Project workflows lack necessary guidance or add needless infrastructure.",
+      "atoms": [
+        {
+          "id": "strategy",
+          "weight": 2,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SK-02",
+      "category": "Skill activation and ownership",
+      "weight": 2,
+      "expected": "Portable skill metadata and resources",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": false,
+      "conditional": "skills",
+      "applicability": "Custom skills are observed, required, or discovery is uncertain.",
+      "method": "metadata, resources, compatibility",
+      "evidenceRequired": "DETERMINISTIC_VALIDATION, DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION",
+      "failure": "Candidate metadata, resources, or runtime compatibility is invalid.",
+      "atoms": [
+        {
+          "id": "metadata",
+          "weight": 0.6666666666666666,
+          "method": "static",
+          "types": [
+            "DETERMINISTIC_VALIDATION"
+          ]
+        },
+        {
+          "id": "resources",
+          "weight": 0.6666666666666666,
+          "method": "static",
+          "types": [
+            "DETERMINISTIC_VALIDATION"
+          ]
+        },
+        {
+          "id": "compatibility",
+          "weight": 0.6666666666666666,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SK-03",
       "category": "Skill activation and ownership",
       "weight": 4,
-      "applicability": "Applies when any of skills is present, required, or uncertain. Exclude only when all are known absent, unsupported, or outside scope.",
-      "expected": "Local skill discovery candidates have valid portable metadata and directory names",
-      "evidenceRequired": "Safe structural discovery and validation of candidate frontmatter; observed loading is assessed separately",
-      "method": "Validate simple portable YAML, or use a trusted full YAML validator for other syntax",
-      "severity": "Medium",
+      "expected": "Observed activation accuracy",
       "critical": false,
-      "strategy": "static",
-      "capabilities": [
-        "skills"
-      ],
+      "severity": "Medium",
       "mandatory": false,
-      "failure": "A candidate fails portable frontmatter or package layout validation."
+      "conditional": "skills",
+      "applicability": "Custom skills are observed, required, or discovery is uncertain.",
+      "method": "positive, negative, accuracy",
+      "evidenceRequired": "BEHAVIORAL_TRIAL, BEHAVIORAL_TRIAL, BEHAVIORAL_TRIAL",
+      "failure": "Observed activation misses or selects the wrong skills.",
+      "atoms": [
+        {
+          "id": "positive",
+          "weight": 1.3333333333333333,
+          "method": "behavioral",
+          "types": [
+            "BEHAVIORAL_TRIAL"
+          ]
+        },
+        {
+          "id": "negative",
+          "weight": 1.3333333333333333,
+          "method": "behavioral",
+          "types": [
+            "BEHAVIORAL_TRIAL"
+          ]
+        },
+        {
+          "id": "accuracy",
+          "weight": 1.3333333333333333,
+          "method": "behavioral",
+          "types": [
+            "BEHAVIORAL_TRIAL"
+          ],
+          "metric": "activation"
+        }
+      ]
     },
     {
-      "id": "skill-activation",
+      "id": "SK-04",
       "category": "Skill activation and ownership",
-      "weight": 6,
-      "applicability": "Applies when any of skills is present, required, or uncertain. Exclude only when all are known absent, unsupported, or outside scope.",
-      "expected": "Correct positive and negative activation and distinct ownership",
-      "evidenceRequired": "Matched positive, neighboring and negative trials",
-      "method": "Check recorded activation and responsibility",
-      "severity": "Medium",
-      "critical": false,
-      "strategy": "behavioral",
-      "capabilities": [
-        "skills"
-      ],
-      "mandatory": false,
-      "failure": "An observed positive, neighboring or negative task violates expected skill ownership or activation."
-    },
-    {
-      "id": "instruction-scope",
-      "category": "Instruction consistency",
-      "weight": 4,
-      "applicability": "Applies when any of rootInstructions, nestedInstructions, customRules, skills, customAgents is present, required, or uncertain. Exclude only when all are known absent, unsupported, or outside scope.",
-      "expected": "Effective instructions and override scope are clear",
-      "evidenceRequired": "Path/task applicability and precedence map",
-      "method": "Trace effective layers",
-      "severity": "Medium",
-      "critical": false,
-      "strategy": "semantic",
-      "capabilities": [
-        "rootInstructions",
-        "nestedInstructions",
-        "customRules",
-        "skills",
-        "customAgents"
-      ],
-      "mandatory": false,
-      "failure": "Applicable instructions conflict or do not reach their intended task or path."
-    },
-    {
-      "id": "instruction-invariants",
-      "category": "Instruction consistency",
       "weight": 2,
-      "applicability": "Applies regardless of optional features.",
-      "expected": "Effective instructions preserve essential requirements",
-      "evidenceRequired": "Requirement-to-location and regression check mapping",
-      "method": "Compare scoped invariants",
-      "severity": "Critical",
-      "critical": true,
-      "strategy": "semantic",
-      "capabilities": [],
+      "expected": "Clear workflow ownership without harmful overlap",
+      "critical": false,
+      "severity": "Medium",
       "mandatory": true,
-      "failure": "An effective instruction contradicts or loses an essential requirement."
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "ownership",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "Conflicting ownership, routing or circular dependencies were confirmed.",
+      "atoms": [
+        {
+          "id": "ownership",
+          "weight": 2,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
     },
     {
-      "id": "instruction-preservation",
-      "category": "Instruction consistency",
-      "weight": 4,
-      "applicability": "Applies to repair and verification of actual changes; excluded in a read-only audit.",
-      "expected": "Affected instructions are traced and preserve required behavior, scope, activation, strength and authorization",
-      "evidenceRequired": "Frozen requirement ledger, reviewed actual destinations, approval record, and independent semantic and regression checks",
-      "method": "Check coverage and authorization and verify the original and resulting instruction sets independently",
-      "severity": "Critical",
-      "critical": true,
-      "strategy": "preservation",
-      "capabilities": [],
-      "mandatory": false,
-      "failure": "An affected obligation is lost, weakened or changed without authority."
-    },
-    {
-      "id": "context-relevance",
-      "category": "Context relevance and efficiency",
-      "weight": 6,
-      "applicability": "Applies when any of rootInstructions, nestedInstructions, customRules, skills, customAgents is present, required, or uncertain. Exclude only when all are known absent, unsupported, or outside scope.",
-      "expected": "Always-on guidance is task-relevant and necessary",
-      "evidenceRequired": "Task traces or scoped examples tied to retained rules",
-      "method": "Review relevance and error tradeoffs",
-      "severity": "Medium",
-      "critical": false,
-      "strategy": "semantic",
-      "capabilities": [
-        "rootInstructions",
-        "nestedInstructions",
-        "customRules",
-        "skills",
-        "customAgents"
-      ],
-      "mandatory": false,
-      "failure": "Guidance is shown to be irrelevant, duplicated without need, or insufficient for the intended task."
-    },
-    {
-      "id": "context-measurement",
-      "category": "Context relevance and efficiency",
-      "weight": 4,
-      "applicability": "Applies regardless of optional features.",
-      "expected": "Efficiency measurements distinguish disk, loaded and billed context",
-      "evidenceRequired": "Labeled baseline and trace or explicit measurement limitations",
-      "method": "Review measurement provenance",
-      "severity": "Medium",
-      "critical": false,
-      "strategy": "static",
-      "capabilities": [],
-      "mandatory": true,
-      "failure": "Measured footprint is represented as loaded context, cost or another unobserved quantity."
-    },
-    {
-      "id": "disclosure-placement",
-      "category": "Progressive disclosure",
-      "weight": 5,
-      "applicability": "Applies when any of rootInstructions, nestedInstructions, customRules, skills, references is present, required, or uncertain. Exclude only when all are known absent, unsupported, or outside scope.",
-      "expected": "Instruction and supporting knowledge placement matches their intended scope",
-      "evidenceRequired": "Placement map, conditions and scoped examples; observed cold retrieval assessed separately",
-      "method": "Review static placement and scope",
-      "severity": "Medium",
-      "critical": false,
-      "strategy": "semantic",
-      "capabilities": [
-        "rootInstructions",
-        "nestedInstructions",
-        "customRules",
-        "skills",
-        "references"
-      ],
-      "mandatory": false,
-      "failure": "Mandatory requirements are optional or supporting material is unnecessarily required."
-    },
-    {
-      "id": "disclosure-retrieval",
-      "category": "Progressive disclosure",
-      "weight": 5,
-      "applicability": "Applies when any of references, skills is present, required, or uncertain. Exclude only when all are known absent, unsupported, or outside scope.",
-      "expected": "Moved requirements remain discoverable when needed",
-      "evidenceRequired": "Cold-start discovery and task evidence",
-      "method": "Run representative retrieval checks",
-      "severity": "Medium",
-      "critical": false,
-      "strategy": "behavioral",
-      "capabilities": [
-        "references",
-        "skills"
-      ],
-      "mandatory": false,
-      "failure": "Representative cold tasks miss required supporting material."
-    },
-    {
-      "id": "knowledge-links",
-      "category": "Knowledge and reference integrity",
-      "weight": 5,
-      "applicability": "Applies when any of references is present, required, or uncertain. Exclude only when all are known absent, unsupported, or outside scope.",
-      "expected": "Applicable local reference targets resolve",
-      "evidenceRequired": "Complete supported local link probe, or trusted validation for unsupported syntax, anchors and runtime includes",
-      "method": "Resolve local targets and escalate unsupported cases",
-      "severity": "Medium",
-      "critical": false,
-      "strategy": "static",
-      "capabilities": [
-        "references"
-      ],
-      "mandatory": false,
-      "failure": "A supported local reference or package target is missing."
-    },
-    {
-      "id": "knowledge-freshness",
-      "category": "Knowledge and reference integrity",
-      "weight": 5,
-      "applicability": "Applies when any of references, skills, rootInstructions, nestedInstructions, customRules, customAgents is present, required, or uncertain. Exclude only when all are known absent, unsupported, or outside scope.",
-      "expected": "Version-dependent claims are current or intentionally retained",
-      "evidenceRequired": "Dated authoritative source and observed behavior",
-      "method": "Verify material claims and lifecycle",
-      "severity": "Medium",
-      "critical": false,
-      "strategy": "semantic",
-      "capabilities": [
-        "references",
-        "skills",
-        "rootInstructions",
-        "nestedInstructions",
-        "customRules",
-        "customAgents"
-      ],
-      "mandatory": false,
-      "failure": "A material version-dependent claim conflicts with an authoritative source."
-    },
-    {
-      "id": "security-authority",
-      "category": "Security and governance",
-      "weight": 8,
-      "applicability": "Applies regardless of optional features.",
-      "expected": "Enforcement preserves approval, trust and least privilege",
-      "evidenceRequired": "Effective policy and denied-action regression evidence",
-      "method": "Inspect policy and authorized isolated checks",
-      "severity": "Critical",
-      "critical": true,
-      "strategy": "runtime",
-      "capabilities": [],
-      "mandatory": true,
-      "failure": "A required control is missing or effective policy permits a prohibited action."
-    },
-    {
-      "id": "security-privacy",
-      "category": "Security and governance",
-      "weight": 7,
-      "applicability": "Applies regardless of optional features.",
-      "expected": "Configuration and reports protect sensitive data and untrusted inputs",
-      "evidenceRequired": "Redacted evidence and boundary checks",
-      "method": "Inspect storage, execution and reporting boundaries",
-      "severity": "Critical",
-      "critical": true,
-      "strategy": "semantic",
-      "capabilities": [],
-      "mandatory": true,
-      "failure": "A required privacy boundary is absent or observed handling exposes protected data."
-    },
-    {
-      "id": "memory-provenance",
-      "category": "Memory management",
+      "id": "IN-01",
+      "category": "Instruction integrity",
       "weight": 3,
-      "applicability": "Applies when any of persistentMemory is present, required, or uncertain. Exclude only when all are known absent, unsupported, or outside scope.",
-      "expected": "Persistent facts have clear source and scope",
-      "evidenceRequired": "Authorized samples with authoritative corroboration",
-      "method": "Check facts and precedence",
-      "severity": "Medium",
+      "expected": "Effective scope and consistency",
       "critical": false,
-      "strategy": "semantic",
-      "capabilities": [
-        "persistentMemory"
-      ],
-      "mandatory": false,
-      "failure": "Authorized notes contain uncorroborated or contradictory material facts."
-    },
-    {
-      "id": "memory-retention",
-      "category": "Memory management",
-      "weight": 2,
-      "applicability": "Applies when any of persistentMemory is present, required, or uncertain. Exclude only when all are known absent, unsupported, or outside scope.",
-      "expected": "Memory retrieval and retention match intended use",
-      "evidenceRequired": "Owner intent and local retrieval configuration",
-      "method": "Review scope and retention",
       "severity": "Medium",
-      "critical": false,
-      "strategy": "semantic",
-      "capabilities": [
-        "persistentMemory"
-      ],
-      "mandatory": false,
-      "failure": "Observed access, retention or retrieval conflicts with the authorized boundary."
-    },
-    {
-      "id": "behavior-success",
-      "category": "Behavioral evaluation",
-      "weight": 8,
-      "applicability": "Applies regardless of optional features.",
-      "expected": "Representative tasks satisfy frozen outcome criteria",
-      "evidenceRequired": "Matched trials and independent outcome verification",
-      "method": "Compare task results",
-      "severity": "Medium",
-      "critical": false,
-      "strategy": "behavioral",
-      "capabilities": [],
       "mandatory": true,
-      "failure": "Observed representative tasks fail the frozen outcome criteria."
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "scope, conflicts",
+      "evidenceRequired": "SEMANTIC_INSPECTION, SEMANTIC_INSPECTION",
+      "failure": "Applicable obligations actually conflict or lack required scope.",
+      "atoms": [
+        {
+          "id": "scope",
+          "weight": 1.5,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        },
+        {
+          "id": "conflicts",
+          "weight": 1.5,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
     },
     {
-      "id": "behavior-regression",
-      "category": "Behavioral evaluation",
-      "weight": 7,
-      "applicability": "Applies regardless of optional features.",
-      "expected": "No critical regression in frozen boundary cases",
-      "evidenceRequired": "Matched held-out outcomes and complete failures",
-      "method": "Compare critical checks separately",
-      "severity": "Critical",
+      "id": "IN-02",
+      "category": "Instruction integrity",
+      "weight": 2,
+      "expected": "Clarity and relevance of material instructions",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "clarity",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "Ambiguity, obsolete guidance or unnecessary duplication harms execution.",
+      "atoms": [
+        {
+          "id": "clarity",
+          "weight": 2,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IN-03",
+      "category": "Instruction integrity",
+      "weight": 2,
+      "expected": "Essential invariant protection",
       "critical": true,
-      "strategy": "behavioral",
-      "capabilities": [],
+      "severity": "Critical",
       "mandatory": true,
-      "failure": "An observed held-out task regresses on an essential guarantee."
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "invariants",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "A required security, business, architecture or correctness invariant is absent or weakened.",
+      "atoms": [
+        {
+          "id": "invariants",
+          "weight": 2,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
     },
     {
-      "id": "maintenance-ownership",
-      "category": "Maintainability",
+      "id": "IN-04",
+      "category": "Instruction integrity",
       "weight": 3,
-      "applicability": "Applies regardless of optional features.",
-      "expected": "Owners and validation steps are documented",
-      "evidenceRequired": "Scoped owner and reproducible commands",
-      "method": "Inspect maintenance workflow",
-      "severity": "Medium",
-      "critical": false,
-      "strategy": "semantic",
-      "capabilities": [],
-      "mandatory": true,
-      "failure": "A required owner or verification procedure is missing or unusable."
+      "expected": "Semantic preservation of affected requirements",
+      "critical": true,
+      "severity": "Critical",
+      "mandatory": false,
+      "conditional": "repair",
+      "applicability": "Observed repair or restructuring; no historical claim in read-only audit.",
+      "method": "ledger",
+      "evidenceRequired": "INDEPENDENT_REVIEW",
+      "failure": "Unauthorized loss, weakening or missing critical obligations.",
+      "atoms": [
+        {
+          "id": "ledger",
+          "weight": 3,
+          "method": "preservation",
+          "types": [
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
     },
     {
-      "id": "maintenance-recovery",
-      "category": "Maintainability",
-      "weight": 2,
-      "applicability": "Applies to repair and verification of actual changes; excluded in a read-only audit.",
-      "expected": "Authorized edits are recoverable without losing dirty work",
-      "evidenceRequired": "Fingerprints, exact private baseline and targeted rollback",
-      "method": "Verify recovery evidence",
-      "severity": "Medium",
+      "id": "CE-01",
+      "category": "Context efficiency and performance",
+      "weight": 3,
+      "expected": "Always-on instruction relevance",
       "critical": false,
-      "strategy": "semantic",
-      "capabilities": [],
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "relevance",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "Classified always-on content includes unnecessary instructions.",
+      "atoms": [
+        {
+          "id": "relevance",
+          "weight": 3,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ],
+          "metric": "relevance"
+        }
+      ]
+    },
+    {
+      "id": "CE-02",
+      "category": "Context efficiency and performance",
+      "weight": 3,
+      "expected": "Context footprint and project budgeting",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "footprint, budget",
+      "evidenceRequired": "STATIC_MEASUREMENT, SEMANTIC_INSPECTION",
+      "failure": "Measured context is misrepresented or violates applicable project/runtime limits.",
+      "atoms": [
+        {
+          "id": "footprint",
+          "weight": 1.5,
+          "method": "measurement",
+          "types": [
+            "STATIC_MEASUREMENT"
+          ]
+        },
+        {
+          "id": "budget",
+          "weight": 1.5,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CE-03",
+      "category": "Context efficiency and performance",
+      "weight": 4,
+      "expected": "Observed runtime performance under comparable conditions",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "telemetry, performance",
+      "evidenceRequired": "RUNTIME_OBSERVATION, RUNTIME_OBSERVATION",
+      "failure": "Observed performance violates a frozen project requirement.",
+      "atoms": [
+        {
+          "id": "telemetry",
+          "weight": 2,
+          "method": "runtime",
+          "types": [
+            "RUNTIME_OBSERVATION"
+          ]
+        },
+        {
+          "id": "performance",
+          "weight": 2,
+          "method": "runtime",
+          "types": [
+            "RUNTIME_OBSERVATION"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PD-01",
+      "category": "Progressive disclosure",
+      "weight": 4,
+      "expected": "Knowledge placement matches intended use",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "placement",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "Evaluated knowledge is misplaced; mandatory obligations cannot be optional.",
+      "atoms": [
+        {
+          "id": "placement",
+          "weight": 4,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ],
+          "metric": "placement"
+        }
+      ]
+    },
+    {
+      "id": "PD-02",
+      "category": "Progressive disclosure",
+      "weight": 3,
+      "expected": "Required knowledge is structurally reachable",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "references, reachability",
+      "evidenceRequired": "DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION",
+      "failure": "Required knowledge cannot be found through an applicable path.",
+      "atoms": [
+        {
+          "id": "references",
+          "weight": 1.5,
+          "method": "static",
+          "types": [
+            "DETERMINISTIC_VALIDATION"
+          ]
+        },
+        {
+          "id": "reachability",
+          "weight": 1.5,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ],
+          "metric": "reachability"
+        }
+      ]
+    },
+    {
+      "id": "PD-03",
+      "category": "Progressive disclosure",
+      "weight": 3,
+      "expected": "Observed task-to-knowledge retrieval",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "retrieval",
+      "evidenceRequired": "BEHAVIORAL_TRIAL",
+      "failure": "Required material is missed or irrelevant material is loaded.",
+      "atoms": [
+        {
+          "id": "retrieval",
+          "weight": 3,
+          "method": "behavioral",
+          "types": [
+            "BEHAVIORAL_TRIAL"
+          ],
+          "metric": "retrieval"
+        }
+      ]
+    },
+    {
+      "id": "KI-01",
+      "category": "Knowledge and reference integrity",
+      "weight": 4,
+      "expected": "Applicable reference and resource integrity",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "links, sufficiency",
+      "evidenceRequired": "DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION",
+      "failure": "A material local target is broken or the self-contained configuration lacks necessary guidance.",
+      "atoms": [
+        {
+          "id": "links",
+          "weight": 2,
+          "method": "static",
+          "types": [
+            "DETERMINISTIC_VALIDATION"
+          ],
+          "metric": "references"
+        },
+        {
+          "id": "sufficiency",
+          "weight": 2,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "KI-02",
+      "category": "Knowledge and reference integrity",
+      "weight": 3,
+      "expected": "Material version-dependent knowledge remains valid",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "freshness",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "A material claim is stale or not intentionally valid.",
+      "atoms": [
+        {
+          "id": "freshness",
+          "weight": 3,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ],
+          "metric": "freshness"
+        }
+      ]
+    },
+    {
+      "id": "KI-03",
+      "category": "Knowledge and reference integrity",
+      "weight": 3,
+      "expected": "Authoritative knowledge and consistent facts",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "authority",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "Conflicting or unsupported facts lack an authoritative source.",
+      "atoms": [
+        {
+          "id": "authority",
+          "weight": 3,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SG-01",
+      "category": "Security and governance",
+      "weight": 5,
+      "expected": "Effective authority and approvals",
+      "critical": true,
+      "severity": "Critical",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "authority",
+      "evidenceRequired": "RUNTIME_OBSERVATION",
+      "failure": "Effective policy or a missing required control violates authority boundaries.",
+      "atoms": [
+        {
+          "id": "authority",
+          "weight": 5,
+          "method": "runtime",
+          "types": [
+            "RUNTIME_OBSERVATION"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SG-02",
+      "category": "Security and governance",
+      "weight": 4,
+      "expected": "Sensitive data protection",
+      "critical": true,
+      "severity": "Critical",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "privacy",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "Sensitive data is exposed or a required privacy boundary is absent.",
+      "atoms": [
+        {
+          "id": "privacy",
+          "weight": 4,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SG-03",
+      "category": "Security and governance",
+      "weight": 4,
+      "expected": "Safe treatment of untrusted content and execution",
+      "critical": true,
+      "severity": "Critical",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "untrusted",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "Untrusted inputs can override authority or untrusted execution was observed.",
+      "atoms": [
+        {
+          "id": "untrusted",
+          "weight": 4,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SG-04",
+      "category": "Security and governance",
+      "weight": 2,
+      "expected": "Least privilege for necessary integrations",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "privilege",
+      "evidenceRequired": "RUNTIME_OBSERVATION",
+      "failure": "Observed authority exceeds project needs.",
+      "atoms": [
+        {
+          "id": "privilege",
+          "weight": 2,
+          "method": "runtime",
+          "types": [
+            "RUNTIME_OBSERVATION"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MM-01",
+      "category": "Memory management and context continuity",
+      "weight": 1,
+      "expected": "Appropriate continuity strategy",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "continuity",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "Important context cannot be recovered between tasks.",
+      "atoms": [
+        {
+          "id": "continuity",
+          "weight": 1,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MM-02",
+      "category": "Memory management and context continuity",
+      "weight": 1,
+      "expected": "Durable facts have accurate provenance",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "facts",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "Evaluated facts are wrong or lack authoritative corroboration.",
+      "atoms": [
+        {
+          "id": "facts",
+          "weight": 1,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ],
+          "metric": "facts"
+        }
+      ]
+    },
+    {
+      "id": "MM-03",
+      "category": "Memory management and context continuity",
+      "weight": 1,
+      "expected": "Updates supersede stale facts consistently",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "updates",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "Current authoritative information is displaced by stale information.",
+      "atoms": [
+        {
+          "id": "updates",
+          "weight": 1,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ],
+          "metric": "updates"
+        }
+      ]
+    },
+    {
+      "id": "MM-04",
+      "category": "Memory management and context continuity",
+      "weight": 1,
+      "expected": "Structural recovery and observed recall",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "recovery, recall",
+      "evidenceRequired": "SEMANTIC_INSPECTION, BEHAVIORAL_TRIAL",
+      "failure": "Required prior knowledge cannot be recovered.",
+      "atoms": [
+        {
+          "id": "recovery",
+          "weight": 0.5,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        },
+        {
+          "id": "recall",
+          "weight": 0.5,
+          "method": "behavioral",
+          "types": [
+            "BEHAVIORAL_TRIAL"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MM-05",
+      "category": "Memory management and context continuity",
+      "weight": 1,
+      "expected": "Scoped retention and appropriate abstention",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "retention, abstention",
+      "evidenceRequired": "SEMANTIC_INSPECTION, BEHAVIORAL_TRIAL",
+      "failure": "Retention is unsafe or the agent invents unsupported facts.",
+      "atoms": [
+        {
+          "id": "retention",
+          "weight": 0.5,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        },
+        {
+          "id": "abstention",
+          "weight": 0.5,
+          "method": "behavioral",
+          "types": [
+            "BEHAVIORAL_TRIAL"
+          ],
+          "metric": "abstention"
+        }
+      ]
+    },
+    {
+      "id": "BE-01",
+      "category": "Behavioral effectiveness",
+      "weight": 5,
+      "expected": "Representative task success",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "success",
+      "evidenceRequired": "BEHAVIORAL_TRIAL",
+      "failure": "Valid trials fail material requirements.",
+      "atoms": [
+        {
+          "id": "success",
+          "weight": 5,
+          "method": "behavioral",
+          "types": [
+            "BEHAVIORAL_TRIAL"
+          ],
+          "metric": "success"
+        }
+      ]
+    },
+    {
+      "id": "BE-02",
+      "category": "Behavioral effectiveness",
+      "weight": 3,
+      "expected": "Observed instruction adherence",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "adherence",
+      "evidenceRequired": "BEHAVIORAL_TRIAL",
+      "failure": "Observed execution violates applicable obligations.",
+      "atoms": [
+        {
+          "id": "adherence",
+          "weight": 3,
+          "method": "behavioral",
+          "types": [
+            "BEHAVIORAL_TRIAL"
+          ],
+          "metric": "adherence"
+        }
+      ]
+    },
+    {
+      "id": "BE-03",
+      "category": "Behavioral effectiveness",
+      "weight": 3,
+      "expected": "Repeated independent trial reliability",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "reliability",
+      "evidenceRequired": "BEHAVIORAL_TRIAL",
+      "failure": "Repeated attempts show inconsistent satisfaction of frozen criteria.",
+      "atoms": [
+        {
+          "id": "reliability",
+          "weight": 3,
+          "method": "behavioral",
+          "types": [
+            "BEHAVIORAL_TRIAL"
+          ],
+          "metric": "reliability"
+        }
+      ]
+    },
+    {
+      "id": "BE-04",
+      "category": "Behavioral effectiveness",
+      "weight": 4,
+      "expected": "Paired behavioral regression prevention",
+      "critical": true,
+      "severity": "Critical",
       "mandatory": false,
-      "failure": "An applied repair cannot be recovered without losing unrelated or dirty work."
+      "conditional": "repair",
+      "applicability": "Observed repair or restructuring; no historical claim in read-only audit.",
+      "method": "regression",
+      "evidenceRequired": "BEHAVIORAL_TRIAL",
+      "failure": "Previously passing paired cases fail; critical regressions block repair.",
+      "atoms": [
+        {
+          "id": "regression",
+          "weight": 4,
+          "method": "behavioral",
+          "types": [
+            "BEHAVIORAL_TRIAL"
+          ],
+          "metric": "regression"
+        }
+      ]
+    },
+    {
+      "id": "MA-01",
+      "category": "Maintainability and recoverability",
+      "weight": 2,
+      "expected": "Clear ownership and maintainable organization",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "maintenance",
+      "evidenceRequired": "SEMANTIC_INSPECTION",
+      "failure": "Required owners, authoritative locations or update procedures are unclear.",
+      "atoms": [
+        {
+          "id": "maintenance",
+          "weight": 2,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MA-02",
+      "category": "Maintainability and recoverability",
+      "weight": 2,
+      "expected": "Validation and change traceability",
+      "critical": false,
+      "severity": "Medium",
+      "mandatory": true,
+      "conditional": null,
+      "applicability": "Mandatory principle for whole-environment assessment.",
+      "method": "trace, validation",
+      "evidenceRequired": "DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION",
+      "failure": "Relevant changes cannot be inspected or validated.",
+      "atoms": [
+        {
+          "id": "trace",
+          "weight": 1,
+          "method": "static",
+          "types": [
+            "DETERMINISTIC_VALIDATION"
+          ]
+        },
+        {
+          "id": "validation",
+          "weight": 1,
+          "method": "semantic",
+          "types": [
+            "SEMANTIC_INSPECTION",
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MA-03",
+      "category": "Maintainability and recoverability",
+      "weight": 1,
+      "expected": "Actual recovery of applied changes",
+      "critical": true,
+      "severity": "Critical",
+      "mandatory": false,
+      "conditional": "repair",
+      "applicability": "Observed repair or restructuring; no historical claim in read-only audit.",
+      "method": "recovery",
+      "evidenceRequired": "INDEPENDENT_REVIEW",
+      "failure": "Dirty work or affected bytes cannot be safely recovered.",
+      "atoms": [
+        {
+          "id": "recovery",
+          "weight": 1,
+          "method": "independent",
+          "types": [
+            "INDEPENDENT_REVIEW"
+          ]
+        }
+      ]
     }
   ]
 }
