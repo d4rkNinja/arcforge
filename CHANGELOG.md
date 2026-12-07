@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0 — 2026-12-07
+## 0.5.3 — 2026-12-07
 
 - Context Doctor rubric v4 assesses ten dimensions with fixed weights and separates observed health, evidence coverage, verified health, and critical evidence gaps.
 - Reports distinguish structural checks from observed retrieval, continuity, behavior, and runtime measurements. Instruction preservation and approval gates still block unsafe repairs.
