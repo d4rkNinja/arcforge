@@ -6,13 +6,16 @@ JSON inputs must be ordinary UTF-8 files up to 32 MiB. Narrow the scope or use m
 
 The report labels every timestamp UTC (+00:00), including file and Git timestamps. The original assessment uses ISO 8601 UTC timestamps; displayed Git times are normalized, not reported as the author's local time.
 
-Run `node "<skill>/scripts/assess.mjs" --root .` for the combined v4 workflow, or use the separate scanner and assessment commands below. Then complete and reconcile the [diagnostic registry](diagnostic-execution.md).
+Run `node "<skill>/scripts/assess.mjs" --root .` for the combined v4 workflow. Complete the [inspection queue and receipt workflow](diagnostic-execution.md) before scoring or rendering a final report.
 
 From the project, replace `<skill>` with the installed path. Choose a new approved run directory first. These commands use POSIX redirection; in Windows PowerShell 5.1 pipe JSON stdout to `Set-Content -Encoding UTF8` (the CLI accepts its BOM). Check exit status before moving to the next command.
 
 ```sh
-node "<skill>/scripts/scan.mjs" --root . > inventory-before.json
-node "<skill>/scripts/assess.mjs" inventory-before.json --project "Workspace" --run local-audit > assessment.json
+node "<skill>/scripts/assess.mjs" --root . --project "Workspace" --run local-audit > baseline.json
+node "<skill>/scripts/assess.mjs" --seal baseline.json --pending
+# Apply actual receipts from inspections. Repeat for each group of work.
+node "<skill>/scripts/assess.mjs" --seal baseline.json --observations receipts.json > current.json
+node "<skill>/scripts/assess.mjs" --seal current.json --complete > assessment.json
 node "<skill>/scripts/score.mjs" assessment.json
 node "<skill>/scripts/render-report.mjs" assessment.json report.html
 ```
@@ -21,7 +24,7 @@ Use repeated `--only` for a focused scan. Use `--trusted-git` only for a trusted
 
 Apply the same host scope to both snapshots. Omit excluded package records and links to them before computing measurements or drafting findings; do not just hide them in the HTML.
 
-For a semantic audit, edit a separate draft of assessment JSON, replace/check candidate status with actual evidence and fill findings, verification, file checks, runtime identity and limitations. For a verified repair, keep the true pre-edit snapshot, add an observed after inventory and after snapshot, set mode Repair and add the actual change ledger. Use the [schema](../assets/assessment-schema.json). Run `node "<skill>/scripts/assess.mjs" --seal draft.json` to emit final validated assessment JSON with snapshot digests; run the scorer and then render to a new path. Do not seal or score projected outcomes as observed. An intentionally omitted field or UNKNOWN is preferable to a synthetic value.
+For a repair, keep the real pre-edit snapshot, attach the observed after snapshot, set mode Repair and add the actual change and preservation records using the [schema](../assets/assessment-schema.json). Register after receipts and seal. A run with outstanding safe work may be rendered only as partial. Never score projected outcomes as observed.
 
 Reuse a finding's ID when it persists. To close one, add an entry to `after.resolutions` with its baseline `finding` ID and passing after `verification` ID. An omitted baseline finding without closure evidence remains unresolved, including critical blockers. Keep each file's criterion subset fixed if it is present in both snapshots.
 

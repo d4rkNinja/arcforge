@@ -1,8 +1,8 @@
 import { parseArgs } from 'node:util';
 import { cli, digest, json, load } from './common.mjs';
-import { rubric, rubricFor, snapshotId, structuralProbe, validate } from './score.mjs';
-import { evaluate } from './assessment-v4.mjs';
-import { collect, reconcile, verificationRows } from './diagnostics.mjs';
+import { rubric, rubricFor, score, snapshotId, structuralProbe, validate } from './score.mjs';
+import { evaluate, summarizeExecution } from './assessment-v4.mjs';
+import { collect, inspectionQueue, reconcile, registerObservation, verificationRows } from './diagnostics.mjs';
 import { scan } from './scan.mjs';
 
 export function seal(phase) {
@@ -28,8 +28,13 @@ export function fromInventory(inventory) {
       if (seen.has(key)) return;
       seen.add(key);
       const id = `F-${digest(`${file.path}:${subject}:${location}`).slice(0, 20)}`;
+      const metadata = criterion === 'skill-metadata';
       findings.push({ id, severity: 'Medium', title: subject, path: file.path, location, scope: file.scope, evidence,
-        impact: 'The candidate may not be usable as written.', recommendation: 'Verify the effective path or metadata and repair only if applicable.',
+        impact: metadata ? 'The intended harness can reject the skill or fail to discover it.' : 'A reader following this link cannot reach the target.',
+        recommendation: metadata ? 'Correct the flagged metadata field or its mismatch with the directory name.'
+          : 'Confirm the intended target and restore the resource or update this relative link to its verified destination.',
+        retain: metadata ? 'Retain the skill’s intended activation scope and required instructions.' : 'Retain access to any mandatory guidance at the point where it applies.',
+        recheck: metadata ? 'Rerun metadata validation and check discovery in the intended harness.' : 'Resolve the corrected path from this file and verify it leads to the intended guidance.',
         limitation: 'Detected structurally; runtime behavior not tested.', kind: 'Structural' });
       const existing = checks[criterion];
       checks[criterion] = { status: 'FAIL', evidence: [...(existing?.evidence ?? []), id].slice(0, 40), limitation: 'Candidate artifact, not a runtime test.' };
@@ -78,6 +83,16 @@ export function adaptiveSnapshot(inventory, phase = 'before', version = 4) {
   if (version === 4) {
     for (const f of findings) f.criterion = ids[f.criterion];
     for (const f of files) if (f.checks) f.checks = Object.fromEntries(Object.entries(f.checks).map(([id,v]) => [ids[id],v]));
+    for (const config of inventory.diagnostics?.configurationChecks ?? []) if (config.status === 'FAIL') {
+      findings.push({ id: `F-${digest(`configuration:${config.path}`).slice(0, 20)}`, criterion: 'RT-03', kind: 'Structural',
+        severity: 'Medium', path: config.path, location: 'JSON document', title: 'Unreadable configuration syntax',
+        scope: 'Recognized project configuration', evidence: 'The strict parser rejected the document or its top-level shape.',
+        limitation: 'Does not establish effective runtime policy. Confirm whether this harness accepts a different syntax.',
+        impact: 'A harness expecting a JSON object may reject the project settings.',
+        recommendation: 'Check the documented format, then repair the syntax or top-level shape if strict JSON is required.',
+        retain: 'Keep permission and hook semantics unchanged while correcting the format.',
+        recheck: 'Validate the repaired document against the documented local configuration format without running its entries.' });
+    }
   }
   return reconcileSnapshot({ ...snapshot, files, findings, diagnostics, verification: [] }, 'Audit', version);
 }
@@ -91,7 +106,16 @@ export function reconcileSnapshot(snapshot, mode, version = 4, focusedScope) {
     verification: [...snapshot.verification.filter(row => !ids.has(row.id)), ...records] });
 }
 
-export function sealAssessment(draft) {
+export function sealAssessment(draft, { observations = [], complete = false } = {}) {
+  if (!Array.isArray(observations)) throw new Error('Expected an array of inspection receipts.');
+  if (observations.length) {
+    if (draft.rubricVersion !== 4) throw new Error('Inspection receipts require a v4 assessment.');
+    draft = structuredClone(draft);
+    for (const { phase = 'before', ...receipt } of observations) {
+      if (!['before', 'after'].includes(phase) || !draft[phase]) throw new Error('Receipt requires an existing assessment phase.');
+      registerObservation(draft[phase], rubric, phase, receipt);
+    }
+  }
   const adaptive = draft.rubricVersion >= 3;
   const prepare = snapshot => adaptive ? reconcileSnapshot(snapshot, draft.mode, draft.rubricVersion, draft.focusedScope) : seal(snapshot);
   const before = prepare(draft.before);
@@ -110,7 +134,14 @@ export function sealAssessment(draft) {
     }
     after = seal({ ...after, resolutions: [...resolutions.values()] });
   }
-  return validate({ ...draft, before, ...(after ? { after } : {}) });
+  const result = validate({ ...draft, before, ...(after ? { after } : {}) });
+  if (complete) {
+    const stats = score(result);
+    const current = stats.after ?? stats.before;
+    const { pending } = summarizeExecution(current.atomic ?? current.checks);
+    if (pending.length) throw new Error(`Incomplete diagnostic work: ${pending.join(', ')}. Run --pending for the inspection queue.`);
+  }
+  return result;
 }
 
 if (import.meta.main) cli(() => {
@@ -118,12 +149,25 @@ if (import.meta.main) cli(() => {
     project: { type: 'string', default: 'Local project' }, run: { type: 'string', default: 'local-audit' }, seal: { type: 'boolean' },
     harness: { type: 'string', default: 'Unknown' }, 'runtime-evidence': { type: 'string', default: 'Not established.' },
     root: { type: 'string' }, only: { type: 'string', multiple: true }, 'trusted-git': { type: 'boolean' },
-    phase: { type: 'string', default: 'before' },
+    phase: { type: 'string', default: 'before' }, pending: { type: 'boolean' }, complete: { type: 'boolean' },
+    observations: { type: 'string', multiple: true },
   } });
   if (positionals.length > 1 || (values.root && positionals.length) || (values.seal && positionals.length !== 1)
-    || !['before', 'after'].includes(values.phase)) throw new Error('Usage: node assess.mjs [inventory.json | --root path] [--phase before|after], or --seal draft.json');
+    || (!values.seal && (values.pending || values.complete || values.observations))
+    || (values.pending && values.complete) || !['before', 'after'].includes(values.phase))
+    throw new Error('Usage: node assess.mjs [inventory.json | --root path] [--phase before|after], or --seal draft.json [--observations receipts.json] [--pending | --complete]');
   if (values.seal) {
-    console.log(json(sealAssessment(load(positionals[0]))).trimEnd());
+    const lists = (values.observations ?? []).map(path => load(path));
+    if (!lists.every(Array.isArray)) throw new Error('Expected an array of inspection receipts in each input.');
+    const result = sealAssessment(load(positionals[0]), { observations: lists.flat(), complete: values.complete });
+    if (values.pending) {
+      const latest = result.after ?? result.before;
+      if (result.rubricVersion !== 4) throw new Error('The inspection queue requires a v4 assessment.');
+      const stats = score(result);
+      const states = (stats.after ?? stats.before).atomic;
+      console.log(json(inspectionQueue(latest, rubric, result.mode, result.focusedScope)
+        .filter(row => states[row.check].status === 'UNKNOWN')).trimEnd());
+    } else console.log(json(result).trimEnd());
     return;
   }
   const inventory = positionals.length ? load(positionals[0]) : scan(values.root ?? '.', { only: values.only, includeGit: values['trusted-git'] });

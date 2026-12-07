@@ -10,6 +10,8 @@ Retain approved private trial outputs, runtime/model and repository identifiers,
 
 Complete free static and semantic verification even when trials are unavailable. Bounded reasoning probes can test interpretations but are not observed harness behavior. Register executed trials and mark unavailable behavioral checks with a specific reason.
 
+Start with a representative positive and negative task using available native capabilities within the authorized budget. Check produced artifacts and actual command results before grading dialogue. Do not require a separate evaluator framework for a focused audit. Label exploratory results as limited, and do not promote semantic evidence or missing telemetry to runtime outcomes.
+
 In v4, register activation true positives, false positives and false negatives plus positive/negative case counts, and separately report skill-task success and failure. Retrieval uses its own counts (including missed and unnecessary units); report steps and elapsed time for retrieval, not estimated prompt size. Record valid task successes and applicable adherence checks separately. Use paired task IDs and a stable grading basis for regression and new passes. Equal-length trial groups support per-trial success, the fraction with at least one pass, and the fraction with every trial passing. Use at least five fresh contexts per case for mature reliability claims; label smaller repeats exploratory.
 
 Register provider usage and elapsed time in `diagnostics.attempts`; use the same currency and store cost as integer microunits. Include failures, repeated calls and cold/warm conditions. Missing telemetry stays unavailable. Compare cost, tokens per success and median elapsed time only on matched measured conditions with a positive baseline.

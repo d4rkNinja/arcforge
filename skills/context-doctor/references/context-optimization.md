@@ -1,5 +1,7 @@
 # Context placement and optimization
 
+Inspect the three loading levels: discovery metadata, activated instructions, and selectively loaded resources. Identify the actual path to each essential rule before recommending a move. Count correctly placed units over evaluated units and reachable required units over identified required units; disclose sampling and keep both separate from observed retrieval. Concise root instructions can be sufficient. Do not impose a fixed reduction or file split.
+
 | Knowledge | Prefer |
 | --- | --- |
 | Essential cross-project or path-specific constraints | Supported root or scoped instructions; enforce security at policy boundary |

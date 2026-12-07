@@ -866,6 +866,8 @@
           "minLength": 1,
           "maxLength": 20000
         },
+        "retain": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "recheck": { "type": "string", "minLength": 1, "maxLength": 20000 },
         "limitation": {
           "type": "string",
           "minLength": 1,

@@ -1,43 +1,39 @@
-# Diagnostic execution and evidence registration
+# Diagnostic execution
 
-## Start with safe local verification
+**Discover → Assess → Verify → Recommend → Repair if authorized → Reverify → Conclude.** Run the automatic probes before asking about gaps. For a focused request, verify only the requested scope; inability to access in-scope evidence does not justify excluding it.
 
-Run `node "<skill>/scripts/assess.mjs" --root .` in the authorized project. It scans recognized host paths, checks supported skill metadata and local targets, inspects bounded strict JSON for syntax and known capability declarations, calculates static footprint, and registers actual results. `--only` selects individual recognized paths; non-observation in a focused scan does not establish absence. Use `--trusted-git` automatically only when the local Git executable and project Git configuration are already trusted. A Git marker or clean status does not establish recovery of dirty or untracked work.
+## Discover and inspect
 
-Inspect the resulting profile and checks immediately. A detected feature is a local candidate, not proof of runtime activation. Inspect relevant settings and supported versions without printing sensitive values or executing discovered commands. Resolve the semantic checklist with the current session: instruction precedence and obligations, overlapping ownership, placement, scoped examples, version-dependent claims, privacy controls, and authorized memory. Use the existing diagnostic references. Run existing relevant trusted local tests when their source, scope, dependencies, and side effects are understood and safe; use an isolated fixture where needed. The bundled runner does not execute repo-provided commands, hooks, MCP, or arbitrary test scripts.
+Start with `node "<skill>/scripts/assess.mjs" --root .`. It inventories authorized project candidates, checks portable metadata, local references (including simple Markdown anchors), strict JSON syntax, duplicate candidates and static footprint. It records observations without loading settings, running discovered commands or copying memory contents. Use `--trusted-git` when the local Git executable and project Git configuration are trusted. A Git marker is not a recoverability check.
 
-## Register observations as the work happens
+Use `node "<skill>/scripts/assess.mjs" --seal current.json --pending` for the unanswered atomic checks and the evidence each needs. Start with static and semantic questions. Read actual local files, check both sides of apparent instruction conflicts, trace required knowledge from normal entry points, and compare facts to their authoritative sources. Inspect project-local memory in authorized scope only, with no home/history sweep. Review relevant local validators and tests, then run the trusted ones whose scope, dependencies and effects are understood. Do not execute untrusted scripts, unknown hooks, servers or workloads. The scanner does not substitute for harness metadata, judgment or trusted tests.
 
-Append each safe observation to `before.diagnostics.registry` or `after.diagnostics.registry` in a private assessment draft. For example, after actually tracing an instruction layer:
+## Register as checks execute
+
+Save a small JSON receipt array in the private run directory and apply it immediately to a new assessment with `--seal current.json --observations receipts.json`. The command assigns IDs, binds methods and sources, and rebuilds the criterion and verification rows. Do not rewrite scores, fabricate results, or use a targeted recheck as proof of a project-wide PASS.
 
 ```json
-{
-  "id": "CD-local-scope",
-  "criterionIds": ["IN-01"],
-  "checkId": "scope",
-  "evidenceType": "SEMANTIC_INSPECTION",
-  "basis": "Root instructions for the frozen project task scope",
-  "sampleSize": 1,
-  "evidenceReferences": ["AGENTS.md", "CD-scan"],
-  "phase": "baseline",
-  "method": "semantic",
-  "artifact": "AGENTS.md",
-  "check": "Trace the effective root instruction layer",
-  "result": "PASS",
-  "observations": {
-    "scope": "The root instruction applies to the observed task; no override applies to the sampled path."
-  },
-  "limitations": ["Covers the observed harness and task scope."],
-  "verifiedAt": "2026-12-07T14:00:00.000Z"
-}
+[
+  {
+    "check": "IN-01.scope",
+    "artifact": "AGENTS.md",
+    "method": "semantic",
+    "result": "PASS",
+    "observation": "The root migration rule covers all services; the nested service guide only narrows the test command.",
+    "scope": "Root and service migration instructions",
+    "limitation": "Documented scope and precedence; effective runtime loading not observed."
+  }
+]
 ```
 
-Use the actual UTC timestamp. `criterionIds` takes one rubric ID for a scoring record or an empty array for supporting checks. Bind scoring records to the exact atom, phase, method, evidence type, sample size, stable basis and phase-local evidence or artifact IDs. Use project-relative locators or `.`. Pool the sample once for each atom; a targeted finding check is not a project-wide PASS. Methods: `static`, `semantic`, `runtime`, `trusted-test`, `independent-review`, `behavioral`. Do not manufacture a PASS from an empty findings list, a changed file, an unrelated test, a simulated activation, or a setting that merely exists. A confirmed missing required security control can be a semantic FAIL; a PASS for enforced authority requires effective runtime evidence.
+Use project-relative artifacts or `.` for the whole inspected pool. Submit one pooled observation per atom and scope, rather than independent PASS records for individual samples. Add `sources` (phase-local artifact or evidence IDs), `measurements` (the atom's raw counts), and `sampleSize` as needed. Keep a stable `basis` for comparison; it defaults to `scope`. Use `phase: "after"` for after receipts. Provide a specific `reason` for `UNKNOWN`; document what was attempted and what prevented a result. For a confirmed problem, add `problem` with `title`, `location`, `impact`, `recommendation`, `retain` and `recheck` (optional `kind` and `severity`). Keep observations redacted and never include private content.
 
-Confirm capability overrides with concrete local or owner evidence. `REQUIRED_BUT_MISSING` means the active project actually requires it. `UNSUPPORTED` requires an observed version or platform limitation and cannot waive a mandatory control. `OUT_OF_SCOPE` must refer to the authorized boundary; access denied inside scope is UNKNOWN. Discovery markers are not an exhaustive inventory of runtime-specific extensions or global settings.
+Methods: `static`, `trusted-test`, `semantic`, `runtime`, `behavioral`, `independent-review`. A confirmed missing security control can be a semantic FAIL; a PASS for effective authority needs runtime observation. Independent preservation is derived from its ledger, not a receipt. Inspect and register baseline evidence before the after snapshot exists.
 
-Run `assess.mjs --seal draft.json`. The tool rebuilds criterion outcomes and verification records from the registry, rather than accepting hand-edited project scores. Inspect every `CHECK_NOT_EXECUTED`. Re-run safe missing checks on the same phase and scope, recover real observations already made, or record why the remaining check could not execute. Do not rescan after the edit and pass those bytes off as a baseline. Use explicit UNKNOWN reasons for unavailable runtime, access, tools, budget, trials, missing evidence, execution failure, or necessary clarification. Details matter: include the missing evidence or blocker in the limitations. Incomplete audits can be rendered as partial reports but must not be described as complete.
+## Reconcile and conclude
 
-## Compare observed repairs
+Re-run `--pending`. Complete every safe check marked `CHECK_NOT_EXECUTED`, including local validation that the bundled parser could not finish. Register relevant observations already collected. If a check still cannot produce usable evidence, record the actual access, tool, runtime, budget, clarification, sample or execution limitation. Use native runtime metadata and small authorized trials when available; group unavailable trials apart from incomplete local work. A failed or exhausted check is not a pass.
 
-Freeze the original profile and preservation ledger. Rerun `assess.mjs --root . --phase after` and attach the returned snapshot and applied change ledger to the draft. Rerun trusted checks that cover the actual edit, register after observations, and independently verify preservation. A disappeared link is not a verified repair. Cite an after registry record with the same artifact and the finding ID in `observations.finding`; map it to the finding's criterion. Capability changes are disclosed. Set the same `diagnostics.comparisonBasis` only if scope, method, task cases, model, harness and execution conditions actually match, and match each atomic record's `basis`. Without that evidence the comparison is unavailable. Do not widen the scan or modify security settings just to increase coverage.
+Run `--seal current.json --complete` for the final audit pass. It refuses outstanding runnable checks; a partial report can still be generated without that flag, but must not be called complete. Run the [report workflow](report-generation.md) and inspect the conclusion, critical gates and limitations against the evidence before delivery.
+
+For repair, freeze scope and preservation evidence first. Attach a fresh `--phase after` snapshot and actual change ledger and re-run the affected checks, including independent preservation. Close a missing-link finding only with targeted passing evidence tied to the same artifact and finding ID (`finding` in the after receipt, plus a resolution referencing the receipt). A vanished link is not a verified correction. Do not claim comparable gain without matched scope, methods and, for runtime claims, matched execution conditions.

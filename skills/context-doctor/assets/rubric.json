@@ -1,5 +1,10 @@
 {
   "version": 4,
+  "views": {
+    "version": 1,
+    "configurationMethods": ["static", "semantic", "measurement", "preservation"],
+    "runtimeMethods": ["runtime", "behavioral", "independent"]
+  },
   "criteria": [
     {
       "id": "RT-01",

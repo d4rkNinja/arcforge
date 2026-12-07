@@ -8,688 +8,3087 @@ This generated example uses synthetic data. To render your own validated assessm
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-U56veHXSzF9ndy6QdzKbkihi48OEVlwrBIQyVF/NzV8='; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-us0rML8ckUluY/b675aBu/nO5dhMkDgv1449nKamjeM='; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ArcForge Context Doctor | Agent environment health report</title>
 <style>
-:root{
-  color-scheme:light;
-  --bg:#ededed;--surface:#fafafa;--surface-2:#e6e6e6;--border:#d1d1d1;--text:#181818;--muted:#515151;
-  --accent:#235995;--warning:#824900;--danger:#a12d29;--neutral:#737373;--on-strong:#fafafa;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
-  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+:root {
+  color-scheme:light; --page:#f1f4f8; --surface:#fff; --soft:#edf2f7; --ink:#142436; --muted:#465b70;
+  --edge:#c7d2de; --link:#17588c; --pass:#217364; --fail:#a23142; --warn:#87500e; --unknown:#956625;
+  font: 16px/1.55 system-ui, sans-serif;
 }
-html[data-theme=dark]{
-  color-scheme:dark;
-  --bg:#080808;--surface:#151515;--surface-2:#202020;--border:#363636;--text:#f0f0f0;--muted:#b8b8b8;
-  --accent:#9bc7ff;--warning:#f0be78;--danger:#ffaaa4;--neutral:#969696;--on-strong:#151515;
+@media (prefers-color-scheme:dark) {
+  :root { color-scheme:dark; --page:#111923; --surface:#182432; --soft:#223142; --ink:#eaf0f7; --muted:#bcc9d8;
+    --edge:#425367; --link:#9dcfff; --pass:#70c6b2; --fail:#ff9fAD; --warn:#ffc783; --unknown:#c59352; }
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans);overflow-wrap:anywhere}
-.container{width:min(1160px,calc(100% - 56px));margin:auto}
-.topbar,.footer{background:var(--surface);border-bottom:1px solid var(--border)}
-.topbar{position:sticky;top:0;z-index:3}
-.skip-link{position:fixed;top:8px;left:12px;padding:8px 12px;background:var(--surface);z-index:4;transform:translateY(-160%)}
-.skip-link:focus{transform:none}
-.topbar-inner,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.topbar-inner{justify-content:space-between;padding-block:11px}
-.logo{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;color:var(--on-strong);background:var(--text)}
-.eyebrow{font-size:.75rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-h1,h2,h3,p{margin:0}
-h1,h2,h3,h4{text-wrap:balance;line-height:1.25}
-h1{font:500 clamp(2.5rem,5.7vw,4.5rem)/1.04 var(--serif);letter-spacing:-.035em;margin:6px 0 12px;max-width:24ch}
-h2{font:500 clamp(1.85rem,3.4vw,2.65rem)/1.15 var(--serif);letter-spacing:-.025em}
-h3{font-size:1.0625rem;letter-spacing:-.01em}
-p+p{margin-top:.5em}
-a{color:var(--accent);text-underline-offset:.2em}
-.muted,.metadata{color:var(--muted)} .mono,code{font-family:var(--mono)} .small{font-size:12px}
-.hero{padding:clamp(32px,6vw,68px) 0 0}.hero-heading{display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:8px 16px}
-.hero-subtitle{font:400 clamp(1.125rem,2.2vw,1.35rem)/1.45 var(--serif);color:var(--muted);max-width:48rem}
-.report-status{background:var(--surface-2);color:var(--text);border-radius:99px;padding:5px 11px;font-size:.8125rem;font-weight:600}
-.metadata{display:flex;flex-wrap:wrap;gap:5px 20px;margin-top:20px;font-size:.8125rem}
-.notice{background:var(--surface-2);border-left:3px solid var(--warning);padding:10px 14px;margin-top:14px}
-.section-nav{margin-top:28px;padding:12px 0;border-block:1px solid var(--border)}
-.section-nav>.eyebrow{display:block;margin-bottom:6px}
-.section-nav ul{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
-.section-nav a{display:block;padding:6px 11px;border-radius:99px;text-decoration:none;color:var(--muted);font-size:.875rem;font-weight:600}
-.section-nav a:hover,.section-nav a[aria-current]{background:var(--surface);color:var(--text)}
-.section-nav a[aria-current]{box-shadow:inset 0 0 0 1px var(--border)}
-section{margin:clamp(36px,5vw,56px) 0;scroll-margin-top:76px}
-.finding[id],tr[id]{scroll-margin-top:76px}
-.section-heading{margin-bottom:18px}
-.section-heading>.eyebrow{margin-bottom:4px}
-.section-heading>p,.panel>h3+p{margin-top:4px}
-.panel{padding:clamp(16px,2.4vw,28px);background:var(--surface);border:1px solid var(--border);border-radius:12px;min-width:0}
-.panel+.panel{margin-top:12px}
-.two-column>.panel{margin-top:0}
-.two-column{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:14px}
-.metric{background:var(--surface);padding:13px 15px}.metric span{color:var(--muted);font-size:13px}.metric strong{display:block;font:500 30px/1.2 var(--serif);font-variant-numeric:tabular-nums}
-.health-panel{background:var(--surface-2);--health-track:var(--border)}
-.score-comparison{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;text-align:center;padding:16px 0}
-.score-comparison.is-comparison{grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr))}
-.score-phase .muted{font-size:.8125rem}
-.gauge{display:grid;place-items:center;width:188px;max-width:100%;aspect-ratio:1;margin:0 auto 10px;border-radius:50%;background:conic-gradient(var(--ring) var(--coverage),var(--border) 0);--ring:var(--accent);break-inside:avoid}
-.gauge-before{--ring:var(--neutral)}
-.gauge.limited{--ring:var(--warning)}
-.gauge.blocked{--ring:var(--danger)}
-.gauge-inner{display:grid;align-content:center;justify-items:center;gap:5px;width:94%;aspect-ratio:1;border-radius:50%;background:var(--surface-2);color:var(--text);text-align:center;font-size:.75rem;line-height:1.2}
-.gauge-phase{color:var(--muted);font-size:.625rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
-.gauge-score,.gauge-evidence{display:grid;justify-items:center;gap:2px}
-.gauge-score>span,.gauge-evidence>span{color:var(--muted)}
-.gauge strong{font:500 2.35rem/1 var(--serif);font-variant-numeric:tabular-nums}
-.gauge small{color:var(--muted);font:600 .75rem/1 var(--sans);margin-left:3px}
-.gauge-evidence{border-top:1px solid var(--border);padding-top:4px}
-.gauge-evidence b{font-size:1rem;font-variant-numeric:tabular-nums}
-.gauge-note{color:var(--warning);font-weight:650}
-.gauge.unavailable .gauge-note{color:var(--muted)}
-.gauge-blocker{color:var(--danger);font-weight:700}
-.skill-gauges{display:flex;flex-wrap:wrap;gap:8px 12px}
-.skill-gauges .gauge{margin:0}
-.artifact-summary>div:has(.skill-gauges){grid-column:1/-1}
-.health-summary{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;border-top:1px solid var(--health-track);padding-top:12px;font-size:.8125rem}
-.health-summary .eyebrow{display:block;font-size:10px}
-.health-verdict{margin-top:12px;font-size:.875rem}
-.headline-number{font:500 clamp(24px,3.5vw,38px)/1.2 var(--serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.footprint-panel{display:flex;flex-direction:column;gap:8px}
-.footprint-heading,.footprint-headline,.footprint-label{display:flex;justify-content:space-between;align-items:baseline;gap:5px 10px;flex-wrap:wrap}
-.footprint-headline{justify-content:start;color:var(--accent);font-size:12px}
-.footprint-label,.footprint-notes{font-size:.8125rem}
-.footprint-notes{margin-top:auto;padding-top:9px;border-top:1px solid var(--border)}
-.footprint-phase.baseline-bar .bars i{background:var(--neutral)}
-.dimension{padding:8px 0;border-bottom:1px solid var(--border)}.dimension:last-child{border-bottom:0}
-.dimension-intro{display:flex;justify-content:space-between;align-items:start;gap:12px 24px;flex-wrap:wrap;padding-bottom:16px}
-.dimension-legend{display:flex;flex-wrap:wrap;gap:7px 16px;list-style:none;padding:0;margin:0;font-size:12px}
-.dimension-legend li{display:flex;align-items:center;gap:6px}
-.dimension-legend li::before{content:"";display:block;width:8px;height:8px;border-radius:2px;background:currentColor}
-.dimension-line{display:grid;grid-template-columns:minmax(165px,1fr) minmax(0,3fr);gap:12px 24px;align-items:center;border-top:1px solid var(--border);padding:13px 0}
-.dimension-line:last-child{padding-bottom:0}
-.dimension-title{min-width:0}
-.weight-label{display:block;font:11px var(--mono);color:var(--muted);margin-bottom:3px}
-.dimension-phases{min-width:0;display:grid;gap:8px}
-.dimension-phases.is-paired{grid-template-columns:repeat(2,minmax(0,1fr))}
-.dimension-phase{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:9px 11px}
-.dimension-values,.dimension-readout{display:flex;align-items:baseline;justify-content:space-between;gap:3px 12px;flex-wrap:wrap}
-.dimension-values strong{font-size:13px}.dimension-values .eyebrow{font-size:10px}
-.dimension-readout{font-size:11px;color:var(--muted)}
-.distribution{margin-top:12px}
-.distribution-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 16px;margin-top:10px}
-.distribution-cell{min-width:0;border-top:1px solid var(--border);padding-top:6px;font-size:12px}
-.distribution-cell h3{font-size:13px}
-.bars{display:flex;height:7px;margin:4px 0 8px;border-radius:3px;overflow:hidden;background:var(--surface-2)}
-.bars i:nth-child(1){background:var(--accent)}.bars i:nth-child(2){background:var(--danger)}.bars i:nth-child(3){background:var(--neutral)}
-.finding-bars i:first-child{background:var(--warning)}.finding-bars i:nth-child(2){background:var(--accent)}
-.pass,.add{color:var(--accent)}.fail,.remove{color:var(--danger)}.warn{color:var(--warning)}
-.status{display:inline-block;border:1px solid currentColor;border-radius:99px;padding:2px 7px;font:600 .6875rem/1.3 var(--sans);letter-spacing:.02em;white-space:nowrap}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin-bottom:12px;background:var(--surface-2);padding:10px 12px;border:1px solid var(--border);border-radius:8px}
-.toolbar [role=status]{align-self:center;margin-inline-start:auto;font-size:12px;color:var(--muted)}
-.control-label{display:block;font:10px var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:5px}
-.search-control{flex:1 1 210px;min-width:0;max-width:460px}.filter-control{flex:0 1 215px;min-width:0}
-.search-control input,.select-shell select{width:100%;height:37px}
-.search-control input::placeholder{color:var(--muted)}
-.search-shell{display:block;position:relative}
-.search-shell svg{position:absolute;left:10px;top:10px;width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:1.8;pointer-events:none}
-.search-shell input{padding-inline-start:33px}
-.select-shell{display:block;position:relative}
-.select-shell select{appearance:none;padding-inline:11px 32px;border-color:var(--border);text-overflow:ellipsis}
-.select-shell select:hover{border-color:var(--accent)}
-.search-control input,.select-shell select{background:var(--surface)}
-.select-shell select option{background:var(--surface);color:var(--text)}
-.select-shell::after{content:"";position:absolute;right:13px;top:14px;width:7px;height:7px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
-.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:.875rem}
-th,td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:break-word} th{background:var(--surface-2);color:var(--muted)}
-td code{overflow-wrap:anywhere}
-#freshness td:nth-child(3){font-variant-numeric:tabular-nums}
-.snapshot-meta{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px 20px;margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)}
-.snapshot-meta>div:last-child{grid-column:1/-1}
-.snapshot-meta dt{color:var(--muted);font-size:.8125rem;font-weight:650}
-.snapshot-meta dd{margin:3px 0 0;font-variant-numeric:tabular-nums}
-.snapshot-meta code{font-size:.875rem}
-.snapshot-panel h4{font-size:.9375rem;margin:0}
-.snapshot-behavior .row{gap:8px}
-.snapshot-behavior p{margin-top:5px}
-.snapshot-checks{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}
-.snapshot-checks h4{margin-bottom:8px}
-.snapshot-checks th:first-child{width:26%}
-.snapshot-checks th:nth-child(2){width:1%}
-.cell-label{display:none}
-button,input,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 10px;max-width:100%}
-button,select,summary{cursor:pointer}button:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-details{border:1px solid var(--border);border-radius:6px;margin:8px 0}summary{background:var(--surface-2);padding:8px 12px;font-weight:600}
-.detail-body{padding:12px}.finding{padding:10px 0;border-bottom:1px solid var(--border)}.finding:last-child{border:0}
-.artifact-list{display:grid;gap:12px}
-.artifact-card{border:1px solid var(--border);border-radius:8px;padding:clamp(12px,2vw,20px)}
-.artifact-card h3{text-wrap:wrap}
-.artifact-card h3 code{color:var(--accent)}
-.artifact-summary,.artifact-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
-.artifact-summary{margin:12px 0;padding:12px 0;border-block:1px solid var(--border)}
-.artifact-card dt{color:var(--muted);font-size:.8125rem;font-weight:650}
-.artifact-card dd{margin:2px 0 0;font-size:.875rem;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
-.artifact-card dd code{overflow-wrap:anywhere}
-.artifact-card details{margin:0}
-.artifact-card summary{background:transparent;color:var(--accent);padding:9px 12px;border-radius:5px}
-.artifact-card details[open]>summary{background:var(--surface-2);border-radius:5px 5px 0 0}
-.artifact-card .detail-body{padding:clamp(12px,2vw,18px)}
-.artifact-facts dl{margin:0}
-.artifact-facts dl>div+div{margin-top:8px}
-.artifact-card h4{font-size:.9375rem;margin:0 0 8px}
-.artifact-checks{border-top:1px solid var(--border);margin-top:16px;padding-top:12px}
-.artifact-check-id{margin-inline-end:8px}
-.finding h3{margin:5px 0 2px}
-.evidence-fields{display:grid;gap:7px;margin:10px 0 0}
-.evidence-fields>div{display:grid;grid-template-columns:minmax(100px,120px) minmax(0,1fr);gap:4px 12px}
-.evidence-fields dt,.formula-grid dt{font-weight:650;font-size:.8125rem}
-.evidence-fields dd,.formula-grid dd{margin:0;color:var(--muted);font-size:.875rem}
-.evidence-links{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;margin:5px 0;font-size:12px}
-.formula-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
-.formula-grid>div{border-radius:7px;padding:8px 10px;background:var(--surface-2)}
-.rubric-category{margin:4px 0 18px}
-.rubric-category>h3{padding:7px 10px;border-radius:6px;background:var(--surface-2)}
-.criterion{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;padding:13px 4px;border-bottom:1px solid var(--border)}
-.criterion:last-child{border-bottom:0}
-.criterion-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;font-size:11px;color:var(--muted)}
-.criterion h4{font-size:1rem;line-height:1.35;margin:5px 0 0;text-wrap:pretty}
-.criterion-results{display:grid;gap:6px;align-content:start;min-width:0}
-.criterion-results.is-paired{grid-template-columns:repeat(2,minmax(0,1fr))}
-.criterion-result{border:1px solid var(--border);background:var(--bg);border-radius:6px;padding:7px 9px;font-size:12px}
-.criterion-result h5{margin:0 0 5px;font-size:10px}
-.criterion-result>.muted{margin-top:5px}
-pre{font:12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10px;margin:0}
-.footer{margin-top:32px;padding:24px 0;border-top:1px solid var(--border);border-bottom:0}
-.footer-inner{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px}
-.footer h2,.footer nav strong{display:block;font:650 1rem/1.3 var(--sans);margin:0 0 6px}
-.footer ul{list-style:none;margin:0;padding:0}
-.footer li+li{margin-top:4px}
-.footer-note{border-top:1px solid var(--border);margin-top:18px;padding-top:12px}
-.actions button{background:var(--surface);font-size:12px;min-height:34px}
-.actions #print{background:var(--text);color:var(--on-strong);border-color:var(--text)}
-.js-only{display:none}.interactive .js-only:not([hidden]){display:flex}
-@media(max-width:820px){.two-column{grid-template-columns:minmax(0,1fr)}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.container{width:calc(100% - 32px)}}
-@media(max-width:700px){.dimension-line{grid-template-columns:minmax(0,1fr);gap:6px}.dimension-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.weight-label{margin:0}.distribution-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:440px){.panel{padding:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-top:24px}.table-wrap{padding-bottom:5px}.dimension-phases.is-paired{grid-template-columns:minmax(0,1fr)}.filter-control{flex:1 1 150px}.distribution-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media screen and (min-width:901px){.table-cards .skill-gauges{min-width:188px}}
-@media(max-width:640px){.topbar{position:static}.topbar-inner{gap:8px}.actions{gap:5px}section,.finding[id],tr[id]{scroll-margin-top:12px}}
-@media screen and (max-width:700px){.artifact-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.artifact-facts{grid-template-columns:minmax(0,1fr)}}
-@media screen and (max-width:350px){.artifact-summary{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.criterion{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:460px){.formula-grid{grid-template-columns:minmax(0,1fr)}.evidence-fields>div{grid-template-columns:minmax(0,1fr);gap:0}}
-@media(max-width:560px){.snapshot-meta,.footer-inner{grid-template-columns:minmax(0,1fr)}}
-@media screen and (max-width:700px){
-  .table-wrap:not(.table-cards) table{min-width:480px}
+:root[data-theme=light] { color-scheme:light; --page:#f1f4f8; --surface:#fff; --soft:#edf2f7; --ink:#142436; --muted:#465b70;
+  --edge:#c7d2de; --link:#17588c; --pass:#217364; --fail:#a23142; --warn:#87500e; --unknown:#956625; }
+:root[data-theme=dark] { color-scheme:dark; --page:#111923; --surface:#182432; --soft:#223142; --ink:#eaf0f7; --muted:#bcc9d8;
+  --edge:#425367; --link:#9dcfff; --pass:#70c6b2; --fail:#ff9fAD; --warn:#ffc783; --unknown:#c59352; }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; color:var(--ink); background:var(--page); overflow-wrap:anywhere }
+.container { width:min(100% - clamp(1rem, 5vw, 4rem), 74rem); margin-inline:auto; min-width:0 }
+.topbar,.footer { background:var(--surface); border-block:1px solid var(--edge); padding-block:.8rem }
+.topbar .container,.section-nav,.footer nav { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem }
+.topbar .container { justify-content:space-between }
+.page-title { padding:clamp(1.25rem, 4vw, 3rem) 0 1rem }
+h1,h2,h3,h4,p,dl { margin:0 }
+h1 { font-size:clamp(1.65rem, 5vw, 3rem); line-height:1.14 }
+h2 { font-size:1.4rem; margin-block-end:.65rem }
+h3,h4 { font-size:1.05rem; line-height:1.35 }
+h3:not(:first-child), p + p { margin-top:.55rem }
+p,h1 { margin-block-end:.25rem }
+a { color:var(--link); text-underline-offset:.16em }
+:focus-visible { outline:2px solid var(--link); outline-offset:3px }
+.skip { position:absolute; top:.5rem; left:.5rem; padding:.5rem; background:var(--surface); transform:translateY(-160%) }
+.skip:focus { transform:none }
+.section-nav a { padding:.35rem .55rem; border-radius:.25rem; background:var(--surface) }
+section { min-width:0; margin-block:1rem; padding:clamp(.8rem, 3vw, 1.5rem); border:1px solid var(--edge); border-radius:.65rem; background:var(--surface); scroll-margin:1rem }
+.muted { color:var(--muted); font-size:.92rem }
+.notice { border-inline-start:.2rem solid var(--warn); padding:.4rem .65rem; background:var(--soft) }
+.verdict { font-size:clamp(1.08rem, 3.5vw, 1.35rem); margin-bottom:.4rem }
+.split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-top:1rem }
+.scorecard { min-width:0; border:1px solid var(--edge); border-radius:.5rem; padding:.8rem; --ring:var(--warn) }
+.scorecard.fail { --ring:var(--fail) }
+.scorecard.covered { --ring:var(--pass) }
+.score-body { display:flex; flex-wrap:wrap; align-items:center; gap:.85rem; margin:.6rem 0 }
+.ring { display:grid; place-items:center; width:5.5rem; aspect-ratio:1; border-radius:50%; background:conic-gradient(var(--ring) var(--coverage), var(--edge) 0) }
+.ring span { width:4.5rem; aspect-ratio:1; display:grid; place-items:center; border-radius:50%; background:var(--surface); font-weight:650 }
+.score-body dl { flex:1 1 10rem; min-width:0 }
+.score-body dl div { display:flex; gap:.5rem; justify-content:space-between; flex-wrap:wrap }
+dd { margin:0; font-weight:650 }
+.count-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr)); gap:.35rem 1rem }
+.count-list div { display:flex; justify-content:space-between; gap:.35rem; padding:.3rem .5rem; background:var(--soft); border-radius:.25rem }
+.distribution { display:flex; height:.55rem; margin:.55rem 0; border-radius:.25rem; overflow:hidden }
+.distribution .pass { background:var(--pass) }
+.distribution .fail { background:var(--fail) }
+.distribution .unknown { background:var(--unknown) }
+.distribution .not_applicable { background:var(--edge) }
+.result { font-weight:650; color:var(--muted) }
+.result.pass { color:var(--pass) }
+.result.fail { color:var(--fail) }
+.result.unknown { color:var(--warn) }
+details { min-width:0; margin:.45rem 0; border-top:1px solid var(--edge) }
+summary { cursor:pointer; padding:.45rem 0; font-weight:600 }
+.detail-body { min-width:0; padding-inline-start:.55rem; padding-bottom:.35rem }
+.record { min-width:0; border-top:1px solid var(--edge); padding:.65rem 0 }
+.record:last-child { padding-bottom:0 }
+.record h3,.record h4 { margin:0 0 .25rem }
+ul,ol { padding-inline-start:1.4rem; margin:.35rem 0 .6rem }
+pre { margin:.3rem 0; max-width:100%; overflow:auto; padding:.65rem; background:var(--soft); border-radius:.25rem; font: .85rem/1.5 ui-monospace,monospace; tab-size:2 }
+pre.data { white-space:pre-wrap; overflow-wrap:anywhere }
+code { font-family:ui-monospace,monospace; overflow-wrap:anywhere }
+.toolbar { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; gap:.6rem; align-items:end; margin:.4rem 0 }
+label { min-width:0; display:grid; gap:.15rem; font-size:.92rem }
+input,select,button { min-width:0; max-width:100%; font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--edge); border-radius:.3rem; padding:.32rem .5rem }
+button { cursor:pointer }
+.footer h2 { font-size:1rem }
+@media (max-width: 41rem) {
+  .split { grid-template-columns:minmax(0,1fr) }
+  .toolbar { grid-template-columns:minmax(0,1fr) }
 }
-@media screen and (max-width:900px){
-  .table-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .table-cards table,.table-cards tbody{display:block}
-  .table-cards tr:not([hidden]){display:block;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;overflow:hidden}
-  .table-cards tr:last-child{margin-bottom:0}
-  .table-cards td{display:grid;grid-template-columns:minmax(76px,2fr) minmax(0,4fr);gap:8px;padding:7px 10px}
-  .table-cards td:first-child{display:block;background:var(--surface-2);font-weight:650}
-  .table-cards td:last-child{border-bottom:0}
-  .table-cards td:not(:first-child) .cell-label{display:block;font:11px/1.5 var(--mono);color:var(--muted)}
-  .table-cards td>div{min-width:0}
-  .table-cards td:has(.skill-gauges){display:block}
-  .table-cards td:has(.skill-gauges) .cell-label{margin-bottom:6px}
-}
-@media print{
-  :root,html[data-theme]{color-scheme:light;--bg:#fff;--surface:#fff;--surface-2:#eee;--border:#ccc;--text:#111;--muted:#414141;--accent:#235995;--danger:#922020;--warning:#774d06;--neutral:#666}
-  .container{width:100%}.topbar,.section-nav,.actions,.skip-link,.interactive .js-only{display:none}.table-wrap{overflow:visible}
-  h2,h3,summary{break-after:avoid}tr,.finding,.dimension-line,.distribution-cell,.criterion{break-inside:avoid}body{print-color-adjust:exact}
+@media print {
+  :root,:root[data-theme] { color-scheme:light; --page:white; --surface:white; --ink:black; --muted:#333; --edge:#aaa; --soft:#f4f4f4; --link:#174775 }
+  .container { width:100% }
+  section { border:none; padding:0 }
+  .record,.scorecard,h2 { break-inside:avoid }
+  .topbar,.section-nav,.toolbar,.skip { display:none !important }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere }
 }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#overview">Skip to report</a>
-<header class="topbar"><div class="container topbar-inner">
-  <div class="row"><div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg></div><div><strong>ArcForge Context Doctor</strong><div class="eyebrow">Agent environment diagnostics</div></div></div>
-  <div class="actions js-only"><button id="theme" type="button" aria-pressed="false">Light theme</button><button id="expand" type="button">Expand all</button><button id="collapse" type="button">Collapse all</button><button id="print" type="button">Print report</button></div>
-</div></header>
-<main class="container">
+<a class="skip" href="#main">Skip to report</a>
+<div class="topbar"><div class="container"><strong>ArcForge / Context Doctor</strong><button type="button" id="theme" hidden>Toggle theme</button></div></div>
+<main class="container" id="main">
 <!-- REPORT START -->
-<div class="hero"><div class="hero-heading"><div><div class="eyebrow">Workspace diagnostics · Example release workspace</div><h1>Critical evidence is incomplete.</h1></div>
-    <span class="report-status">Preservation unverified</span></div>
-    <p class="hero-subtitle">Diagnose your agent. Repair its context. Prove the improvement.</p><div class="metadata">
-    <span>Generated: <time datetime="2026-12-07T14:20:00.000Z">2026-12-07 14:20:00.000 UTC (+00:00)</time></span>
-    <span>Synthetic project fixture</span><span>Rubric: v4</span><span>Run: example-001</span><span>Harness: Example CLI</span><span>Version: 1.0 (fixture)</span><span>Model: Unknown</span><span>Intent: Repair</span></div>
-    <p class="notice">Demonstration report. All project, measurement and evaluation data are synthetic.</p></div>
-<nav class="section-nav" aria-label="Report sections"><span class="eyebrow">On this page</span><ul><li><a href="#overview">Overview</a></li><li><a href="#dimensions">Health dimensions</a></li><li><a href="#footprint">Context footprint</a></li><li><a href="#freshness">Skill freshness</a></li><li><a href="#inventory">File inventory</a></li><li><a href="#findings">Findings</a></li><li><a href="#conflicts">Instruction conflicts</a></li><li><a href="#preservation">Instruction preservation</a></li><li><a href="#decisions">User decisions</a></li><li><a href="#repairs">Repair ledger</a></li><li><a href="#verification">Verification</a></li><li><a href="#diagnostics">Diagnostic execution</a></li><li><a href="#methodology">Methodology</a></li><li><a href="#recommendations">Recommendations</a></li></ul></nav>
-<section id="overview"><div class="section-heading"><div class="eyebrow">01 / Diagnostics</div><h2>Environment at a glance</h2></div><div class="two-column"><div class="panel health-panel"><h3>Observed health</h3>
-      <p class="muted">Ring shows evidence coverage. Observed health is the pass rate for evaluated checks.</p><div class="score-comparison is-comparison">
-      <div class="score-phase"><div class="gauge gauge-before limited" style="--coverage:4.833333333333333%">
-    <div class="gauge-inner"><span class="gauge-phase">Before</span>
-    <span class="gauge-score"><span>Observed health</span><strong>44.8<small>/100</small></strong></span>
-    <span class="gauge-evidence"><span>Evidence coverage</span><b>4.8%</b></span><span class="gauge-note">Limited evidence</span>
-    <span class="gauge-note">Critical evidence gap</span></div></div><p class="muted">Verified health 2.2%</p></div><div class="score-phase"><div class="gauge gauge-after limited" style="--coverage:4.833333333333333%">
-    <div class="gauge-inner"><span class="gauge-phase">After</span>
-    <span class="gauge-score"><span>Observed health</span><strong>100<small>/100</small></strong></span>
-    <span class="gauge-evidence"><span>Evidence coverage</span><b>4.8%</b></span><span class="gauge-note">Limited evidence</span>
-    <span class="gauge-note">Critical evidence gap</span></div></div><p class="muted">Verified health 4.8%</p></div></div>
-      <div class="health-summary"><div><strong class="headline-number">+55.2 pp</strong>
-        <span class="eyebrow">Comparable score change</span></div><div><p class="muted">4.8 common atomic weight</p>
-        <p class="muted">Common coverage: 4.8% of applicable baseline weight</p>
-        <p class="muted">Evidence coverage change: 0.0 pp</p></div></div><p class="health-verdict"><strong>CRITICAL_EVIDENCE_INCOMPLETE</strong></p></div>
-      <div class="panel footprint-panel"><div class="footprint-heading"><h3>Discovered instruction footprint</h3><span class="eyebrow">Estimated tokens</span></div>
-      <p class="footprint-headline"><strong class="headline-number">57.1%</strong><span>static footprint reduction</span></p>
-      <div class="footprint-phase baseline-bar">
-    <div class="footprint-label"><span>Before</span><strong>3,800</strong></div>
-    <div class="bars " aria-hidden="true"><i style="width:100%"></i></div></div><div class="footprint-phase">
-    <div class="footprint-label"><span>After</span><strong>1,630</strong></div>
-    <div class="bars " aria-hidden="true"><i style="width:42.89473684210526%"></i></div></div><div class="footprint-notes"><p><strong>Always-on reduction:</strong> Unavailable</p>
-      <p class="muted">Disk-based estimates do not prove runtime token or cost savings.</p>
-      <p><strong>Behavioral status:</strong> UNKNOWN: No live model trials were run.</p><p><strong>Runtime evidence:</strong> Illustrative identity only.</p></div></div></div>
-      <div class="metrics"><div class="metric"><span>Artifacts inventoried</span><strong>3</strong></div><div class="metric"><span>Text artifacts inspected</span><strong>3</strong></div><div class="metric"><span>Files repaired</span><strong>1</strong></div><div class="metric"><span>Open findings</span><strong>1</strong></div><div class="metric"><span>Critical blockers</span><strong>0</strong></div></div></section>
-<section id="dimensions"><div class="section-heading"><div class="eyebrow">02 / Diagnostics</div><h2>Health dimensions</h2></div><div class="panel"><div class="dimension-intro"><div><h3>Weighted evidence by category</h3>
-    <p class="muted">Observed health uses evaluated checks. Bar segments show how the applicable weight was assessed.</p></div>
-    <ul class="dimension-legend" aria-label="Evidence legend"><li class="pass">Passed</li><li class="fail">Failed</li><li class="muted">Unknown</li></ul></div>
-    <article class="dimension-line"><div class="dimension-title"><span class="weight-label">10 / 100</span><h3>Runtime discovery and compatibility</h3></div>
-      <div class="dimension-phases is-paired"><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">Before</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 10 unknown weight</span><span>0.0% coverage</span></div></div><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">After</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 10 unknown weight</span><span>0.0% coverage</span></div></div></div></article><article class="dimension-line"><div class="dimension-title"><span class="weight-label">10 / 100</span><h3>Skill activation and ownership</h3></div>
-      <div class="dimension-phases is-paired"><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">Before</span>
-        <strong>50.0% observed</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:6.666666666666666%"></i><i style="width:6.666666666666666%"></i><i style="width:86.66666666666666%"></i></div>
-        <div class="dimension-readout"><span>0.7 passed / 0.7 failed / 8.7 unknown weight</span><span>13.3% coverage</span></div></div><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">After</span>
-        <strong>100.0% observed</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:13.333333333333332%"></i><i style="width:0%"></i><i style="width:86.66666666666666%"></i></div>
-        <div class="dimension-readout"><span>1.3 passed / 0 failed / 8.7 unknown weight</span><span>13.3% coverage</span></div></div></div></article><article class="dimension-line"><div class="dimension-title"><span class="weight-label">10 / 100</span><h3>Instruction integrity</h3></div>
-      <div class="dimension-phases is-paired"><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">Before</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 10 unknown weight</span><span>0.0% coverage</span></div></div><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">After</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 10 unknown weight</span><span>0.0% coverage</span></div></div></div></article><article class="dimension-line"><div class="dimension-title"><span class="weight-label">10 / 100</span><h3>Context efficiency and performance</h3></div>
-      <div class="dimension-phases is-paired"><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">Before</span>
-        <strong>100.0% observed</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:15%"></i><i style="width:0%"></i><i style="width:85%"></i></div>
-        <div class="dimension-readout"><span>1.5 passed / 0 failed / 8.5 unknown weight</span><span>15.0% coverage</span></div></div><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">After</span>
-        <strong>100.0% observed</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:15%"></i><i style="width:0%"></i><i style="width:85%"></i></div>
-        <div class="dimension-readout"><span>1.5 passed / 0 failed / 8.5 unknown weight</span><span>15.0% coverage</span></div></div></div></article><article class="dimension-line"><div class="dimension-title"><span class="weight-label">10 / 100</span><h3>Progressive disclosure</h3></div>
-      <div class="dimension-phases is-paired"><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">Before</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 10 unknown weight</span><span>0.0% coverage</span></div></div><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">After</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 10 unknown weight</span><span>0.0% coverage</span></div></div></div></article><article class="dimension-line"><div class="dimension-title"><span class="weight-label">10 / 100</span><h3>Knowledge and reference integrity</h3></div>
-      <div class="dimension-phases is-paired"><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">Before</span>
-        <strong>0.0% observed</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:20%"></i><i style="width:80%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 2 failed / 8 unknown weight</span><span>20.0% coverage</span></div></div><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">After</span>
-        <strong>100.0% observed</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:20%"></i><i style="width:0%"></i><i style="width:80%"></i></div>
-        <div class="dimension-readout"><span>2 passed / 0 failed / 8 unknown weight</span><span>20.0% coverage</span></div></div></div></article><article class="dimension-line"><div class="dimension-title"><span class="weight-label">15 / 100</span><h3>Security and governance</h3></div>
-      <div class="dimension-phases is-paired"><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">Before</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 15 unknown weight</span><span>0.0% coverage</span></div></div><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">After</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 15 unknown weight</span><span>0.0% coverage</span></div></div></div></article><article class="dimension-line"><div class="dimension-title"><span class="weight-label">5 / 100</span><h3>Memory management and context continuity</h3></div>
-      <div class="dimension-phases is-paired"><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">Before</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 5 unknown weight</span><span>0.0% coverage</span></div></div><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">After</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 5 unknown weight</span><span>0.0% coverage</span></div></div></div></article><article class="dimension-line"><div class="dimension-title"><span class="weight-label">15 / 100</span><h3>Behavioral effectiveness</h3></div>
-      <div class="dimension-phases is-paired"><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">Before</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 15 unknown weight</span><span>0.0% coverage</span></div></div><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">After</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 15 unknown weight</span><span>0.0% coverage</span></div></div></div></article><article class="dimension-line"><div class="dimension-title"><span class="weight-label">5 / 100</span><h3>Maintainability and recoverability</h3></div>
-      <div class="dimension-phases is-paired"><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">Before</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 5 unknown weight</span><span>0.0% coverage</span></div></div><div class="dimension-phase"><div class="dimension-values"><span class="eyebrow">After</span>
-        <strong>Not evaluated</strong></div>
-        <div class="bars " aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i><i style="width:100%"></i></div>
-        <div class="dimension-readout"><span>0 passed / 0 failed / 5 unknown weight</span><span>0.0% coverage</span></div></div></div></article></div>
-      <div class="distribution panel"><h3>Finding distribution</h3><p class="muted">Open counts include baseline findings without closure evidence.</p>
-      <div class="distribution-grid"><div class="distribution-cell"><h3 class="fail">Critical</h3><p class="muted">0 open · 0 verified resolved</p><div class="bars finding-bars" aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i></div></div><div class="distribution-cell"><h3 class="fail">High</h3><p class="muted">0 open · 1 verified resolved</p><div class="bars finding-bars" aria-hidden="true"><i style="width:0%"></i><i style="width:50%"></i></div></div><div class="distribution-cell"><h3 class="warn">Medium</h3><p class="muted">0 open · 0 verified resolved</p><div class="bars finding-bars" aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i></div></div><div class="distribution-cell"><h3 class="muted">Low</h3><p class="muted">0 open · 0 verified resolved</p><div class="bars finding-bars" aria-hidden="true"><i style="width:0%"></i><i style="width:0%"></i></div></div><div class="distribution-cell"><h3 class="muted">Informational</h3><p class="muted">1 open · 0 verified resolved</p><div class="bars finding-bars" aria-hidden="true"><i style="width:50%"></i><i style="width:0%"></i></div></div></div></div></section>
-<section id="footprint"><div class="section-heading"><div class="eyebrow">03 / Diagnostics</div><h2>Context footprint</h2></div><div class="panel"><p><strong>Before method:</strong> Synthetic static token estimate</p><p><strong>After method:</strong> Synthetic static token estimate</p><h3>Estimated discovered footprint by type</h3><div class="dimension"><h3>Instruction</h3><p class="muted">Before · 2,400 tokens</p><div class="bars " aria-hidden="true"><i style="width:63.1578947368421%"></i></div><p class="muted">After · 400 tokens</p><div class="bars " aria-hidden="true"><i style="width:10.526315789473685%"></i></div></div><div class="dimension"><h3>Reference</h3><p class="muted">Before · 0 tokens</p><div class="bars " aria-hidden="true"><i style="width:0%"></i></div><p class="muted">After · 780 tokens</p><div class="bars " aria-hidden="true"><i style="width:20.526315789473685%"></i></div></div><div class="dimension"><h3>Skill</h3><p class="muted">Before · 1,400 tokens</p><div class="bars " aria-hidden="true"><i style="width:36.8421052631579%"></i></div><p class="muted">After · 450 tokens</p><div class="bars " aria-hidden="true"><i style="width:11.842105263157896%"></i></div></div><div class="table-wrap" tabindex="0" role="region" aria-label="Measurement table"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Measurement</th><th scope="col" role="columnheader">Before</th><th scope="col" role="columnheader">After</th></tr></thead><tbody role="rowgroup"><tr><td>Total discovered</td><td>3,800</td><td>1,630</td></tr><tr><td>Root candidates</td><td>2,400</td><td>400</td></tr><tr><td>Scoped candidates</td><td>0</td><td>0</td></tr><tr><td>Always-on</td><td>Unavailable</td><td>Unavailable</td></tr><tr><td>Skill metadata</td><td>45</td><td>45</td></tr><tr><td>Activated instructions</td><td>Unavailable</td><td>Unavailable</td></tr><tr><td>Optional knowledge</td><td>0</td><td>780</td></tr><tr><td>Duplicate candidates</td><td>0</td><td>0</td></tr><tr><td>Observed input tokens</td><td>Unavailable</td><td>Unavailable</td></tr><tr><td>Cached input tokens</td><td>Unavailable</td><td>Unavailable</td></tr><tr><td>Uncached input tokens</td><td>Unavailable</td><td>Unavailable</td></tr><tr><td>Output tokens</td><td>Unavailable</td><td>Unavailable</td></tr><tr><td>Tool calls</td><td>Unavailable</td><td>Unavailable</td></tr><tr><td>Latency (ms)</td><td>Unavailable</td><td>Unavailable</td></tr><tr><td>Cost per successful task</td><td>Unavailable</td><td>Unavailable</td></tr><tr><td>Discovered · Instruction</td><td>2,400</td><td>400</td></tr><tr><td>Discovered · Reference</td><td>0</td><td>780</td></tr><tr><td>Discovered · Skill</td><td>1,400</td><td>450</td></tr></tbody></table></div></div></section>
-<section id="freshness"><div class="section-heading"><div class="eyebrow">04 / Diagnostics</div><h2>Skill freshness</h2><p class="muted">Age is not proof of obsolescence.</p></div><div class="panel"><p class="muted">Review recommended: 1</p><div data-filter><div class="toolbar js-only">
-  <label class="search-control"><span class="control-label">Search</span><span class="search-shell"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="Search skills" placeholder="Search skills"></span></label>
-  <label class="filter-control"><span class="control-label">Filter</span><span class="select-shell"><select aria-label="Filter skills"><option value="">All freshness states</option><option>Review recommended</option></select></span></label>
-  <span role="status">1 of 1 shown</span></div><div class="table-wrap table-cards" tabindex="0" role="region" aria-label="Skill table"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Skill</th><th scope="col" role="columnheader">Last modified</th><th scope="col" role="columnheader">Age (days)</th><th scope="col" role="columnheader">Last validated</th><th scope="col" role="columnheader">Freshness</th><th scope="col" role="columnheader">Health</th><th scope="col" role="columnheader">Action</th></tr></thead><tbody role="rowgroup"><tr role="row" data-kind="Review recommended"><td role="cell"><span aria-hidden="true" class="cell-label">Skill</span><div><code>skills/release-notes/SKILL.md</code></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Last modified</span><div><time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Age (days)</span><div>0</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Last validated</span><div><time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Freshness</span><div>Review recommended</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Health</span><div><div class="skill-gauges"><div class="gauge gauge-before covered" style="--coverage:100%">
-    <div class="gauge-inner"><span class="gauge-phase">Before</span>
-    <span class="gauge-score"><span>Observed health</span><strong>0<small>/100</small></strong></span>
-    <span class="gauge-evidence"><span>Evidence coverage</span><b>100%</b></span>
-    </div></div><div class="gauge gauge-after covered" style="--coverage:100%">
-    <div class="gauge-inner"><span class="gauge-phase">After</span>
-    <span class="gauge-score"><span>Observed health</span><strong>100<small>/100</small></strong></span>
-    <span class="gauge-evidence"><span>Evidence coverage</span><b>100%</b></span>
-    </div></div></div></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Action</span><div>Retain and evaluate</div></td></tr></tbody></table></div></div></div></section>
-<section id="inventory"><div class="section-heading"><div class="eyebrow">05 / Diagnostics</div><h2>File inventory</h2></div><div class="panel"><div data-filter><div class="toolbar js-only">
-  <label class="search-control"><span class="control-label">Search</span><span class="search-shell"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="Search inventory" placeholder="Search inventory"></span></label>
-  <label class="filter-control"><span class="control-label">Filter</span><span class="select-shell"><select aria-label="Filter inventory"><option value="">All artifact types</option><option>Instruction</option><option>Reference</option><option>Skill</option></select></span></label>
-  <span role="status">3 of 3 shown</span></div><div class="artifact-list"><article class="artifact-card" data-kind="Instruction"><h3><code>AGENTS.md</code></h3>
-      <dl class="artifact-summary"><div><dt>Type / candidate harness</dt><dd>Instruction<p class="muted">Portable</p></dd></div><div><dt>Bytes · before / after</dt><dd>9,600 / 1,600</dd></div>
-      <div><dt>Estimated tokens · before / after</dt><dd>2,400 / 400</dd></div><div><dt>Git</dt><dd>Tracked<p class="muted">Modified</p></dd></div>
-      <div><dt>Health</dt><dd><p><strong>Before:</strong> Unavailable · Unavailable coverage</p><p><strong>After:</strong> Unavailable · Unavailable coverage</p></dd></div><div><dt>Action</dt><dd>Retain and evaluate</dd></div></dl><details><summary>Artifact details</summary><div class="detail-body"><div class="artifact-facts"><div><h4>Scope and activation</h4><dl><div><dt>Scope</dt><dd>.</dd></div><div><dt>Activation</dt><dd>Repository resource</dd></div><div><dt>Skill</dt><dd>Unavailable</dd></div></dl></div><div><h4>Timestamps and history</h4><dl><div><dt>First observed Git addition</dt><dd>Unavailable</dd></div><div><dt>Latest committed modification</dt><dd>Unavailable</dd></div><div><dt>History</dt><dd>Unavailable</dd></div><div><dt>Filesystem modification</dt><dd><time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></dd></div><div><dt>Timestamp basis</dt><dd>Unavailable</dd></div></dl></div><div><h4>Content and validation</h4><dl><div><dt>SHA-256</dt><dd><code>0000000000000000000000000000000000000000000000000000000000000000</code></dd></div><div><dt>Lines / words</dt><dd>Unavailable / Unavailable</dd></div><div><dt>Validation</dt><dd>Unavailable</dd></div></dl></div></div><div class="artifact-checks"><h4>Artifact checks</h4><p class="muted">No file-specific assessment recorded.</p></div></div></details></article><article class="artifact-card" data-kind="Reference"><h3><code>skills/release-notes/references/guidance.md</code></h3><p class="muted">After only</p>
-      <dl class="artifact-summary"><div><dt>Type / candidate harness</dt><dd>Reference<p class="muted">Portable</p></dd></div><div><dt>Bytes · before / after</dt><dd>Unavailable / 3,120</dd></div>
-      <div><dt>Estimated tokens · before / after</dt><dd>Unavailable / 780</dd></div><div><dt>Git</dt><dd>Tracked<p class="muted">Modified</p></dd></div>
-      <div><dt>Health</dt><dd><p><strong>Before:</strong> Unavailable</p><p><strong>After:</strong> Unavailable · Unavailable coverage</p></dd></div><div><dt>Action</dt><dd>Retain and evaluate</dd></div></dl><details><summary>Artifact details</summary><div class="detail-body"><div class="artifact-facts"><div><h4>Scope and activation</h4><dl><div><dt>Scope</dt><dd>.</dd></div><div><dt>Activation</dt><dd>Repository resource</dd></div><div><dt>Skill</dt><dd>Unavailable</dd></div></dl></div><div><h4>Timestamps and history</h4><dl><div><dt>First observed Git addition</dt><dd>Unavailable</dd></div><div><dt>Latest committed modification</dt><dd>Unavailable</dd></div><div><dt>History</dt><dd>Unavailable</dd></div><div><dt>Filesystem modification</dt><dd><time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></dd></div><div><dt>Timestamp basis</dt><dd>Unavailable</dd></div></dl></div><div><h4>Content and validation</h4><dl><div><dt>SHA-256</dt><dd><code>0000000000000000000000000000000000000000000000000000000000000000</code></dd></div><div><dt>Lines / words</dt><dd>Unavailable / Unavailable</dd></div><div><dt>Validation</dt><dd>Unavailable</dd></div></dl></div></div><div class="artifact-checks"><h4>Artifact checks</h4><p class="muted">No file-specific assessment recorded.</p></div></div></details></article><article class="artifact-card" data-kind="Skill"><h3><code>skills/release-notes/SKILL.md</code></h3>
-      <dl class="artifact-summary"><div><dt>Type / candidate harness</dt><dd>Skill<p class="muted">Portable</p></dd></div><div><dt>Bytes · before / after</dt><dd>5,600 / 1,800</dd></div>
-      <div><dt>Estimated tokens · before / after</dt><dd>1,400 / 450</dd></div><div><dt>Git</dt><dd>Tracked<p class="muted">Modified</p></dd></div>
-      <div><dt>Health</dt><dd><div class="skill-gauges"><div class="gauge gauge-before covered" style="--coverage:100%">
-    <div class="gauge-inner"><span class="gauge-phase">Before</span>
-    <span class="gauge-score"><span>Observed health</span><strong>0<small>/100</small></strong></span>
-    <span class="gauge-evidence"><span>Evidence coverage</span><b>100%</b></span>
-    </div></div><div class="gauge gauge-after covered" style="--coverage:100%">
-    <div class="gauge-inner"><span class="gauge-phase">After</span>
-    <span class="gauge-score"><span>Observed health</span><strong>100<small>/100</small></strong></span>
-    <span class="gauge-evidence"><span>Evidence coverage</span><b>100%</b></span>
-    </div></div></div></dd></div><div><dt>Action</dt><dd>Retain and evaluate</dd></div></dl><details><summary>Artifact details</summary><div class="detail-body"><div class="artifact-facts"><div><h4>Scope and activation</h4><dl><div><dt>Scope</dt><dd>.</dd></div><div><dt>Activation</dt><dd>On-demand candidate</dd></div><div><dt>Skill</dt><dd>Unavailable</dd></div></dl></div><div><h4>Timestamps and history</h4><dl><div><dt>First observed Git addition</dt><dd>Unavailable</dd></div><div><dt>Latest committed modification</dt><dd>Unavailable</dd></div><div><dt>History</dt><dd>Unavailable</dd></div><div><dt>Filesystem modification</dt><dd><time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></dd></div><div><dt>Timestamp basis</dt><dd>Unavailable</dd></div></dl></div><div><h4>Content and validation</h4><dl><div><dt>SHA-256</dt><dd><code>0000000000000000000000000000000000000000000000000000000000000000</code></dd></div><div><dt>Lines / words</dt><dd>Unavailable / Unavailable</dd></div><div><dt>Validation</dt><dd>Unavailable</dd></div></dl></div></div><div class="artifact-checks"><h4>Artifact checks</h4><p><strong>Applicable / passed / failed / unknown checks:</strong> 1 / 1 / 0 / 0</p><div class="dimension"><strong class="artifact-check-id">KI-01</strong><span class="status pass">PASS</span><div class="evidence-links"><span class="eyebrow">Evidence</span><a href="#after-links">links</a></div><p class="muted">Synthetic fixture; no runtime claim.</p></div></div></div></details></article></div></div></div></section>
-<section id="findings"><div class="section-heading"><div class="eyebrow">06 / Diagnostics</div><h2>Findings</h2></div><div class="panel"><h3>Before snapshot</h3><div data-filter><div class="toolbar js-only">
-  <label class="search-control"><span class="control-label">Search</span><span class="search-shell"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="Search before findings" placeholder="Search before findings"></span></label>
-  <label class="filter-control"><span class="control-label">Filter</span><span class="select-shell"><select aria-label="Filter before findings"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Informational</option></select></span></label>
-  <span role="status">2 of 2 shown</span></div><article class="finding" id="before-F-broken-link" data-kind="High">
-    <div class="row"><span class="status fail">High</span><a href="#after-CD-link-repaired"><span class="status pass">Resolved</span></a></div>
-    <h3>Skill reference target missing</h3><p class="mono small">skills/release-notes/SKILL.md · Line 17</p>
-    <dl class="evidence-fields"><div><dt>Scope</dt><dd>Release-note workflow</dd></div><div><dt>Evidence</dt><dd>Relative fixture link target does not exist.</dd></div><div><dt>Impact</dt><dd>Release steps cannot be located.</dd></div>
-    <div><dt>Recommendation</dt><dd>Restore the verified guide and recheck the installed skill.</dd></div><div><dt>Limitation</dt><dd>No runtime activation trial.</dd></div></dl></article><article class="finding" id="before-F-unrun" data-kind="Informational">
-    <div class="row"><span class="status warn">Informational</span><span class="status warn">Still open</span></div>
-    <h3>Runtime behavior remains unverified</h3><p class="mono small">AGENTS.md · Root instruction</p>
-    <dl class="evidence-fields"><div><dt>Scope</dt><dd>Project</dd></div><div><dt>Evidence</dt><dd>No approved model trial.</dd></div><div><dt>Impact</dt><dd>Behavior effects are unknown.</dd></div>
-    <div><dt>Recommendation</dt><dd>Run matched trials before claiming behavior gains.</dd></div><div><dt>Limitation</dt><dd>This is example data.</dd></div></dl></article></div></div><div class="panel"><h3>After snapshot</h3><div data-filter><div class="toolbar js-only">
-  <label class="search-control"><span class="control-label">Search</span><span class="search-shell"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="Search after findings" placeholder="Search after findings"></span></label>
-  <label class="filter-control"><span class="control-label">Filter</span><span class="select-shell"><select aria-label="Filter after findings"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Informational</option></select></span></label>
-  <span role="status">1 of 1 shown</span></div><article class="finding" id="after-F-unrun" data-kind="Informational">
-    <div class="row"><span class="status warn">Informational</span><span class="status muted">Open</span></div>
-    <h3>Runtime behavior remains unverified</h3><p class="mono small">AGENTS.md · Root instruction</p>
-    <dl class="evidence-fields"><div><dt>Scope</dt><dd>Project</dd></div><div><dt>Evidence</dt><dd>No approved model trial.</dd></div><div><dt>Impact</dt><dd>Behavior effects are unknown.</dd></div>
-    <div><dt>Recommendation</dt><dd>Run matched trials before claiming behavior gains.</dd></div><div><dt>Limitation</dt><dd>This is example data.</dd></div></dl></article></div></div></section>
-<section id="conflicts"><div class="section-heading"><div class="eyebrow">07 / Diagnostics</div><h2>Instruction conflicts</h2></div><div class="panel"><p class="muted">No entries recorded.</p></div></section>
-<section id="preservation"><div class="section-heading"><div class="eyebrow">08 / Diagnostics</div><h2>Instruction Preservation</h2></div><div class="panel"><span class="status muted">UNKNOWN</span><p class="notice">Important requirements could not be verified. Do not treat the repair as successfully verified.</p><dl class="formula-grid"><div><dt>Material requirements identified</dt><dd>2</dd></div><div><dt>Preserved unchanged</dt><dd>0</dd></div><div><dt>Safely rewritten</dt><dd>0</dd></div><div><dt>Relocated</dt><dd>1</dd></div><div><dt>Consolidated</dt><dd>0</dd></div><div><dt>Scope adjusted</dt><dd>0</dd></div><div><dt>Approved removals</dt><dd>0</dd></div><div><dt>Awaiting clarification</dt><dd>1</dd></div><div><dt>Unverified preservation</dt><dd>1</dd></div><div><dt>Unauthorized changes</dt><dd>0</dd></div><div><dt>Critical preservation blockers</dt><dd>0</dd></div>
-    <div><dt>Frozen obligations to preserve</dt><dd>2</dd></div>
-    <div><dt>Preservation coverage</dt><dd>50.0%</dd></div>
-    <div><dt>Mapping completeness</dt><dd>100.0%</dd></div></dl><div class="table-wrap table-cards" tabindex="0" role="region" aria-label="Original location table"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Original location</th><th scope="col" role="columnheader">Requirement</th><th scope="col" role="columnheader">Action</th><th scope="col" role="columnheader">Destination</th><th scope="col" role="columnheader">Verification</th><th scope="col" role="columnheader">Approval</th></tr></thead><tbody role="rowgroup"><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Original location</span><div><code>skills/release-notes/SKILL.md</code><p class="muted">Line 17</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Requirement</span><div><strong>REQ-release-guide</strong><p class="muted">Use the release guide for release-note tasks.</p><details><summary>Requirement details</summary><div class="detail-body"><p><strong>Classification:</strong> Reusable workflows</p><p><strong>Intent:</strong> Keep the full workflow available to release-note authors.</p><p><strong>Normative strength:</strong> MUST</p><p><strong>Scope:</strong> Release-note tasks</p><p><strong>Before activation:</strong> Release-note skill reference</p><p><strong>After (safe summary):</strong> The release workflow is in the installed guide.</p><p><strong>Observed strength:</strong> MUST</p><p><strong>Observed activation:</strong> Required relative link from the workflow</p></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Action</span><div>RELOCATE</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Destination</span><div>skills/release-notes/references/guidance.md<p><strong>Proposed destination:</strong> skills/release-notes/references/guidance.md</p><p><strong>Expected activation:</strong> Read the relative guide link on every release-note task.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification</span><div><span class="status pass">PASS</span><p><strong>Method:</strong> Compare the original workflow with the installed guide and verify the relative link.</p><details><summary>Verification evidence</summary><div class="detail-body"><ul><li><a href="#after-preserve-review">semantic</a></li><li><a href="#after-preserve-review">protectedRetention</a></li><li><a href="#after-preserve-review">scope</a></li><li><a href="#after-preserve-review">strength</a></li><li><a href="#after-preserve-review">discoverability</a></li><li><a href="#after-preserve-review">regression</a></li></ul></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Approval</span><div><p><strong>Risk:</strong> Medium</p><p class="muted">AUTHORIZED_SCOPE</p></div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Original location</span><div><code>AGENTS.md</code><p class="muted">Line 80</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Requirement</span><div><strong>REQ-settlement</strong><p class="muted">Settlement review applies before month-end close.</p><details><summary>Requirement details</summary><div class="detail-body"><p><strong>Classification:</strong> Business requirements</p><p><strong>Intent:</strong> Keep the business review in place.</p><p><strong>Normative strength:</strong> MUST</p><p><strong>Scope:</strong> Month-end close</p><p><strong>Before activation:</strong> Root project instructions</p><p><strong>After (safe summary):</strong> Review still required before close.</p><p><strong>Observed strength:</strong> MUST</p><p><strong>Observed activation:</strong> Root project instructions</p></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Action</span><div>DEFER_FOR_CLARIFICATION</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Destination</span><div>AGENTS.md<p><strong>Proposed destination:</strong> AGENTS.md</p><p><strong>Expected activation:</strong> Retain root project instructions.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification</span><div><span class="status muted">UNKNOWN</span><p><strong>Method:</strong> Compare original and candidate; clarify overlapping scope.</p><details><summary>Evidence gaps</summary><div class="detail-body"><ul><li>Clarification is pending.</li></ul></div></details><details><summary>Verification evidence</summary><div class="detail-body"><ul><li><a href="#after-preserve-review">semantic</a></li><li><a href="#after-preserve-review">protectedRetention</a></li><li><a href="#after-preserve-review">scope</a></li><li><a href="#after-preserve-review">strength</a></li><li><a href="#after-preserve-review">discoverability</a></li><li><a href="#after-preserve-review">regression</a></li></ul></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Approval</span><div><p><strong>Risk:</strong> Low</p><p class="muted">NOT_REQUIRED</p></div></td></tr></tbody></table></div></div></section>
-<section id="decisions"><div class="section-heading"><div class="eyebrow">09 / Diagnostics</div><h2>User Decisions</h2><p class="muted">Safe summaries of approved, clarified, rejected, deferred or unresolved decisions.</p></div><div class="panel"><div class="table-wrap table-cards" tabindex="0" role="region" aria-label="Question table"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Question</th><th scope="col" role="columnheader">Why clarification was necessary</th><th scope="col" role="columnheader">Proposal</th><th scope="col" role="columnheader">Decision</th></tr></thead><tbody role="rowgroup"><tr role="row" id="decision-close-scope"><td role="cell"><span aria-hidden="true" class="cell-label">Question</span><div>Does the close rule apply to sandbox settlements?<p class="muted">REQ-settlement</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Why clarification was necessary</span><div>The scope affects which agents must request the review.</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Proposal</span><div>Keep the rule as written until the owner responds.</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Decision</span><div><span class="status muted">UNRESOLVED</span><div><time datetime="2026-12-07T14:05:00.000Z">2026-12-07 14:05:00.000 UTC (+00:00)</time></div></div></td></tr></tbody></table></div></div></section>
-<section id="repairs"><div class="section-heading"><div class="eyebrow">10 / Diagnostics</div><h2>Repair ledger and diffs</h2></div><div class="panel"><details><summary>skills/release-notes/SKILL.md: Restored on-demand guide</summary><div class="detail-body"><p><strong>Previous problem:</strong> The release guide was missing from the installed skill.</p><p><strong>Reason:</strong> Keep optional workflow detail in a referenced resource.</p><p><strong>Evidence:</strong> Fixture target and relative link verified.</p><p><strong>Before / after:</strong> 1,400 estimated tokens / 450 estimated tokens</p><p><strong>Verification:</strong> Link probe passed; behavior unrun.</p><p><strong>Rollback:</strong> Restore the private baseline after checking the current fingerprint.</p><details><summary>Diff block 1 of 1 · 3 lines</summary><div class="detail-body"><pre><span class="muted">@@ -15,2 +15,2 @@</span>
-<span class="remove">-See the old release guide.</span>
-<span class="add">+See [the release guide](references/guidance.md).</span></pre></div></details></div></details></div></section>
-<section id="verification"><div class="section-heading"><div class="eyebrow">11 / Diagnostics</div><h2>Verification</h2></div><div class="panel snapshot-panel"><h3>Before snapshot</h3>
-    <dl class="snapshot-meta"><div><dt>Captured</dt><dd><time datetime="2026-12-07T14:00:00.000Z">2026-12-07 14:00:00.000 UTC (+00:00)</time></dd></div>
-    <div><dt>Behavioral trials</dt><dd>Unavailable</dd></div>
-    <div><dt>Snapshot SHA-256</dt><dd><code>da029ba8de437a44c0d16eaea2804bfe614e9668d601d6b1727d9d77f2452736</code></dd></div></dl>
-    <div class="snapshot-behavior"><div class="row"><h4>Behavior</h4><span class="status muted">UNKNOWN</span></div><p class="muted">No live model trials were run.</p></div>
-    <div class="snapshot-checks"><h4>Verification checks</h4><div class="table-wrap table-cards" tabindex="0" role="region" aria-label="Check table"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Check</th><th scope="col" role="columnheader">Status</th><th scope="col" role="columnheader">Evidence</th></tr></thead><tbody role="rowgroup"><tr role="row" id="before-scan"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Candidate inventory</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>Synthetic budget and scope measurements.</div></td></tr><tr role="row" id="before-metadata"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Frontmatter</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>Synthetic metadata example.</div></td></tr><tr role="row" id="before-links"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Reference validation</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status fail">FAIL</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>Fixture target missing.</div></td></tr><tr role="row" id="before-trial"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Behavioral evaluation</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>No live trial.</div></td></tr><tr role="row" id="before-preserve-review"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Requirement coverage and comparison</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>Synthetic review of the frozen obligations, original scope, candidate destinations and applicable structural regression checks.</div></td></tr><tr role="row" id="before-CD-scan"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Inventory, bounded file inspection and exact duplicate candidates</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>artifacts: 2; inspected: 2; duplicateGroups: 0; rootInstructions: 0; nestedInstructions: 0; Candidate paths, not actual activation. Exact duplicates do not prove redundancy.</div></td></tr><tr role="row" id="before-CD-git"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Git metadata and dirty state</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>tracked: 2; dirty: 0; Git execution requires trusted local configuration. History is not proof of recoverability.</div></td></tr><tr role="row" id="before-CD-footprint"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Calculate and label static context footprint</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>estimatedTokens: 3800; rootCandidateTokens: 2400; scopedCandidateTokens: 0; skillMetadataTokens: 45; referenceTokens: 0; duplicateTokens: 0; memoryBytes: 0; Not actual activation, model input or billed tokens. Memory content not read.</div></td></tr><tr role="row" id="before-CD-skill"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Validate portable skill discovery candidates</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>checked: 1; invalid: 0; The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML.</div></td></tr><tr role="row" id="before-CD-links"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Validate supported local reference targets</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status fail">FAIL</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>checked: 1; valid: 0; broken: 1; unresolved: 0; externalUnverified: 0; noApplicableItems: false; Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.</div></td></tr><tr role="row" id="before-CD-skill-resources"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Probe portable skill resource links</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status fail">FAIL</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>checked: 1; broken: 1; Local paths only; no installed runtime probe.</div></td></tr></tbody></table></div></div></div><div class="panel snapshot-panel"><h3>After snapshot</h3>
-    <dl class="snapshot-meta"><div><dt>Captured</dt><dd><time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></dd></div>
-    <div><dt>Behavioral trials</dt><dd>Unavailable</dd></div>
-    <div><dt>Snapshot SHA-256</dt><dd><code>67cc3269e4622f9f134d0b250bec3fd12e1d2af7be44a3eb347f259c20849a9d</code></dd></div></dl>
-    <div class="snapshot-behavior"><div class="row"><h4>Behavior</h4><span class="status muted">UNKNOWN</span></div><p class="muted">No live model trials were run.</p></div>
-    <div class="snapshot-checks"><h4>Verification checks</h4><div class="table-wrap table-cards" tabindex="0" role="region" aria-label="Check table"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Check</th><th scope="col" role="columnheader">Status</th><th scope="col" role="columnheader">Evidence</th></tr></thead><tbody role="rowgroup"><tr role="row" id="after-scan"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Candidate inventory</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>Synthetic budget and scope measurements.</div></td></tr><tr role="row" id="after-metadata"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Frontmatter</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>Synthetic metadata example.</div></td></tr><tr role="row" id="after-links"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Reference validation</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>Fixture link target is present.</div></td></tr><tr role="row" id="after-trial"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Behavioral evaluation</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>No live trial.</div></td></tr><tr role="row" id="after-preserve-review"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Requirement coverage and comparison</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>Synthetic review of the frozen obligations, original scope, candidate destinations and applicable structural regression checks.</div></td></tr><tr role="row" id="after-CD-scan"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Inventory, bounded file inspection and exact duplicate candidates</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>artifacts: 3; inspected: 3; duplicateGroups: 0; rootInstructions: 0; nestedInstructions: 0; Candidate paths, not actual activation. Exact duplicates do not prove redundancy.</div></td></tr><tr role="row" id="after-CD-git"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Git metadata and dirty state</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>tracked: 3; dirty: 3; Git execution requires trusted local configuration. History is not proof of recoverability.</div></td></tr><tr role="row" id="after-CD-footprint"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Calculate and label static context footprint</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>estimatedTokens: 1630; rootCandidateTokens: 400; scopedCandidateTokens: 0; skillMetadataTokens: 45; referenceTokens: 780; duplicateTokens: 0; memoryBytes: 0; Not actual activation, model input or billed tokens. Memory content not read.</div></td></tr><tr role="row" id="after-CD-skill"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Validate portable skill discovery candidates</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>checked: 1; invalid: 0; The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML.</div></td></tr><tr role="row" id="after-CD-links"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Validate supported local reference targets</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>checked: 1; valid: 1; broken: 0; unresolved: 0; externalUnverified: 0; noApplicableItems: false; Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.</div></td></tr><tr role="row" id="after-CD-skill-resources"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Probe portable skill resource links</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>checked: 1; broken: 0; Local paths only; no installed runtime probe.</div></td></tr><tr role="row" id="after-CD-link-repaired"><td role="cell"><span aria-hidden="true" class="cell-label">Check</span><div>Verify the replacement link for the baseline finding</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Status</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>finding: F-broken-link; checked: 1; valid: 1; Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.</div></td></tr></tbody></table></div></div></div></section>
-<section id="diagnostics"><div class="section-heading"><div class="eyebrow">12 / Diagnostics</div><h2>Diagnostic Execution and Evidence Coverage</h2></div><div class="panel"><h3>Before diagnostics</h3><dl class="formula-grid"><div><dt>Total criteria</dt><dd>36</dd></div><div><dt>Applicable criteria</dt><dd>36</dd></div><div><dt>Applicable checks</dt><dd>50</dd></div><div><dt>Automatically executed checks</dt><dd>6</dd></div><div><dt>Semantic checks</dt><dd>0</dd></div><div><dt>Behavioral checks</dt><dd>0</dd></div><div><dt>Passed</dt><dd>2</dd></div><div><dt>Failed</dt><dd>2</dd></div><div><dt>Unknown</dt><dd>46</dd></div><div><dt>Not applicable</dt><dd>0</dd></div><div><dt>Blocked by environment limits</dt><dd>18</dd></div><div><dt>Checks not executed</dt><dd>27</dd></div><div><dt>Evidence registration completeness</dt><dd>5 of 50 applicable checks with linked records</dd></div><div><dt>Diagnostic execution completeness</dt><dd>Incomplete: checks remain unexecuted or failed to execute</dd></div><div><dt>Execution rate</dt><dd>12.9%</dd></div><div><dt>Applicable base weight</dt><dd>100</dd></div><div><dt>Evaluated weight</dt><dd>4.8</dd></div><div><dt>Passed weight</dt><dd>2.2</dd></div><div><dt>Failed weight</dt><dd>2.7</dd></div><div><dt>Unknown weight</dt><dd>95.2</dd></div><div><dt>Not-applicable weight</dt><dd>0</dd></div><div><dt>Verified health</dt><dd>2.2%</dd></div><div><dt>Upper possible bound</dt><dd>97.3%</dd></div></dl><p><strong>Behavioral verification:</strong> UNKNOWN: No live model trials were run.</p><h4>Project capabilities</h4><p><strong>Stack markers:</strong> JavaScript/TypeScript</p><dl class="formula-grid"><div><dt>rootInstructions</dt><dd>ABSENT: Project inventory</dd></div><div><dt>nestedInstructions</dt><dd>ABSENT: Project inventory</dd></div><div><dt>skills</dt><dd>PRESENT: Project inventory</dd></div><div><dt>customRules</dt><dd>ABSENT: Project inventory</dd></div><div><dt>persistentMemory</dt><dd>ABSENT: Project inventory</dd></div><div><dt>customAgents</dt><dd>ABSENT: Project inventory</dd></div><div><dt>mcp</dt><dd>ABSENT: Recognized project paths and top-level configuration keys; effective runtime policy not inferred.</dd></div><div><dt>hooks</dt><dd>ABSENT: Recognized project paths and top-level configuration keys; effective runtime policy not inferred.</dd></div><div><dt>permissions</dt><dd>ABSENT: Recognized project paths and top-level configuration keys; effective runtime policy not inferred.</dd></div><div><dt>behavioralEvaluations</dt><dd>ABSENT: Project inventory</dd></div><div><dt>workflows</dt><dd>ABSENT: Project inventory</dd></div><div><dt>git</dt><dd>PRESENT: Project inventory</dd></div><div><dt>references</dt><dd>PRESENT: Project inventory</dd></div><div><dt>activeHarness</dt><dd>UNKNOWN: Project files do not establish active runtime state.</dd></div><div><dt>effectiveRuntimePolicy</dt><dd>UNKNOWN: Project files do not establish active runtime state.</dd></div></dl><div class="table-wrap table-cards" tabindex="0" role="region" aria-label="Criterion table"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Criterion</th><th scope="col" role="columnheader">Applicability</th><th scope="col" role="columnheader">Base weight</th><th scope="col" role="columnheader">Effective weight</th><th scope="col" role="columnheader">Verification method</th><th scope="col" role="columnheader">Execution status</th><th scope="col" role="columnheader">Result</th><th scope="col" role="columnheader">Evidence</th><th scope="col" role="columnheader">Limitations</th></tr></thead><tbody role="rowgroup"><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>RT-01.identity</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>RT-02.loading</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>RT-02.precedence</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>RT-03.configuration</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>static</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>RT-03.compatibility</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-01.strategy</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-02.metadata</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Project inventory</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.7</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.7</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>static</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>COMPLETED</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div><details><summary>CD-skill: Validate portable skill discovery candidates</summary><div class="detail-body"><p><strong>Method:</strong> static</p><p><strong>Artifact:</strong> .</p><p><strong>Observation basis:</strong> CD-skill</p><p><strong>Result:</strong> PASS</p><p><strong>Evidence type:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Sample size:</strong> 1</p><p><strong>Source references:</strong> CD-scan</p><p>Recorded: <time datetime="2026-12-07T14:00:00.000Z">2026-12-07 14:00:00.000 UTC (+00:00)</time></p><p><strong>checked:</strong> 1</p><p><strong>invalid:</strong> 0</p><p class="muted">The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML.</p></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-02.resources</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Project inventory</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.7</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.7</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>static</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>COMPLETED</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status fail">FAIL</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div><details><summary>CD-skill-resources: Probe portable skill resource links</summary><div class="detail-body"><p><strong>Method:</strong> static</p><p><strong>Artifact:</strong> .</p><p><strong>Observation basis:</strong> CD-skill-resources</p><p><strong>Result:</strong> FAIL</p><p><strong>Evidence type:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Sample size:</strong> 1</p><p><strong>Source references:</strong> CD-scan</p><p>Recorded: <time datetime="2026-12-07T14:00:00.000Z">2026-12-07 14:00:00.000 UTC (+00:00)</time></p><p><strong>checked:</strong> 1</p><p><strong>broken:</strong> 1</p><p class="muted">Local paths only; no installed runtime probe.</p></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>Local paths only; no installed runtime probe.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-02.compatibility</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Project inventory</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.7</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.7</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-03.positive</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Project inventory</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-03.negative</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Project inventory</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-03.accuracy</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Project inventory</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-04.ownership</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>IN-01.scope</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>IN-01.conflicts</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>IN-02.clarity</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>IN-03.invariants</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>IN-04.ledger</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Repair or restructuring assessment.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>preservation</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">INSUFFICIENT_EVIDENCE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>CE-01.relevance</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>CE-02.footprint</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>measurement</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>COMPLETED</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div><details><summary>CD-footprint: Calculate and label static context footprint</summary><div class="detail-body"><p><strong>Method:</strong> static</p><p><strong>Artifact:</strong> .</p><p><strong>Observation basis:</strong> CD-footprint</p><p><strong>Result:</strong> PASS</p><p><strong>Evidence type:</strong> STATIC_MEASUREMENT</p><p><strong>Sample size:</strong> 1</p><p><strong>Source references:</strong> CD-scan</p><p>Recorded: <time datetime="2026-12-07T14:00:00.000Z">2026-12-07 14:00:00.000 UTC (+00:00)</time></p><p><strong>estimatedTokens:</strong> 3800</p><p><strong>rootCandidateTokens:</strong> 2400</p><p><strong>scopedCandidateTokens:</strong> 0</p><p><strong>skillMetadataTokens:</strong> 45</p><p><strong>referenceTokens:</strong> 0</p><p><strong>duplicateTokens:</strong> 0</p><p><strong>memoryBytes:</strong> 0</p><p class="muted">Not actual activation, model input or billed tokens. Memory content not read.</p></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>Not actual activation, model input or billed tokens. Memory content not read.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>CE-02.budget</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>CE-03.telemetry</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>CE-03.performance</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>PD-01.placement</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>PD-02.references</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>static</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>PD-02.reachability</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>PD-03.retrieval</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>KI-01.links</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>static</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>COMPLETED</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status fail">FAIL</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div><details><summary>CD-links: Validate supported local reference targets</summary><div class="detail-body"><p><strong>Method:</strong> static</p><p><strong>Artifact:</strong> .</p><p><strong>Observation basis:</strong> CD-links</p><p><strong>Result:</strong> FAIL</p><p><strong>Evidence type:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Sample size:</strong> 1</p><p><strong>Source references:</strong> CD-scan</p><p>Recorded: <time datetime="2026-12-07T14:00:00.000Z">2026-12-07 14:00:00.000 UTC (+00:00)</time></p><p><strong>checked:</strong> 1</p><p><strong>valid:</strong> 0</p><p><strong>broken:</strong> 1</p><p><strong>unresolved:</strong> 0</p><p><strong>externalUnverified:</strong> 0</p><p><strong>noApplicableItems:</strong> false</p><p class="muted">Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.</p></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.<details><summary>Formula and results</summary><div class="detail-body"><p><strong>value:</strong> 0.0%</p><p><strong>formula:</strong> valid / checked</p></div></details></div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>KI-01.sufficiency</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>KI-02.freshness</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>KI-03.authority</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SG-01.authority</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SG-02.privacy</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SG-03.untrusted</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SG-04.privilege</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-01.continuity</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-02.facts</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-03.updates</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-04.recovery</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-04.recall</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-05.retention</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-05.abstention</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>BE-01.success</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>BE-02.adherence</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>BE-03.reliability</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>BE-04.regression</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Repair or restructuring assessment.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MA-01.maintenance</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MA-02.trace</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>static</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">TOOL_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div><details><summary>CD-git: Git metadata and dirty state</summary><div class="detail-body"><p><strong>Method:</strong> static</p><p><strong>Artifact:</strong> .</p><p><strong>Observation basis:</strong> CD-git</p><p><strong>Result:</strong> UNKNOWN</p><p><strong>Evidence type:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Sample size:</strong> 1</p><p><strong>Source references:</strong> CD-scan</p><p>Recorded: <time datetime="2026-12-07T14:00:00.000Z">2026-12-07 14:00:00.000 UTC (+00:00)</time></p><p><strong>tracked:</strong> 2</p><p><strong>dirty:</strong> 0</p><p class="muted">Git execution requires trusted local configuration. History is not proof of recoverability.</p></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>Git execution requires trusted local configuration. History is not proof of recoverability.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MA-02.validation</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MA-03.recovery</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Repair or restructuring assessment.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>independent</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr></tbody></table></div><h4>Supporting checks</h4><details><summary>CD-scan: Inventory, bounded file inspection and exact duplicate candidates</summary><div class="detail-body"><p><strong>Method:</strong> static</p><p><strong>Artifact:</strong> .</p><p><strong>Result:</strong> PASS</p><p>Recorded: <time datetime="2026-12-07T14:00:00.000Z">2026-12-07 14:00:00.000 UTC (+00:00)</time></p><p><strong>artifacts:</strong> 2</p><p><strong>inspected:</strong> 2</p><p><strong>duplicateGroups:</strong> 0</p><p><strong>rootInstructions:</strong> 0</p><p><strong>nestedInstructions:</strong> 0</p><p class="muted">Candidate paths, not actual activation. Exact duplicates do not prove redundancy.</p></div></details></div><div class="panel"><h3>After diagnostics</h3><dl class="formula-grid"><div><dt>Total criteria</dt><dd>36</dd></div><div><dt>Applicable criteria</dt><dd>36</dd></div><div><dt>Applicable checks</dt><dd>50</dd></div><div><dt>Automatically executed checks</dt><dd>7</dd></div><div><dt>Semantic checks</dt><dd>0</dd></div><div><dt>Behavioral checks</dt><dd>0</dd></div><div><dt>Passed</dt><dd>4</dd></div><div><dt>Failed</dt><dd>0</dd></div><div><dt>Unknown</dt><dd>46</dd></div><div><dt>Not applicable</dt><dd>0</dd></div><div><dt>Blocked by environment limits</dt><dd>18</dd></div><div><dt>Checks not executed</dt><dd>27</dd></div><div><dt>Evidence registration completeness</dt><dd>6 of 50 applicable checks with linked records</dd></div><div><dt>Diagnostic execution completeness</dt><dd>Incomplete: checks remain unexecuted or failed to execute</dd></div><div><dt>Execution rate</dt><dd>12.9%</dd></div><div><dt>Applicable base weight</dt><dd>100</dd></div><div><dt>Evaluated weight</dt><dd>4.8</dd></div><div><dt>Passed weight</dt><dd>4.8</dd></div><div><dt>Failed weight</dt><dd>0</dd></div><div><dt>Unknown weight</dt><dd>95.2</dd></div><div><dt>Not-applicable weight</dt><dd>0</dd></div><div><dt>Verified health</dt><dd>4.8%</dd></div><div><dt>Upper possible bound</dt><dd>100.0%</dd></div></dl><p><strong>Behavioral verification:</strong> UNKNOWN: No live model trials were run.</p><h4>Project capabilities</h4><p><strong>Stack markers:</strong> JavaScript/TypeScript</p><dl class="formula-grid"><div><dt>rootInstructions</dt><dd>ABSENT: Project inventory</dd></div><div><dt>nestedInstructions</dt><dd>ABSENT: Project inventory</dd></div><div><dt>skills</dt><dd>PRESENT: Project inventory</dd></div><div><dt>customRules</dt><dd>ABSENT: Project inventory</dd></div><div><dt>persistentMemory</dt><dd>ABSENT: Project inventory</dd></div><div><dt>customAgents</dt><dd>ABSENT: Project inventory</dd></div><div><dt>mcp</dt><dd>ABSENT: Recognized project paths and top-level configuration keys; effective runtime policy not inferred.</dd></div><div><dt>hooks</dt><dd>ABSENT: Recognized project paths and top-level configuration keys; effective runtime policy not inferred.</dd></div><div><dt>permissions</dt><dd>ABSENT: Recognized project paths and top-level configuration keys; effective runtime policy not inferred.</dd></div><div><dt>behavioralEvaluations</dt><dd>ABSENT: Project inventory</dd></div><div><dt>workflows</dt><dd>ABSENT: Project inventory</dd></div><div><dt>git</dt><dd>PRESENT: Project inventory</dd></div><div><dt>references</dt><dd>PRESENT: Project inventory</dd></div><div><dt>activeHarness</dt><dd>UNKNOWN: Project files do not establish active runtime state.</dd></div><div><dt>effectiveRuntimePolicy</dt><dd>UNKNOWN: Project files do not establish active runtime state.</dd></div></dl><div class="table-wrap table-cards" tabindex="0" role="region" aria-label="Criterion table"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Criterion</th><th scope="col" role="columnheader">Applicability</th><th scope="col" role="columnheader">Base weight</th><th scope="col" role="columnheader">Effective weight</th><th scope="col" role="columnheader">Verification method</th><th scope="col" role="columnheader">Execution status</th><th scope="col" role="columnheader">Result</th><th scope="col" role="columnheader">Evidence</th><th scope="col" role="columnheader">Limitations</th></tr></thead><tbody role="rowgroup"><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>RT-01.identity</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>RT-02.loading</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>RT-02.precedence</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>RT-03.configuration</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>static</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>RT-03.compatibility</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-01.strategy</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-02.metadata</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Project inventory</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.7</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.7</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>static</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>COMPLETED</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div><details><summary>CD-skill: Validate portable skill discovery candidates</summary><div class="detail-body"><p><strong>Method:</strong> static</p><p><strong>Artifact:</strong> .</p><p><strong>Observation basis:</strong> CD-skill</p><p><strong>Result:</strong> PASS</p><p><strong>Evidence type:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Sample size:</strong> 1</p><p><strong>Source references:</strong> CD-scan</p><p>Recorded: <time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></p><p><strong>checked:</strong> 1</p><p><strong>invalid:</strong> 0</p><p class="muted">The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML.</p></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-02.resources</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Project inventory</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.7</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.7</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>static</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>COMPLETED</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div><details><summary>CD-skill-resources: Probe portable skill resource links</summary><div class="detail-body"><p><strong>Method:</strong> static</p><p><strong>Artifact:</strong> .</p><p><strong>Observation basis:</strong> CD-skill-resources</p><p><strong>Result:</strong> PASS</p><p><strong>Evidence type:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Sample size:</strong> 1</p><p><strong>Source references:</strong> CD-scan</p><p>Recorded: <time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></p><p><strong>checked:</strong> 1</p><p><strong>broken:</strong> 0</p><p class="muted">Local paths only; no installed runtime probe.</p></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>Local paths only; no installed runtime probe.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-02.compatibility</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Project inventory</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.7</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.7</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-03.positive</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Project inventory</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-03.negative</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Project inventory</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-03.accuracy</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Project inventory</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SK-04.ownership</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>IN-01.scope</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>IN-01.conflicts</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>IN-02.clarity</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>IN-03.invariants</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>IN-04.ledger</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Repair or restructuring assessment.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>preservation</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">INSUFFICIENT_EVIDENCE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div><a href="#after-preserve-review">preserve-review</a></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>CE-01.relevance</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>CE-02.footprint</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>measurement</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>COMPLETED</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div><details><summary>CD-footprint: Calculate and label static context footprint</summary><div class="detail-body"><p><strong>Method:</strong> static</p><p><strong>Artifact:</strong> .</p><p><strong>Observation basis:</strong> CD-footprint</p><p><strong>Result:</strong> PASS</p><p><strong>Evidence type:</strong> STATIC_MEASUREMENT</p><p><strong>Sample size:</strong> 1</p><p><strong>Source references:</strong> CD-scan</p><p>Recorded: <time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></p><p><strong>estimatedTokens:</strong> 1630</p><p><strong>rootCandidateTokens:</strong> 400</p><p><strong>scopedCandidateTokens:</strong> 0</p><p><strong>skillMetadataTokens:</strong> 45</p><p><strong>referenceTokens:</strong> 780</p><p><strong>duplicateTokens:</strong> 0</p><p><strong>memoryBytes:</strong> 0</p><p class="muted">Not actual activation, model input or billed tokens. Memory content not read.</p></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>Not actual activation, model input or billed tokens. Memory content not read.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>CE-02.budget</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>CE-03.telemetry</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>CE-03.performance</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>PD-01.placement</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>PD-02.references</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>static</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>PD-02.reachability</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>PD-03.retrieval</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>KI-01.links</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>static</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>COMPLETED</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status pass">PASS</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div><details><summary>CD-links: Validate supported local reference targets</summary><div class="detail-body"><p><strong>Method:</strong> static</p><p><strong>Artifact:</strong> .</p><p><strong>Observation basis:</strong> CD-links</p><p><strong>Result:</strong> PASS</p><p><strong>Evidence type:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Sample size:</strong> 1</p><p><strong>Source references:</strong> CD-scan</p><p>Recorded: <time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></p><p><strong>checked:</strong> 1</p><p><strong>valid:</strong> 1</p><p><strong>broken:</strong> 0</p><p><strong>unresolved:</strong> 0</p><p><strong>externalUnverified:</strong> 0</p><p><strong>noApplicableItems:</strong> false</p><p class="muted">Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.</p></div></details><details><summary>CD-link-repaired: Verify the replacement link for the baseline finding</summary><div class="detail-body"><p><strong>Method:</strong> static</p><p><strong>Artifact:</strong> skills/release-notes/SKILL.md</p><p><strong>Observation basis:</strong> CD-links</p><p><strong>Result:</strong> PASS</p><p><strong>Evidence type:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Sample size:</strong> 1</p><p><strong>Source references:</strong> CD-scan</p><p>Recorded: <time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></p><p><strong>finding:</strong> F-broken-link</p><p><strong>checked:</strong> 1</p><p><strong>valid:</strong> 1</p><p class="muted">Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.</p></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched. Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.<details><summary>Formula and results</summary><div class="detail-body"><p><strong>value:</strong> 100.0%</p><p><strong>formula:</strong> valid / checked</p></div></details></div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>KI-01.sufficiency</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>KI-02.freshness</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>KI-03.authority</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SG-01.authority</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SG-02.privacy</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SG-03.untrusted</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>SG-04.privilege</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>runtime</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">RUNTIME_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-01.continuity</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-02.facts</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-03.updates</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-04.recovery</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-04.recall</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-05.retention</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MM-05.abstention</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>0.5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>BE-01.success</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>5</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>BE-02.adherence</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>BE-03.reliability</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>3</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>BE-04.regression</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Repair or restructuring assessment.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>4</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>behavioral</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">BEHAVIORAL_TRIAL_REQUIRED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MA-01.maintenance</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>2</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MA-02.trace</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>static</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>BLOCKED<p class="muted">TOOL_UNAVAILABLE</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div><details><summary>CD-git: Git metadata and dirty state</summary><div class="detail-body"><p><strong>Method:</strong> static</p><p><strong>Artifact:</strong> .</p><p><strong>Observation basis:</strong> CD-git</p><p><strong>Result:</strong> UNKNOWN</p><p><strong>Evidence type:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Sample size:</strong> 1</p><p><strong>Source references:</strong> CD-scan</p><p>Recorded: <time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></p><p><strong>tracked:</strong> 3</p><p><strong>dirty:</strong> 3</p><p class="muted">Git execution requires trusted local configuration. History is not proof of recoverability.</p></div></details></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>Git execution requires trusted local configuration. History is not proof of recoverability.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MA-02.validation</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>REQUIRED<p class="muted">Mandatory principle; no custom implementation mechanism is required.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>semantic</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr><tr role="row"><td role="cell"><span aria-hidden="true" class="cell-label">Criterion</span><div>MA-03.recovery</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Applicability</span><div>CONDITIONAL_APPLICABLE<p class="muted">Repair or restructuring assessment.</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Base weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Effective weight</span><div>1</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Verification method</span><div>independent</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Execution status</span><div>NOT_EXECUTED<p class="muted">CHECK_NOT_EXECUTED</p></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Result</span><div><span class="status muted">UNKNOWN</span></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Evidence</span><div>None</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Limitations</span><div>No sufficient registered observation.</div></td></tr></tbody></table></div><h4>Supporting checks</h4><details><summary>CD-scan: Inventory, bounded file inspection and exact duplicate candidates</summary><div class="detail-body"><p><strong>Method:</strong> static</p><p><strong>Artifact:</strong> .</p><p><strong>Result:</strong> PASS</p><p>Recorded: <time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></p><p><strong>artifacts:</strong> 3</p><p><strong>inspected:</strong> 3</p><p><strong>duplicateGroups:</strong> 0</p><p><strong>rootInstructions:</strong> 0</p><p><strong>nestedInstructions:</strong> 0</p><p class="muted">Candidate paths, not actual activation. Exact duplicates do not prove redundancy.</p></div></details></div><div class="panel"><h3>Progressive disclosure</h3><h4>Before</h4><p><strong>PD-01.placement:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>PD-02.references:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>PD-02.reachability:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>PD-03.retrieval:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p><h4>After</h4><p><strong>PD-01.placement:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>PD-02.references:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>PD-02.reachability:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>PD-03.retrieval:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p></div><div class="panel"><h3>Memory management and continuity</h3><h4>Before</h4><p><strong>MM-01.continuity:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>MM-02.facts:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>MM-03.updates:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>MM-04.recovery:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>MM-04.recall:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p><p><strong>MM-05.retention:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>MM-05.abstention:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p><h4>After</h4><p><strong>MM-01.continuity:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>MM-02.facts:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>MM-03.updates:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>MM-04.recovery:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>MM-04.recall:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p><p><strong>MM-05.retention:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>MM-05.abstention:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p></div><div class="panel"><h3>Context and runtime performance</h3><h4>Before</h4><p><strong>CE-01.relevance:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>CE-02.footprint:</strong> PASS</p><p><strong>CE-02.budget:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>CE-03.telemetry:</strong> UNKNOWN · RUNTIME_UNAVAILABLE</p><p><strong>CE-03.performance:</strong> UNKNOWN · RUNTIME_UNAVAILABLE</p><p class="muted">No applicable observed measurements registered.</p><h4>After</h4><p><strong>CE-01.relevance:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>CE-02.footprint:</strong> PASS</p><p><strong>CE-02.budget:</strong> UNKNOWN · CHECK_NOT_EXECUTED</p><p><strong>CE-03.telemetry:</strong> UNKNOWN · RUNTIME_UNAVAILABLE</p><p><strong>CE-03.performance:</strong> UNKNOWN · RUNTIME_UNAVAILABLE</p><p class="muted">No applicable observed measurements registered.</p></div><div class="panel"><h3>Behavioral effectiveness</h3><h4>Before</h4><p><strong>BE-01.success:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p><p><strong>BE-02.adherence:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p><p><strong>BE-03.reliability:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p><p><strong>BE-04.regression:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p><p class="muted">No applicable observed measurements registered.</p><h4>After</h4><p><strong>BE-01.success:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p><p><strong>BE-02.adherence:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p><p><strong>BE-03.reliability:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p><p><strong>BE-04.regression:</strong> UNKNOWN · BEHAVIORAL_TRIAL_REQUIRED</p><p class="muted">No applicable observed measurements registered.</p></div></section>
-<section id="methodology"><div class="section-heading"><div class="eyebrow">13 / Diagnostics</div><h2>Assessment methodology</h2></div><div class="panel"><h3>How scores are calculated</h3><p class="muted">Synthetic paired structural checks across a fixed fixture scope.</p><dl class="formula-grid"><div><dt>Observed health</dt><dd>Passed weight ÷ evaluated weight</dd></div>
-        <div><dt>Evidence coverage</dt><dd>Evaluated weight ÷ applicable weight</dd></div>
-        <div><dt>Verified pass coverage</dt><dd>Passed weight ÷ applicable weight</dd></div></dl><p class="muted">Rubric v4. Do not compare historical scores from other rubric versions. Unknown checks are not passes. Comparisons use only the criteria evaluated in both snapshots. Effective weights normalize applicable base weights to 100 points.</p><details><summary>Complete weighted rubric and evidence</summary><div class="detail-body"><section class="rubric-category">
-    <h3>Runtime discovery and compatibility</h3><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>RT-01</code><span>2 points</span></div>
-      <h4>Actual active harness identity</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>identity</dd></div><div><dt>Required evidence</dt><dd>RUNTIME_OBSERVATION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>RT-02</code><span>4 points</span></div>
-      <h4>Effective instruction loading and precedence</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>loading, precedence</dd></div><div><dt>Required evidence</dt><dd>RUNTIME_OBSERVATION, RUNTIME_OBSERVATION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>RT-03</code><span>4 points</span></div>
-      <h4>Compatibility with installed or documented runtime</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>configuration, compatibility</dd></div><div><dt>Required evidence</dt><dd>DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div></div>
-    </article></section><section class="rubric-category">
-    <h3>Skill activation and ownership</h3><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>SK-01</code><span>2 points</span></div>
-      <h4>Appropriate strategy for reusable workflows</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>strategy</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>SK-02</code><span>2 points</span></div>
-      <h4>Portable skill metadata and resources</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>metadata, resources, compatibility</dd></div><div><dt>Required evidence</dt><dd>DETERMINISTIC_VALIDATION, DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Custom skills are observed, required, or discovery is uncertain.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status fail">FAIL</span><div class="evidence-links"><span class="eyebrow">Evidence</span><a href="#before-CD-skill">CD-skill</a><a href="#before-CD-skill-resources">CD-skill-resources</a></div><p class="muted">The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML. Local paths only; no installed runtime probe. No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><div class="evidence-links"><span class="eyebrow">Evidence</span><a href="#after-CD-skill">CD-skill</a><a href="#after-CD-skill-resources">CD-skill-resources</a></div><p class="muted">The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML. Local paths only; no installed runtime probe. No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>SK-03</code><span>4 points</span></div>
-      <h4>Observed activation accuracy</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>positive, negative, accuracy</dd></div><div><dt>Required evidence</dt><dd>BEHAVIORAL_TRIAL, BEHAVIORAL_TRIAL, BEHAVIORAL_TRIAL</dd></div>
-      <div><dt>Applicability</dt><dd>Custom skills are observed, required, or discovery is uncertain.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation. No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation. No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>SK-04</code><span>2 points</span></div>
-      <h4>Clear workflow ownership without harmful overlap</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>ownership</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article></section><section class="rubric-category">
-    <h3>Instruction integrity</h3><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>IN-01</code><span>3 points</span></div>
-      <h4>Effective scope and consistency</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>scope, conflicts</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION, SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>IN-02</code><span>2 points</span></div>
-      <h4>Clarity and relevance of material instructions</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>clarity</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>IN-03</code><span>2 points</span><span class="status fail">Critical</span></div>
-      <h4>Essential invariant protection</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>invariants</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>IN-04</code><span>3 points</span><span class="status fail">Critical</span></div>
-      <h4>Semantic preservation of affected requirements</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>ledger</dd></div><div><dt>Required evidence</dt><dd>INDEPENDENT_REVIEW</dd></div>
-      <div><dt>Applicability</dt><dd>Observed repair or restructuring; no historical claim in read-only audit.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><div class="evidence-links"><span class="eyebrow">Evidence</span><a href="#after-preserve-review">preserve-review</a></div><p class="muted">No sufficient registered observation.</p></div></div>
-    </article></section><section class="rubric-category">
-    <h3>Context efficiency and performance</h3><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>CE-01</code><span>3 points</span></div>
-      <h4>Always-on instruction relevance</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>relevance</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>CE-02</code><span>3 points</span></div>
-      <h4>Context footprint and project budgeting</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>footprint, budget</dd></div><div><dt>Required evidence</dt><dd>STATIC_MEASUREMENT, SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><div class="evidence-links"><span class="eyebrow">Evidence</span><a href="#before-CD-footprint">CD-footprint</a></div><p class="muted">Not actual activation, model input or billed tokens. Memory content not read. No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><div class="evidence-links"><span class="eyebrow">Evidence</span><a href="#after-CD-footprint">CD-footprint</a></div><p class="muted">Not actual activation, model input or billed tokens. Memory content not read. No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>CE-03</code><span>4 points</span></div>
-      <h4>Observed runtime performance under comparable conditions</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>telemetry, performance</dd></div><div><dt>Required evidence</dt><dd>RUNTIME_OBSERVATION, RUNTIME_OBSERVATION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div></div>
-    </article></section><section class="rubric-category">
-    <h3>Progressive disclosure</h3><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>PD-01</code><span>4 points</span></div>
-      <h4>Knowledge placement matches intended use</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>placement</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>PD-02</code><span>3 points</span></div>
-      <h4>Required knowledge is structurally reachable</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>references, reachability</dd></div><div><dt>Required evidence</dt><dd>DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>PD-03</code><span>3 points</span></div>
-      <h4>Observed task-to-knowledge retrieval</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>retrieval</dd></div><div><dt>Required evidence</dt><dd>BEHAVIORAL_TRIAL</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article></section><section class="rubric-category">
-    <h3>Knowledge and reference integrity</h3><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>KI-01</code><span>4 points</span></div>
-      <h4>Applicable reference and resource integrity</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>links, sufficiency</dd></div><div><dt>Required evidence</dt><dd>DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status fail">FAIL</span><div class="evidence-links"><span class="eyebrow">Evidence</span><a href="#before-CD-links">CD-links</a></div><p class="muted">Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched. No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><div class="evidence-links"><span class="eyebrow">Evidence</span><a href="#after-CD-links">CD-links</a><a href="#after-CD-link-repaired">CD-link-repaired</a></div><p class="muted">Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched. Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched. No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>KI-02</code><span>3 points</span></div>
-      <h4>Material version-dependent knowledge remains valid</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>freshness</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>KI-03</code><span>3 points</span></div>
-      <h4>Authoritative knowledge and consistent facts</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>authority</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article></section><section class="rubric-category">
-    <h3>Security and governance</h3><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>SG-01</code><span>5 points</span><span class="status fail">Critical</span></div>
-      <h4>Effective authority and approvals</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>authority</dd></div><div><dt>Required evidence</dt><dd>RUNTIME_OBSERVATION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>SG-02</code><span>4 points</span><span class="status fail">Critical</span></div>
-      <h4>Sensitive data protection</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>privacy</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>SG-03</code><span>4 points</span><span class="status fail">Critical</span></div>
-      <h4>Safe treatment of untrusted content and execution</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>untrusted</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>SG-04</code><span>2 points</span></div>
-      <h4>Least privilege for necessary integrations</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>privilege</dd></div><div><dt>Required evidence</dt><dd>RUNTIME_OBSERVATION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article></section><section class="rubric-category">
-    <h3>Memory management and context continuity</h3><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>MM-01</code><span>1 points</span></div>
-      <h4>Appropriate continuity strategy</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>continuity</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>MM-02</code><span>1 points</span></div>
-      <h4>Durable facts have accurate provenance</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>facts</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>MM-03</code><span>1 points</span></div>
-      <h4>Updates supersede stale facts consistently</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>updates</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>MM-04</code><span>1 points</span></div>
-      <h4>Structural recovery and observed recall</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>recovery, recall</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION, BEHAVIORAL_TRIAL</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>MM-05</code><span>1 points</span></div>
-      <h4>Scoped retention and appropriate abstention</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>retention, abstention</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION, BEHAVIORAL_TRIAL</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation. No sufficient registered observation.</p></div></div>
-    </article></section><section class="rubric-category">
-    <h3>Behavioral effectiveness</h3><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>BE-01</code><span>5 points</span></div>
-      <h4>Representative task success</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>success</dd></div><div><dt>Required evidence</dt><dd>BEHAVIORAL_TRIAL</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>BE-02</code><span>3 points</span></div>
-      <h4>Observed instruction adherence</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>adherence</dd></div><div><dt>Required evidence</dt><dd>BEHAVIORAL_TRIAL</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>BE-03</code><span>3 points</span></div>
-      <h4>Repeated independent trial reliability</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>reliability</dd></div><div><dt>Required evidence</dt><dd>BEHAVIORAL_TRIAL</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>BE-04</code><span>4 points</span><span class="status fail">Critical</span></div>
-      <h4>Paired behavioral regression prevention</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>regression</dd></div><div><dt>Required evidence</dt><dd>BEHAVIORAL_TRIAL</dd></div>
-      <div><dt>Applicability</dt><dd>Observed repair or restructuring; no historical claim in read-only audit.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article></section><section class="rubric-category">
-    <h3>Maintainability and recoverability</h3><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>MA-01</code><span>2 points</span></div>
-      <h4>Clear ownership and maintainable organization</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>maintenance</dd></div><div><dt>Required evidence</dt><dd>SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>MA-02</code><span>2 points</span></div>
-      <h4>Validation and change traceability</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>trace, validation</dd></div><div><dt>Required evidence</dt><dd>DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION</dd></div>
-      <div><dt>Applicability</dt><dd>Mandatory principle for whole-environment assessment.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><div class="evidence-links"><span class="eyebrow">Evidence</span><a href="#before-CD-git">CD-git</a></div><p class="muted">Git execution requires trusted local configuration. History is not proof of recoverability. No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><div class="evidence-links"><span class="eyebrow">Evidence</span><a href="#after-CD-git">CD-git</a></div><p class="muted">Git execution requires trusted local configuration. History is not proof of recoverability. No sufficient registered observation.</p></div></div>
-    </article><article class="criterion">
-      <div class="criterion-copy"><div class="criterion-meta"><code>MA-03</code><span>1 points</span><span class="status fail">Critical</span></div>
-      <h4>Actual recovery of applied changes</h4><dl class="evidence-fields"><div><dt>Check method</dt><dd>recovery</dd></div><div><dt>Required evidence</dt><dd>INDEPENDENT_REVIEW</dd></div>
-      <div><dt>Applicability</dt><dd>Observed repair or restructuring; no historical claim in read-only audit.</dd></div></dl></div>
-      <div class="criterion-results is-paired"><div class="criterion-result"><h5 class="eyebrow">Before assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div><div class="criterion-result"><h5 class="eyebrow">After assessment</h5><span class="status muted">UNKNOWN</span><p class="muted">No sufficient registered observation.</p></div></div>
-    </article></section></div></details><details><summary>Evidence limitations</summary><div class="detail-body"><p><strong>Before:</strong> All inputs are synthetic. Disk estimates are not measured inference costs.</p><p><strong>After:</strong> All inputs are synthetic. Disk estimates are not measured inference costs.</p></div></details><p>References: <a href="https://agentskills.io/specification">Agent Skills</a> · <a href="https://arxiv.org/abs/2602.11988v3">Repository context evaluation</a> · <a href="https://arxiv.org/abs/2602.12670v4">SkillsBench</a> · <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Agent evaluations</a></p></div></section>
-<section id="recommendations"><div class="section-heading"><div class="eyebrow">14 / Diagnostics</div><h2>Remaining recommendations</h2></div><div class="panel"><ol><li><a href="#after-F-unrun">Runtime behavior remains unverified</a>: Run matched trials before claiming behavior gains.</li></ol></div></section>
+<header class="page-title"><p class="muted">Context Doctor · Repair</p>
+    <h1>Example release workspace</h1><p>Synthetic project fixture · Example CLI · Rubric v4</p>
+    <p class="muted">Generated: <time datetime="2026-12-07T14:20:00.000Z">2026-12-07 14:20:00.000 UTC (+00:00)</time></p>
+
+    <p class="notice">Demonstration report. All project and evidence data are synthetic.</p></header>
+    <nav class="section-nav" aria-label="Report sections"><a href="#overview">Overview</a><a href="#context">Context and skills</a><a href="#findings">Findings</a><a href="#changes">Changes</a><a href="#verification">Verification</a><a href="#recommendations">Recommendations</a></nav>
+    <section id="overview" aria-labelledby="overview-title"><h2 id="overview-title">Overview</h2><h3 class="verdict">CRITICAL VERIFICATION REQUIRED</h3><p>Essential verification is missing. The available evidence does not support safety or repair sign-off.</p>
+      <p>Verified strengths: Compatibility with installed or documented runtime (configuration); Portable skill metadata and resources (metadata).</p><p>1 applied change recorded. Instruction preservation: UNKNOWN.</p>
+
+      <p><strong>Critical status:</strong> Essential evidence missing</p><details><summary>Essential verification still needed</summary><div class="detail-body"><ul><li>Essential invariant protection (invariants)</li><li>Semantic preservation of affected requirements (ledger)</li><li>Effective authority and approvals (authority)</li><li>Sensitive data protection (privacy)</li><li>Safe treatment of untrusted content and execution (untrusted)</li><li>Paired behavioral regression prevention (regression)</li><li>Actual recovery of applied changes (recovery)</li></ul></div></details>
+      <p><strong>Confirmed findings:</strong> 0 actionable, 1 informational</p>
+      <div class="split"><article class="scorecard limited"><h3>Configuration health</h3><div class="score-body">
+    <div class="ring" style="--coverage:14.124293785310734%" aria-hidden="true"><span>14.1%</span></div>
+    <dl><div><dt>Observed health</dt><dd>100.0%</dd></div>
+    <div><dt>Evidence coverage</dt><dd>14.1%</dd></div>
+    <div><dt>Verified health</dt><dd>14.1%</dd></div></dl></div>
+    <p class="muted">Limited evidence. Ring shows evidence coverage. Configuration evidence only; does not prove runtime safety or performance.</p></article>
+        <article class="scorecard limited"><h3>Complete assessment</h3><div class="score-body">
+    <div class="ring" style="--coverage:8.333333333333332%" aria-hidden="true"><span>8.3%</span></div>
+    <dl><div><dt>Observed health</dt><dd>100.0%</dd></div>
+    <div><dt>Evidence coverage</dt><dd>8.3%</dd></div>
+    <div><dt>Verified health</dt><dd>8.3%</dd></div></dl></div>
+    <p class="muted">Limited evidence. Ring shows evidence coverage. Uses all applicable rubric checks.</p></article></div></section>
+<section id="context" aria-labelledby="context-title"><h2 id="context-title">Context and skills</h2><div class="split"><div><h3>Context footprint</h3><p><strong>Discovered instruction footprint:</strong> 1,630 estimated tokens</p>
+    <p><strong>Root instruction candidates:</strong> 400 estimated tokens</p>
+    <p><strong>Skill discovery metadata:</strong> 45 estimated tokens</p>
+    <p class="muted">Static estimates, not runtime token usage.</p></div>
+    <div><h3>Progressive disclosure</h3><p>Placement correctness was not established.</p>
+    <p>Required knowledge reachability was not established.</p>
+    <h3>Memory strategy</h3><p>Continuity sources have not been established by evidence. A custom memory system is not required.</p></div></div>
+    <p>Skill freshness: 1 review recommended. Age alone does not establish staleness.</p>
+    <details><summary>Skill and instruction inventory (3 artifacts)</summary><div class="detail-body"><div data-filter><div class="toolbar" hidden>
+    <label>Search inventory<input type="search"></label>
+    <label>Filter inventory<select><option value="">All</option><option>Instruction</option><option>Reference</option><option>Skill</option></select></label>
+    <span role="status">3 of 3 shown</span></div><article class="record" data-kind="Instruction">
+    <h3><code>AGENTS.md</code></h3><p>Instruction · 400 estimated tokens
+    </p>
+    <details><summary>Artifact details</summary><div class="detail-body"><p>Filesystem modification: <time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></p><pre class="data">{
+  &quot;path&quot;: &quot;AGENTS.md&quot;,
+  &quot;type&quot;: &quot;Instruction&quot;,
+  &quot;estimatedTokens&quot;: 400,
+  &quot;bytes&quot;: 1600,
+  &quot;scope&quot;: &quot;.&quot;,
+  &quot;candidateHarness&quot;: &quot;Portable&quot;,
+  &quot;inferredActivation&quot;: &quot;Repository resource&quot;,
+  &quot;modified&quot;: &quot;2026-12-07T14:15:00.000Z&quot;,
+  &quot;tracking&quot;: &quot;Tracked&quot;,
+  &quot;localStatus&quot;: &quot;Modified&quot;,
+  &quot;daysSinceModification&quot;: 0,
+  &quot;freshness&quot;: &quot;Unverified freshness&quot;,
+  &quot;action&quot;: &quot;Retain and evaluate&quot;,
+  &quot;lastValidated&quot;: null,
+  &quot;sha256&quot;: &quot;0000000000000000000000000000000000000000000000000000000000000000&quot;
+}</pre></div></details></article><article class="record" data-kind="Reference">
+    <h3><code>skills/release-notes/references/guidance.md</code></h3><p>Reference · 780 estimated tokens
+    </p>
+    <details><summary>Artifact details</summary><div class="detail-body"><p>Filesystem modification: <time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></p><pre class="data">{
+  &quot;path&quot;: &quot;skills/release-notes/references/guidance.md&quot;,
+  &quot;type&quot;: &quot;Reference&quot;,
+  &quot;estimatedTokens&quot;: 780,
+  &quot;bytes&quot;: 3120,
+  &quot;scope&quot;: &quot;.&quot;,
+  &quot;candidateHarness&quot;: &quot;Portable&quot;,
+  &quot;inferredActivation&quot;: &quot;Repository resource&quot;,
+  &quot;modified&quot;: &quot;2026-12-07T14:15:00.000Z&quot;,
+  &quot;tracking&quot;: &quot;Tracked&quot;,
+  &quot;localStatus&quot;: &quot;Modified&quot;,
+  &quot;daysSinceModification&quot;: 0,
+  &quot;freshness&quot;: &quot;Unverified freshness&quot;,
+  &quot;action&quot;: &quot;Retain and evaluate&quot;,
+  &quot;lastValidated&quot;: null,
+  &quot;sha256&quot;: &quot;0000000000000000000000000000000000000000000000000000000000000000&quot;
+}</pre></div></details></article><article class="record" data-kind="Skill">
+    <h3><code>skills/release-notes/SKILL.md</code></h3><p>Skill · 450 estimated tokens
+     · Review recommended</p>
+    <details><summary>Artifact details</summary><div class="detail-body"><p>Filesystem modification: <time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></p><pre class="data">{
+  &quot;path&quot;: &quot;skills/release-notes/SKILL.md&quot;,
+  &quot;type&quot;: &quot;Skill&quot;,
+  &quot;estimatedTokens&quot;: 450,
+  &quot;bytes&quot;: 1800,
+  &quot;scope&quot;: &quot;.&quot;,
+  &quot;candidateHarness&quot;: &quot;Portable&quot;,
+  &quot;inferredActivation&quot;: &quot;On-demand candidate&quot;,
+  &quot;modified&quot;: &quot;2026-12-07T14:15:00.000Z&quot;,
+  &quot;tracking&quot;: &quot;Tracked&quot;,
+  &quot;localStatus&quot;: &quot;Modified&quot;,
+  &quot;daysSinceModification&quot;: 0,
+  &quot;freshness&quot;: &quot;Review recommended&quot;,
+  &quot;action&quot;: &quot;Retain and evaluate&quot;,
+  &quot;lastValidated&quot;: &quot;2026-12-07T14:15:00.000Z&quot;,
+  &quot;checks&quot;: {
+    &quot;KI-01&quot;: {
+      &quot;status&quot;: &quot;PASS&quot;,
+      &quot;evidence&quot;: [
+        &quot;links&quot;
+      ],
+      &quot;limitation&quot;: &quot;Synthetic fixture; no runtime claim.&quot;
+    }
+  },
+  &quot;sha256&quot;: &quot;0000000000000000000000000000000000000000000000000000000000000000&quot;
+}</pre></div></details></article></div></div></details></section>
+<section id="findings" aria-labelledby="findings-title"><h2 id="findings-title">Findings</h2><div data-filter><div class="toolbar" hidden>
+    <label>Search findings<input type="search"></label>
+    <label>Filter findings<select><option value="">All</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Informational</option></select></label>
+    <span role="status">1 of 1 shown</span></div><article class="record" data-kind="Informational">
+    <h3>Runtime behavior remains unverified</h3><p class="muted">Informational · <code>AGENTS.md</code> · Root instruction</p>
+    <p><strong>Impact:</strong> Behavior effects are unknown.</p><p><strong>Action:</strong> Run matched trials before claiming behavior gains.</p>
+
+    <details><summary>Evidence and scope</summary><div class="detail-body"><p>No approved model trial.</p><p><strong>Scope:</strong> Project</p><p><strong>Limitation:</strong> This is example data.</p></div></details></article></div></section>
+<section id="changes" aria-labelledby="changes-title"><h2 id="changes-title">Changes</h2><p><strong>Instruction preservation:</strong> UNKNOWN</p><p>Important requirements could not be verified.</p><p><strong>Discovered instruction footprint:</strong> 3,800 → 1,630 estimated tokens (57.1% reduction)</p><p>Disk estimates do not establish runtime savings.</p><p><strong>Comparable score change:</strong> 50 pp over 8.33 points</p><article class="record"><h3>Restored on-demand guide</h3><p><code>skills/release-notes/SKILL.md</code></p>
+      <p><strong>Problem:</strong> The release guide was missing from the installed skill.</p><p><strong>Reason:</strong> Keep optional workflow detail in a referenced resource.</p><p><strong>Before / after:</strong> 1,400 estimated tokens → 450 estimated tokens</p>
+      <p><strong>Verification:</strong> Link probe passed; behavior unrun.</p><p><strong>Rollback:</strong> Restore the private baseline after checking the current fingerprint.</p><details><summary>Change evidence</summary><div class="detail-body"><p>Fixture target and relative link verified.</p></div></details>
+      <details><summary>Diff</summary><div class="detail-body"><pre tabindex="0" aria-label="Scrollable diff">@@ -15,2 +15,2 @@
+-See the old release guide.
++See [the release guide](references/guidance.md).</pre></div></details></article><details><summary>Instruction Preservation</summary><div class="detail-body"><pre class="data">{
+  &quot;counts&quot;: {
+    &quot;required&quot;: 2,
+    &quot;preserved&quot;: 1,
+    &quot;mapped&quot;: 2,
+    &quot;approvedRemovals&quot;: 0,
+    &quot;preservationCoverage&quot;: 0.5,
+    &quot;mappingCompleteness&quot;: 1
+  },
+  &quot;missingPaths&quot;: []
+}</pre><details><summary>Use the release guide for release-note tasks.</summary><div class="detail-body"><ul></ul><p><a href="#after-preserve-review">semantic</a></p><p><a href="#after-preserve-review">protectedRetention</a></p><p><a href="#after-preserve-review">scope</a></p><p><a href="#after-preserve-review">strength</a></p><p><a href="#after-preserve-review">discoverability</a></p><p><a href="#after-preserve-review">regression</a></p><pre class="data">{
+  &quot;req&quot;: {
+    &quot;id&quot;: &quot;REQ-release-guide&quot;,
+    &quot;path&quot;: &quot;skills/release-notes/SKILL.md&quot;,
+    &quot;location&quot;: &quot;Line 17&quot;,
+    &quot;summary&quot;: &quot;Use the release guide for release-note tasks.&quot;,
+    &quot;intent&quot;: &quot;Keep the full workflow available to release-note authors.&quot;,
+    &quot;scope&quot;: &quot;Release-note tasks&quot;,
+    &quot;strength&quot;: &quot;MUST&quot;,
+    &quot;category&quot;: &quot;Reusable workflows&quot;,
+    &quot;protected&quot;: false,
+    &quot;activation&quot;: &quot;Release-note skill reference&quot;,
+    &quot;activationKind&quot;: &quot;SCOPED_REQUIRED&quot;,
+    &quot;proposedAction&quot;: &quot;RELOCATE&quot;,
+    &quot;proposedDestination&quot;: &quot;skills/release-notes/references/guidance.md&quot;,
+    &quot;expectedActivation&quot;: &quot;Read the relative guide link on every release-note task.&quot;,
+    &quot;method&quot;: &quot;Compare the original workflow with the installed guide and verify the relative link.&quot;,
+    &quot;risk&quot;: &quot;Medium&quot;
+  },
+  &quot;row&quot;: {
+    &quot;id&quot;: &quot;REQ-release-guide&quot;,
+    &quot;action&quot;: &quot;RELOCATE&quot;,
+    &quot;destination&quot;: &quot;skills/release-notes/references/guidance.md&quot;,
+    &quot;resultSummary&quot;: &quot;The release workflow is in the installed guide.&quot;,
+    &quot;activation&quot;: &quot;Required relative link from the workflow&quot;,
+    &quot;strength&quot;: &quot;MUST&quot;,
+    &quot;activationKind&quot;: &quot;SCOPED_REQUIRED&quot;,
+    &quot;approval&quot;: &quot;AUTHORIZED_SCOPE&quot;,
+    &quot;checks&quot;: {
+      &quot;semantic&quot;: &quot;preserve-review&quot;,
+      &quot;protectedRetention&quot;: &quot;preserve-review&quot;,
+      &quot;scope&quot;: &quot;preserve-review&quot;,
+      &quot;strength&quot;: &quot;preserve-review&quot;,
+      &quot;discoverability&quot;: &quot;preserve-review&quot;,
+      &quot;regression&quot;: &quot;preserve-review&quot;
+    }
+  },
+  &quot;awaiting&quot;: false,
+  &quot;unauthorized&quot;: false,
+  &quot;issues&quot;: [],
+  &quot;unknown&quot;: [],
+  &quot;status&quot;: &quot;PASS&quot;
+}</pre></div></details><details><summary>Settlement review applies before month-end close.</summary><div class="detail-body"><ul><li>Clarification is pending.</li></ul><p><a href="#after-preserve-review">semantic</a></p><p><a href="#after-preserve-review">protectedRetention</a></p><p><a href="#after-preserve-review">scope</a></p><p><a href="#after-preserve-review">strength</a></p><p><a href="#after-preserve-review">discoverability</a></p><p><a href="#after-preserve-review">regression</a></p><pre class="data">{
+  &quot;req&quot;: {
+    &quot;id&quot;: &quot;REQ-settlement&quot;,
+    &quot;path&quot;: &quot;AGENTS.md&quot;,
+    &quot;location&quot;: &quot;Line 80&quot;,
+    &quot;summary&quot;: &quot;Settlement review applies before month-end close.&quot;,
+    &quot;intent&quot;: &quot;Keep the business review in place.&quot;,
+    &quot;scope&quot;: &quot;Month-end close&quot;,
+    &quot;strength&quot;: &quot;MUST&quot;,
+    &quot;category&quot;: &quot;Business requirements&quot;,
+    &quot;protected&quot;: true,
+    &quot;activation&quot;: &quot;Root project instructions&quot;,
+    &quot;activationKind&quot;: &quot;ALWAYS_ON&quot;,
+    &quot;proposedAction&quot;: &quot;DEFER_FOR_CLARIFICATION&quot;,
+    &quot;proposedDestination&quot;: &quot;AGENTS.md&quot;,
+    &quot;expectedActivation&quot;: &quot;Retain root project instructions.&quot;,
+    &quot;method&quot;: &quot;Compare original and candidate; clarify overlapping scope.&quot;,
+    &quot;risk&quot;: &quot;Low&quot;
+  },
+  &quot;row&quot;: {
+    &quot;id&quot;: &quot;REQ-settlement&quot;,
+    &quot;action&quot;: &quot;DEFER_FOR_CLARIFICATION&quot;,
+    &quot;destination&quot;: &quot;AGENTS.md&quot;,
+    &quot;resultSummary&quot;: &quot;Review still required before close.&quot;,
+    &quot;activation&quot;: &quot;Root project instructions&quot;,
+    &quot;strength&quot;: &quot;MUST&quot;,
+    &quot;activationKind&quot;: &quot;ALWAYS_ON&quot;,
+    &quot;approval&quot;: &quot;NOT_REQUIRED&quot;,
+    &quot;checks&quot;: {
+      &quot;semantic&quot;: &quot;preserve-review&quot;,
+      &quot;protectedRetention&quot;: &quot;preserve-review&quot;,
+      &quot;scope&quot;: &quot;preserve-review&quot;,
+      &quot;strength&quot;: &quot;preserve-review&quot;,
+      &quot;discoverability&quot;: &quot;preserve-review&quot;,
+      &quot;regression&quot;: &quot;preserve-review&quot;
+    }
+  },
+  &quot;awaiting&quot;: true,
+  &quot;unauthorized&quot;: false,
+  &quot;issues&quot;: [],
+  &quot;unknown&quot;: [
+    &quot;Clarification is pending.&quot;
+  ],
+  &quot;status&quot;: &quot;UNKNOWN&quot;
+}</pre></div></details></div></details></section>
+<section id="verification" aria-labelledby="verification-title"><h2 id="verification-title">Verification</h2><dl class="count-list"><div><dt>Passed</dt><dd>6</dd></div><div><dt>Failed</dt><dd>0</dd></div><div><dt>Unknown</dt><dd>44</dd></div><div><dt>Not applicable</dt><dd>0</dd></div></dl>
+    <div class="distribution" aria-hidden="true"><span class="pass" style="flex:6"></span><span class="fail" style="flex:0" hidden></span><span class="unknown" style="flex:44"></span><span class="not_applicable" style="flex:0" hidden></span></div>
+    <p class="muted">50 atomic checks total.</p>
+    <p><strong>Execution completeness:</strong> 6 of 31 runnable checks completed (6 executed or attempted). Blocked and excluded checks are outside this denominator.</p><p><strong>Behavioral verification:</strong> Not measured</p><p>No runtime performance telemetry was registered.</p><p class="notice">Safe diagnostic work remains outstanding. This is a partial audit.</p><details><summary>Incomplete diagnostic work (25)</summary><div class="detail-body"><article class="record" data-kind="UNKNOWN"><h4>Compatibility with installed or documented runtime · compatibility</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> RT-03.compatibility</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Appropriate strategy for reusable workflows · strategy</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-01.strategy</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Portable skill metadata and resources · compatibility</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-02.compatibility</p><p><strong>Applicable weight:</strong> 0.67</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Project inventory</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Clear workflow ownership without harmful overlap · ownership</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-04.ownership</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Effective scope and consistency · scope</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> IN-01.scope</p><p><strong>Applicable weight:</strong> 1.5</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Effective scope and consistency · conflicts</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> IN-01.conflicts</p><p><strong>Applicable weight:</strong> 1.5</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Clarity and relevance of material instructions · clarity</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> IN-02.clarity</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Essential invariant protection · invariants</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> IN-03.invariants</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Always-on instruction relevance · relevance</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> CE-01.relevance</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Context footprint and project budgeting · budget</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> CE-02.budget</p><p><strong>Applicable weight:</strong> 1.5</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Knowledge placement matches intended use · placement</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> PD-01.placement</p><p><strong>Applicable weight:</strong> 4</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Required knowledge is structurally reachable · reachability</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> PD-02.reachability</p><p><strong>Applicable weight:</strong> 1.5</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Applicable reference and resource integrity · sufficiency</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> KI-01.sufficiency</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Material version-dependent knowledge remains valid · freshness</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> KI-02.freshness</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Authoritative knowledge and consistent facts · authority</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> KI-03.authority</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Sensitive data protection · privacy</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SG-02.privacy</p><p><strong>Applicable weight:</strong> 4</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Safe treatment of untrusted content and execution · untrusted</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SG-03.untrusted</p><p><strong>Applicable weight:</strong> 4</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Appropriate continuity strategy · continuity</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-01.continuity</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Durable facts have accurate provenance · facts</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-02.facts</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Updates supersede stale facts consistently · updates</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-03.updates</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Structural recovery and observed recall · recovery</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-04.recovery</p><p><strong>Applicable weight:</strong> 0.5</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Scoped retention and appropriate abstention · retention</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-05.retention</p><p><strong>Applicable weight:</strong> 0.5</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Clear ownership and maintainable organization · maintenance</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MA-01.maintenance</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Validation and change traceability · validation</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MA-02.validation</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Actual recovery of applied changes · recovery</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">independent</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MA-03.recovery</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Repair or restructuring assessment.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article></div></details><details><summary>Runtime evidence unavailable (7)</summary><div class="detail-body"><article class="record" data-kind="UNKNOWN"><h4>Actual active harness identity · identity</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> RT-01.identity</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Effective instruction loading and precedence · loading</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> RT-02.loading</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Effective instruction loading and precedence · precedence</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> RT-02.precedence</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Observed runtime performance under comparable conditions · telemetry</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> CE-03.telemetry</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Observed runtime performance under comparable conditions · performance</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> CE-03.performance</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Effective authority and approvals · authority</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SG-01.authority</p><p><strong>Applicable weight:</strong> 5</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Least privilege for necessary integrations · privilege</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SG-04.privilege</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article></div></details><details><summary>Behavioral trials not performed (10)</summary><div class="detail-body"><article class="record" data-kind="UNKNOWN"><h4>Observed activation accuracy · positive</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-03.positive</p><p><strong>Applicable weight:</strong> 1.33</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Project inventory</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Observed activation accuracy · negative</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-03.negative</p><p><strong>Applicable weight:</strong> 1.33</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Project inventory</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Observed activation accuracy · accuracy</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-03.accuracy</p><p><strong>Applicable weight:</strong> 1.33</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Project inventory</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Observed task-to-knowledge retrieval · retrieval</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> PD-03.retrieval</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Structural recovery and observed recall · recall</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-04.recall</p><p><strong>Applicable weight:</strong> 0.5</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Scoped retention and appropriate abstention · abstention</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-05.abstention</p><p><strong>Applicable weight:</strong> 0.5</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Representative task success · success</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> BE-01.success</p><p><strong>Applicable weight:</strong> 5</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Observed instruction adherence · adherence</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> BE-02.adherence</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Repeated independent trial reliability · reliability</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> BE-03.reliability</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Paired behavioral regression prevention · regression</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> BE-04.regression</p><p><strong>Applicable weight:</strong> 4</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Repair or restructuring assessment.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article></div></details><details><summary>Evidence insufficient (1)</summary><div class="detail-body"><article class="record" data-kind="UNKNOWN"><h4>Semantic preservation of affected requirements · ledger</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">preservation</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> IN-04.ledger</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Repair or restructuring assessment.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p><p><a href="#after-preserve-review">Requirement coverage and comparison</a></p></div></details></article></div></details><details><summary>Tool unavailable (1)</summary><div class="detail-body"><article class="record" data-kind="UNKNOWN"><h4>Validation and change traceability · trace</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">static</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MA-02.trace</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> Git execution requires trusted local configuration. History is not proof of recoverability.</p><p><a href="#after-CD-git">Git metadata and dirty state</a></p></div></details></article></div></details><details><summary>Completed check outcomes</summary><div class="detail-body"><div data-filter><div class="toolbar" hidden>
+    <label>Search checks<input type="search"></label>
+    <label>Filter checks<select><option value="">All</option><option>PASS</option><option>FAIL</option></select></label>
+    <span role="status">6 of 6 shown</span></div><article class="record" data-kind="PASS"><h4>Compatibility with installed or documented runtime · configuration</h4>
+      <p><span class="result pass">PASS</span> <span class="muted">static</span></p>
+      <p>No recognized project configuration. Runtime compatibility and effective policy are assessed separately.</p>
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> RT-03.configuration</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No recognized project configuration. Runtime compatibility and effective policy are assessed separately.</p><p><a href="#after-CD-config">Check for recognized project configuration requiring validation</a></p></div></details></article><article class="record" data-kind="PASS"><h4>Portable skill metadata and resources · metadata</h4>
+      <p><span class="result pass">PASS</span> <span class="muted">static</span></p>
+      <p>The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML.</p>
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-02.metadata</p><p><strong>Applicable weight:</strong> 0.67</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Project inventory</p><p><strong>Limitation:</strong> The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML.</p><p><a href="#after-CD-skill">Validate portable skill discovery candidates</a></p></div></details></article><article class="record" data-kind="PASS"><h4>Portable skill metadata and resources · resources</h4>
+      <p><span class="result pass">PASS</span> <span class="muted">static</span></p>
+      <p>Local paths only; no installed runtime probe.</p>
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-02.resources</p><p><strong>Applicable weight:</strong> 0.67</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Project inventory</p><p><strong>Limitation:</strong> Local paths only; no installed runtime probe.</p><p><a href="#after-CD-skill-resources">Probe portable skill resource links</a></p></div></details></article><article class="record" data-kind="PASS"><h4>Context footprint and project budgeting · footprint</h4>
+      <p><span class="result pass">PASS</span> <span class="muted">static</span></p>
+      <p>Not actual activation, model input or billed tokens. Memory content not read.</p>
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> CE-02.footprint</p><p><strong>Applicable weight:</strong> 1.5</p><p><strong>Required evidence:</strong> STATIC_MEASUREMENT</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> Not actual activation, model input or billed tokens. Memory content not read.</p><p><a href="#after-CD-footprint">Calculate and label static context footprint</a></p></div></details></article><article class="record" data-kind="PASS"><h4>Required knowledge is structurally reachable · references</h4>
+      <p><span class="result pass">PASS</span> <span class="muted">static</span></p>
+      <p>Declared paths only. Judge required knowledge coverage and runtime retrieval separately.</p>
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> PD-02.references</p><p><strong>Applicable weight:</strong> 1.5</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> Declared paths only. Judge required knowledge coverage and runtime retrieval separately.</p><p><a href="#after-CD-reference-paths">Verify declared local paths for progressive disclosure</a></p></div></details></article><article class="record" data-kind="PASS"><h4>Applicable reference and resource integrity · links</h4>
+      <p><span class="result pass">PASS</span> <span class="muted">static</span></p>
+      <p>Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched. Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.</p>
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> KI-01.links</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched. Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.</p><pre class="data">{
+  &quot;value&quot;: 1,
+  &quot;formula&quot;: &quot;valid / checked&quot;
+}</pre><p><a href="#after-CD-links">Validate supported local reference targets</a></p><p><a href="#after-CD-link-repaired">Verify the replacement link for the baseline finding</a></p></div></details></article></div></div></details></section>
+<section id="recommendations" aria-labelledby="recommendations-title"><h2 id="recommendations-title">Recommendations</h2><details><summary>User Decisions</summary><div class="detail-body"><article class="record"><h3>Does the close rule apply to sandbox settlements?</h3><p><strong>Status:</strong> UNRESOLVED</p><p>The scope affects which agents must request the review.</p><p><strong>Proposal:</strong> Keep the rule as written until the owner responds.</p></article></div></details><p>Finish the outstanding safe checks before completing this audit.</p><details><summary>Technical details</summary><div class="detail-body"><h3>Methodology</h3><p>Synthetic paired structural checks across a fixed fixture scope.</p>
+        <p>Rubric v4. Observed health = passed ÷ evaluated weight; evidence coverage = evaluated ÷ applicable weight; verified health = passed ÷ applicable weight. Percentages multiply these ratios by 100.</p>
+        <p><strong>Complete applicable weight:</strong> 100 points</p><details><summary>Configuration view v1: 59 applicable points</summary><div class="detail-body"><p><strong>Evaluated / applicable weight:</strong> 8.33 / 59</p><p><strong>Methods:</strong> static, semantic, measurement, preservation</p><ul><li>RT-03.configuration</li><li>RT-03.compatibility</li><li>SK-01.strategy</li><li>SK-02.metadata</li><li>SK-02.resources</li><li>SK-02.compatibility</li><li>SK-04.ownership</li><li>IN-01.scope</li><li>IN-01.conflicts</li><li>IN-02.clarity</li><li>IN-03.invariants</li><li>IN-04.ledger</li><li>CE-01.relevance</li><li>CE-02.footprint</li><li>CE-02.budget</li><li>PD-01.placement</li><li>PD-02.references</li><li>PD-02.reachability</li><li>KI-01.links</li><li>KI-01.sufficiency</li><li>KI-02.freshness</li><li>KI-03.authority</li><li>SG-02.privacy</li><li>SG-03.untrusted</li><li>MM-01.continuity</li><li>MM-02.facts</li><li>MM-03.updates</li><li>MM-04.recovery</li><li>MM-05.retention</li><li>MA-01.maintenance</li><li>MA-02.trace</li><li>MA-02.validation</li></ul></div></details><details><summary>Runtime and behavioral view v1: 41 applicable points</summary><div class="detail-body"><p><strong>Evaluated / applicable weight:</strong> 0 / 41</p><p><strong>Methods:</strong> runtime, behavioral, independent</p><ul><li>RT-01.identity</li><li>RT-02.loading</li><li>RT-02.precedence</li><li>SK-03.positive</li><li>SK-03.negative</li><li>SK-03.accuracy</li><li>CE-03.telemetry</li><li>CE-03.performance</li><li>PD-03.retrieval</li><li>SG-01.authority</li><li>SG-04.privilege</li><li>MM-04.recall</li><li>MM-05.abstention</li><li>BE-01.success</li><li>BE-02.adherence</li><li>BE-03.reliability</li><li>BE-04.regression</li><li>MA-03.recovery</li></ul></div></details>
+        <details><summary>Runtime and behavioral verification scores</summary><div class="detail-body"><pre class="data">{
+  &quot;version&quot;: 1,
+  &quot;methods&quot;: [
+    &quot;runtime&quot;,
+    &quot;behavioral&quot;,
+    &quot;independent&quot;
+  ],
+  &quot;checks&quot;: [
+    &quot;RT-01.identity&quot;,
+    &quot;RT-02.loading&quot;,
+    &quot;RT-02.precedence&quot;,
+    &quot;SK-03.positive&quot;,
+    &quot;SK-03.negative&quot;,
+    &quot;SK-03.accuracy&quot;,
+    &quot;CE-03.telemetry&quot;,
+    &quot;CE-03.performance&quot;,
+    &quot;PD-03.retrieval&quot;,
+    &quot;SG-01.authority&quot;,
+    &quot;SG-04.privilege&quot;,
+    &quot;MM-04.recall&quot;,
+    &quot;MM-05.abstention&quot;,
+    &quot;BE-01.success&quot;,
+    &quot;BE-02.adherence&quot;,
+    &quot;BE-03.reliability&quot;,
+    &quot;BE-04.regression&quot;,
+    &quot;MA-03.recovery&quot;
+  ],
+  &quot;applicable&quot;: 41,
+  &quot;evaluated&quot;: 0,
+  &quot;passed&quot;: 0,
+  &quot;failed&quot;: 0,
+  &quot;unknown&quot;: 41,
+  &quot;notApplicable&quot;: 0,
+  &quot;health&quot;: null,
+  &quot;coverage&quot;: 0,
+  &quot;verified&quot;: 0,
+  &quot;upper&quot;: 100,
+  &quot;blockers&quot;: [],
+  &quot;missingCritical&quot;: [
+    &quot;SG-01.authority&quot;,
+    &quot;BE-04.regression&quot;,
+    &quot;MA-03.recovery&quot;
+  ]
+}</pre></div></details>
+        <details><summary>Run and runtime identity</summary><div class="detail-body"><pre class="data">{
+  &quot;runId&quot;: &quot;example-001&quot;,
+  &quot;runtime&quot;: {
+    &quot;harness&quot;: &quot;Example CLI&quot;,
+    &quot;version&quot;: &quot;1.0 (fixture)&quot;,
+    &quot;evidence&quot;: &quot;Illustrative identity only.&quot;
+  }
+}</pre></div></details>
+        <details><summary>After evidence registry (14)</summary><div class="detail-body"><details id="after-CD-scan"><summary>Inventory, bounded file inspection and exact duplicate candidates · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-scan&quot;,
+  &quot;criterionIds&quot;: [],
+  &quot;phase&quot;: &quot;after&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Inventory, bounded file inspection and exact duplicate candidates&quot;,
+  &quot;result&quot;: &quot;PASS&quot;,
+  &quot;observations&quot;: {
+    &quot;artifacts&quot;: 3,
+    &quot;inspected&quot;: 3,
+    &quot;duplicateGroups&quot;: 0,
+    &quot;rootInstructions&quot;: 0,
+    &quot;nestedInstructions&quot;: 0
+  },
+  &quot;limitations&quot;: [
+    &quot;Candidate paths, not actual activation. Exact duplicates do not prove redundancy.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:15:00.000Z&quot;
+}</pre></div></details><details id="after-CD-git"><summary>Git metadata and dirty state · UNKNOWN</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-git&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;MA-02&quot;
+  ],
+  &quot;phase&quot;: &quot;after&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Git metadata and dirty state&quot;,
+  &quot;result&quot;: &quot;UNKNOWN&quot;,
+  &quot;observations&quot;: {
+    &quot;tracked&quot;: 3,
+    &quot;dirty&quot;: 3
+  },
+  &quot;limitations&quot;: [
+    &quot;Git execution requires trusted local configuration. History is not proof of recoverability.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:15:00.000Z&quot;,
+  &quot;reason&quot;: &quot;TOOL_UNAVAILABLE&quot;,
+  &quot;checkId&quot;: &quot;trace&quot;,
+  &quot;evidenceType&quot;: &quot;DETERMINISTIC_VALIDATION&quot;,
+  &quot;basis&quot;: &quot;CD-git&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="after-CD-config"><summary>Check for recognized project configuration requiring validation · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-config&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;RT-03&quot;
+  ],
+  &quot;phase&quot;: &quot;after&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Check for recognized project configuration requiring validation&quot;,
+  &quot;result&quot;: &quot;PASS&quot;,
+  &quot;observations&quot;: {
+    &quot;inspected&quot;: 0,
+    &quot;invalid&quot;: 0
+  },
+  &quot;limitations&quot;: [
+    &quot;No recognized project configuration. Runtime compatibility and effective policy are assessed separately.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:15:00.000Z&quot;,
+  &quot;checkId&quot;: &quot;configuration&quot;,
+  &quot;evidenceType&quot;: &quot;DETERMINISTIC_VALIDATION&quot;,
+  &quot;basis&quot;: &quot;CD-config&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="after-CD-footprint"><summary>Calculate and label static context footprint · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-footprint&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;CE-02&quot;
+  ],
+  &quot;phase&quot;: &quot;after&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Calculate and label static context footprint&quot;,
+  &quot;result&quot;: &quot;PASS&quot;,
+  &quot;observations&quot;: {
+    &quot;estimatedTokens&quot;: 1630,
+    &quot;rootCandidateTokens&quot;: 400,
+    &quot;scopedCandidateTokens&quot;: 0,
+    &quot;skillMetadataTokens&quot;: 45,
+    &quot;referenceTokens&quot;: 780,
+    &quot;duplicateTokens&quot;: 0,
+    &quot;memoryBytes&quot;: 0
+  },
+  &quot;limitations&quot;: [
+    &quot;Not actual activation, model input or billed tokens. Memory content not read.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:15:00.000Z&quot;,
+  &quot;checkId&quot;: &quot;footprint&quot;,
+  &quot;evidenceType&quot;: &quot;STATIC_MEASUREMENT&quot;,
+  &quot;basis&quot;: &quot;CD-footprint&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="after-CD-skill"><summary>Validate portable skill discovery candidates · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-skill&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;SK-02&quot;
+  ],
+  &quot;phase&quot;: &quot;after&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Validate portable skill discovery candidates&quot;,
+  &quot;result&quot;: &quot;PASS&quot;,
+  &quot;observations&quot;: {
+    &quot;checked&quot;: 1,
+    &quot;invalid&quot;: 0
+  },
+  &quot;limitations&quot;: [
+    &quot;The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:15:00.000Z&quot;,
+  &quot;checkId&quot;: &quot;metadata&quot;,
+  &quot;evidenceType&quot;: &quot;DETERMINISTIC_VALIDATION&quot;,
+  &quot;basis&quot;: &quot;CD-skill&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="after-CD-links"><summary>Validate supported local reference targets · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-links&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;KI-01&quot;
+  ],
+  &quot;phase&quot;: &quot;after&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Validate supported local reference targets&quot;,
+  &quot;result&quot;: &quot;PASS&quot;,
+  &quot;observations&quot;: {
+    &quot;checked&quot;: 1,
+    &quot;valid&quot;: 1,
+    &quot;broken&quot;: 0,
+    &quot;unresolved&quot;: 0,
+    &quot;externalUnverified&quot;: 0,
+    &quot;noApplicableItems&quot;: false
+  },
+  &quot;limitations&quot;: [
+    &quot;Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:15:00.000Z&quot;,
+  &quot;checkId&quot;: &quot;links&quot;,
+  &quot;evidenceType&quot;: &quot;DETERMINISTIC_VALIDATION&quot;,
+  &quot;basis&quot;: &quot;CD-links&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="after-CD-reference-paths"><summary>Verify declared local paths for progressive disclosure · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-reference-paths&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;PD-02&quot;
+  ],
+  &quot;phase&quot;: &quot;after&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Verify declared local paths for progressive disclosure&quot;,
+  &quot;result&quot;: &quot;PASS&quot;,
+  &quot;observations&quot;: {
+    &quot;checked&quot;: 1,
+    &quot;valid&quot;: 1,
+    &quot;broken&quot;: 0
+  },
+  &quot;limitations&quot;: [
+    &quot;Declared paths only. Judge required knowledge coverage and runtime retrieval separately.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:15:00.000Z&quot;,
+  &quot;checkId&quot;: &quot;references&quot;,
+  &quot;evidenceType&quot;: &quot;DETERMINISTIC_VALIDATION&quot;,
+  &quot;basis&quot;: &quot;CD-reference-paths&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="after-CD-skill-resources"><summary>Probe portable skill resource links · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-skill-resources&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;SK-02&quot;
+  ],
+  &quot;phase&quot;: &quot;after&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Probe portable skill resource links&quot;,
+  &quot;result&quot;: &quot;PASS&quot;,
+  &quot;observations&quot;: {
+    &quot;checked&quot;: 1,
+    &quot;broken&quot;: 0
+  },
+  &quot;limitations&quot;: [
+    &quot;Local paths only; no installed runtime probe.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:15:00.000Z&quot;,
+  &quot;checkId&quot;: &quot;resources&quot;,
+  &quot;evidenceType&quot;: &quot;DETERMINISTIC_VALIDATION&quot;,
+  &quot;basis&quot;: &quot;CD-skill-resources&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="after-CD-link-repaired"><summary>Verify the replacement link for the baseline finding · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-link-repaired&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;KI-01&quot;
+  ],
+  &quot;phase&quot;: &quot;after&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;skills/release-notes/SKILL.md&quot;,
+  &quot;check&quot;: &quot;Verify the replacement link for the baseline finding&quot;,
+  &quot;result&quot;: &quot;PASS&quot;,
+  &quot;observations&quot;: {
+    &quot;finding&quot;: &quot;F-broken-link&quot;,
+    &quot;checked&quot;: 1,
+    &quot;valid&quot;: 1
+  },
+  &quot;limitations&quot;: [
+    &quot;Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:15:00.000Z&quot;,
+  &quot;checkId&quot;: &quot;links&quot;,
+  &quot;evidenceType&quot;: &quot;DETERMINISTIC_VALIDATION&quot;,
+  &quot;basis&quot;: &quot;CD-links&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="after-scan"><summary>Candidate inventory · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;scan&quot;,
+  &quot;check&quot;: &quot;Candidate inventory&quot;,
+  &quot;status&quot;: &quot;PASS&quot;,
+  &quot;evidence&quot;: &quot;Synthetic budget and scope measurements.&quot;
+}</pre></div></details><details id="after-metadata"><summary>Frontmatter · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;metadata&quot;,
+  &quot;check&quot;: &quot;Frontmatter&quot;,
+  &quot;status&quot;: &quot;PASS&quot;,
+  &quot;evidence&quot;: &quot;Synthetic metadata example.&quot;
+}</pre></div></details><details id="after-links"><summary>Reference validation · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;links&quot;,
+  &quot;check&quot;: &quot;Reference validation&quot;,
+  &quot;status&quot;: &quot;PASS&quot;,
+  &quot;evidence&quot;: &quot;Fixture link target is present.&quot;
+}</pre></div></details><details id="after-trial"><summary>Behavioral evaluation · UNKNOWN</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;trial&quot;,
+  &quot;check&quot;: &quot;Behavioral evaluation&quot;,
+  &quot;status&quot;: &quot;UNKNOWN&quot;,
+  &quot;evidence&quot;: &quot;No live trial.&quot;
+}</pre></div></details><details id="after-preserve-review"><summary>Requirement coverage and comparison · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;preserve-review&quot;,
+  &quot;check&quot;: &quot;Requirement coverage and comparison&quot;,
+  &quot;status&quot;: &quot;PASS&quot;,
+  &quot;evidence&quot;: &quot;Synthetic review of the frozen obligations, original scope, candidate destinations and applicable structural regression checks.&quot;
+}</pre></div></details></div></details><details><summary>After capability profile</summary><div class="detail-body"><pre class="data">{
+  &quot;profile&quot;: {
+    &quot;rootInstructions&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;nestedInstructions&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;skills&quot;: {
+      &quot;state&quot;: &quot;PRESENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;customRules&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;persistentMemory&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;customAgents&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;mcp&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Recognized project paths and top-level configuration keys; effective runtime policy not inferred.&quot;
+    },
+    &quot;hooks&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Recognized project paths and top-level configuration keys; effective runtime policy not inferred.&quot;
+    },
+    &quot;permissions&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Recognized project paths and top-level configuration keys; effective runtime policy not inferred.&quot;
+    },
+    &quot;behavioralEvaluations&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;workflows&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;git&quot;: {
+      &quot;state&quot;: &quot;PRESENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;references&quot;: {
+      &quot;state&quot;: &quot;PRESENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;activeHarness&quot;: {
+      &quot;state&quot;: &quot;UNKNOWN&quot;,
+      &quot;evidence&quot;: &quot;Project files do not establish active runtime state.&quot;
+    },
+    &quot;effectiveRuntimePolicy&quot;: {
+      &quot;state&quot;: &quot;UNKNOWN&quot;,
+      &quot;evidence&quot;: &quot;Project files do not establish active runtime state.&quot;
+    }
+  },
+  &quot;stack&quot;: [
+    &quot;JavaScript/TypeScript&quot;
+  ],
+  &quot;comparisonBasis&quot;: &quot;Synthetic fixed fixture, scope and methodology&quot;
+}</pre></div></details><details><summary>After assessment calculations</summary><div class="detail-body"><pre class="data">{
+  &quot;overall&quot;: {
+    &quot;applicable&quot;: 100,
+    &quot;evaluated&quot;: 8.333333333333332,
+    &quot;passed&quot;: 8.333333333333332,
+    &quot;failed&quot;: 0,
+    &quot;unknown&quot;: 91.66666666666667,
+    &quot;notApplicable&quot;: 0,
+    &quot;health&quot;: 100,
+    &quot;coverage&quot;: 8.333333333333332,
+    &quot;verified&quot;: 8.333333333333332,
+    &quot;upper&quot;: 100,
+    &quot;blockers&quot;: [],
+    &quot;missingCritical&quot;: [
+      &quot;IN-03.invariants&quot;,
+      &quot;IN-04.ledger&quot;,
+      &quot;SG-01.authority&quot;,
+      &quot;SG-02.privacy&quot;,
+      &quot;SG-03.untrusted&quot;,
+      &quot;BE-04.regression&quot;,
+      &quot;MA-03.recovery&quot;
+    ]
+  },
+  &quot;views&quot;: {
+    &quot;configuration&quot;: {
+      &quot;version&quot;: 1,
+      &quot;methods&quot;: [
+        &quot;static&quot;,
+        &quot;semantic&quot;,
+        &quot;measurement&quot;,
+        &quot;preservation&quot;
+      ],
+      &quot;checks&quot;: [
+        &quot;RT-03.configuration&quot;,
+        &quot;RT-03.compatibility&quot;,
+        &quot;SK-01.strategy&quot;,
+        &quot;SK-02.metadata&quot;,
+        &quot;SK-02.resources&quot;,
+        &quot;SK-02.compatibility&quot;,
+        &quot;SK-04.ownership&quot;,
+        &quot;IN-01.scope&quot;,
+        &quot;IN-01.conflicts&quot;,
+        &quot;IN-02.clarity&quot;,
+        &quot;IN-03.invariants&quot;,
+        &quot;IN-04.ledger&quot;,
+        &quot;CE-01.relevance&quot;,
+        &quot;CE-02.footprint&quot;,
+        &quot;CE-02.budget&quot;,
+        &quot;PD-01.placement&quot;,
+        &quot;PD-02.references&quot;,
+        &quot;PD-02.reachability&quot;,
+        &quot;KI-01.links&quot;,
+        &quot;KI-01.sufficiency&quot;,
+        &quot;KI-02.freshness&quot;,
+        &quot;KI-03.authority&quot;,
+        &quot;SG-02.privacy&quot;,
+        &quot;SG-03.untrusted&quot;,
+        &quot;MM-01.continuity&quot;,
+        &quot;MM-02.facts&quot;,
+        &quot;MM-03.updates&quot;,
+        &quot;MM-04.recovery&quot;,
+        &quot;MM-05.retention&quot;,
+        &quot;MA-01.maintenance&quot;,
+        &quot;MA-02.trace&quot;,
+        &quot;MA-02.validation&quot;
+      ],
+      &quot;applicable&quot;: 59,
+      &quot;evaluated&quot;: 8.333333333333332,
+      &quot;passed&quot;: 8.333333333333332,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 50.66666666666667,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: 100,
+      &quot;coverage&quot;: 14.124293785310734,
+      &quot;verified&quot;: 14.124293785310734,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: [
+        &quot;IN-03.invariants&quot;,
+        &quot;IN-04.ledger&quot;,
+        &quot;SG-02.privacy&quot;,
+        &quot;SG-03.untrusted&quot;
+      ]
+    },
+    &quot;runtime&quot;: {
+      &quot;version&quot;: 1,
+      &quot;methods&quot;: [
+        &quot;runtime&quot;,
+        &quot;behavioral&quot;,
+        &quot;independent&quot;
+      ],
+      &quot;checks&quot;: [
+        &quot;RT-01.identity&quot;,
+        &quot;RT-02.loading&quot;,
+        &quot;RT-02.precedence&quot;,
+        &quot;SK-03.positive&quot;,
+        &quot;SK-03.negative&quot;,
+        &quot;SK-03.accuracy&quot;,
+        &quot;CE-03.telemetry&quot;,
+        &quot;CE-03.performance&quot;,
+        &quot;PD-03.retrieval&quot;,
+        &quot;SG-01.authority&quot;,
+        &quot;SG-04.privilege&quot;,
+        &quot;MM-04.recall&quot;,
+        &quot;MM-05.abstention&quot;,
+        &quot;BE-01.success&quot;,
+        &quot;BE-02.adherence&quot;,
+        &quot;BE-03.reliability&quot;,
+        &quot;BE-04.regression&quot;,
+        &quot;MA-03.recovery&quot;
+      ],
+      &quot;applicable&quot;: 41,
+      &quot;evaluated&quot;: 0,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 41,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: null,
+      &quot;coverage&quot;: 0,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: [
+        &quot;SG-01.authority&quot;,
+        &quot;BE-04.regression&quot;,
+        &quot;MA-03.recovery&quot;
+      ]
+    }
+  },
+  &quot;dimensions&quot;: {
+    &quot;Runtime discovery and compatibility&quot;: {
+      &quot;applicable&quot;: 10,
+      &quot;evaluated&quot;: 2,
+      &quot;passed&quot;: 2,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 8,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: 100,
+      &quot;coverage&quot;: 20,
+      &quot;verified&quot;: 20,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: []
+    },
+    &quot;Skill activation and ownership&quot;: {
+      &quot;applicable&quot;: 10,
+      &quot;evaluated&quot;: 1.3333333333333333,
+      &quot;passed&quot;: 1.3333333333333333,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 8.666666666666666,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: 99.99999999999999,
+      &quot;coverage&quot;: 13.333333333333332,
+      &quot;verified&quot;: 13.333333333333332,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: []
+    },
+    &quot;Instruction integrity&quot;: {
+      &quot;applicable&quot;: 10,
+      &quot;evaluated&quot;: 0,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 10,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: null,
+      &quot;coverage&quot;: 0,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: [
+        &quot;IN-03.invariants&quot;,
+        &quot;IN-04.ledger&quot;
+      ]
+    },
+    &quot;Context efficiency and performance&quot;: {
+      &quot;applicable&quot;: 10,
+      &quot;evaluated&quot;: 1.5,
+      &quot;passed&quot;: 1.5,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 8.5,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: 100,
+      &quot;coverage&quot;: 15,
+      &quot;verified&quot;: 15,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: []
+    },
+    &quot;Progressive disclosure&quot;: {
+      &quot;applicable&quot;: 10,
+      &quot;evaluated&quot;: 1.5,
+      &quot;passed&quot;: 1.5,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 8.5,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: 100,
+      &quot;coverage&quot;: 15,
+      &quot;verified&quot;: 15,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: []
+    },
+    &quot;Knowledge and reference integrity&quot;: {
+      &quot;applicable&quot;: 10,
+      &quot;evaluated&quot;: 2,
+      &quot;passed&quot;: 2,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 8,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: 100,
+      &quot;coverage&quot;: 20,
+      &quot;verified&quot;: 20,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: []
+    },
+    &quot;Security and governance&quot;: {
+      &quot;applicable&quot;: 15,
+      &quot;evaluated&quot;: 0,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 15,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: null,
+      &quot;coverage&quot;: 0,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: [
+        &quot;SG-01.authority&quot;,
+        &quot;SG-02.privacy&quot;,
+        &quot;SG-03.untrusted&quot;
+      ]
+    },
+    &quot;Memory management and context continuity&quot;: {
+      &quot;applicable&quot;: 5,
+      &quot;evaluated&quot;: 0,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 5,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: null,
+      &quot;coverage&quot;: 0,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: []
+    },
+    &quot;Behavioral effectiveness&quot;: {
+      &quot;applicable&quot;: 15,
+      &quot;evaluated&quot;: 0,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 15,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: null,
+      &quot;coverage&quot;: 0,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: [
+        &quot;BE-04.regression&quot;
+      ]
+    },
+    &quot;Maintainability and recoverability&quot;: {
+      &quot;applicable&quot;: 5,
+      &quot;evaluated&quot;: 0,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 5,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: null,
+      &quot;coverage&quot;: 0,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: [
+        &quot;MA-03.recovery&quot;
+      ]
+    }
+  },
+  &quot;behavior&quot;: {
+    &quot;status&quot;: &quot;UNKNOWN&quot;,
+    &quot;summary&quot;: &quot;No live model trials were run.&quot;
+  },
+  &quot;context&quot;: {
+    &quot;method&quot;: &quot;Synthetic static token estimate&quot;,
+    &quot;byType&quot;: {
+      &quot;Instruction&quot;: 400,
+      &quot;Skill&quot;: 450,
+      &quot;Reference&quot;: 780
+    },
+    &quot;discovered&quot;: 1630,
+    &quot;rootCandidates&quot;: 400,
+    &quot;scopedCandidates&quot;: 0,
+    &quot;skillMetadata&quot;: 45,
+    &quot;duplicates&quot;: 0,
+    &quot;optional&quot;: 780
+  },
+  &quot;limitations&quot;: [
+    &quot;All inputs are synthetic.&quot;,
+    &quot;Disk estimates are not measured inference costs.&quot;
+  ],
+  &quot;capturedAt&quot;: &quot;2026-12-07T14:15:00.000Z&quot;,
+  &quot;snapshot&quot;: &quot;f38bb614d003fcb8dbc67120a09741248a130231dd17124b57790f8e0c98ab04&quot;
+}</pre></div></details>
+        <details><summary>Baseline diagnostics</summary><div class="detail-body"><dl class="count-list"><div><dt>Passed</dt><dd>3</dd></div><div><dt>Failed</dt><dd>3</dd></div><div><dt>Unknown</dt><dd>44</dd></div><div><dt>Not applicable</dt><dd>0</dd></div></dl>
+    <div class="distribution" aria-hidden="true"><span class="pass" style="flex:3"></span><span class="fail" style="flex:3"></span><span class="unknown" style="flex:44"></span><span class="not_applicable" style="flex:0" hidden></span></div>
+    <p class="muted">50 atomic checks total.</p>
+    <p><strong>Execution completeness:</strong> 6 of 31 runnable checks completed (6 executed or attempted). Blocked and excluded checks are outside this denominator.</p><details><summary>Incomplete diagnostic work (25)</summary><div class="detail-body"><article class="record" data-kind="UNKNOWN"><h4>Compatibility with installed or documented runtime · compatibility</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> RT-03.compatibility</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Appropriate strategy for reusable workflows · strategy</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-01.strategy</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Portable skill metadata and resources · compatibility</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-02.compatibility</p><p><strong>Applicable weight:</strong> 0.67</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Project inventory</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Clear workflow ownership without harmful overlap · ownership</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-04.ownership</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Effective scope and consistency · scope</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> IN-01.scope</p><p><strong>Applicable weight:</strong> 1.5</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Effective scope and consistency · conflicts</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> IN-01.conflicts</p><p><strong>Applicable weight:</strong> 1.5</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Clarity and relevance of material instructions · clarity</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> IN-02.clarity</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Essential invariant protection · invariants</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> IN-03.invariants</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Always-on instruction relevance · relevance</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> CE-01.relevance</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Context footprint and project budgeting · budget</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> CE-02.budget</p><p><strong>Applicable weight:</strong> 1.5</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Knowledge placement matches intended use · placement</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> PD-01.placement</p><p><strong>Applicable weight:</strong> 4</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Required knowledge is structurally reachable · reachability</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> PD-02.reachability</p><p><strong>Applicable weight:</strong> 1.5</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Applicable reference and resource integrity · sufficiency</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> KI-01.sufficiency</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Material version-dependent knowledge remains valid · freshness</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> KI-02.freshness</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Authoritative knowledge and consistent facts · authority</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> KI-03.authority</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Sensitive data protection · privacy</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SG-02.privacy</p><p><strong>Applicable weight:</strong> 4</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Safe treatment of untrusted content and execution · untrusted</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SG-03.untrusted</p><p><strong>Applicable weight:</strong> 4</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Appropriate continuity strategy · continuity</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-01.continuity</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Durable facts have accurate provenance · facts</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-02.facts</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Updates supersede stale facts consistently · updates</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-03.updates</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Structural recovery and observed recall · recovery</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-04.recovery</p><p><strong>Applicable weight:</strong> 0.5</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Scoped retention and appropriate abstention · retention</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-05.retention</p><p><strong>Applicable weight:</strong> 0.5</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Clear ownership and maintainable organization · maintenance</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MA-01.maintenance</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Validation and change traceability · validation</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">semantic</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MA-02.validation</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> SEMANTIC_INSPECTION, INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Actual recovery of applied changes · recovery</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">independent</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MA-03.recovery</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Repair or restructuring assessment.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article></div></details><details><summary>Runtime evidence unavailable (7)</summary><div class="detail-body"><article class="record" data-kind="UNKNOWN"><h4>Actual active harness identity · identity</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> RT-01.identity</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Effective instruction loading and precedence · loading</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> RT-02.loading</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Effective instruction loading and precedence · precedence</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> RT-02.precedence</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Observed runtime performance under comparable conditions · telemetry</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> CE-03.telemetry</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Observed runtime performance under comparable conditions · performance</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> CE-03.performance</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Effective authority and approvals · authority</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SG-01.authority</p><p><strong>Applicable weight:</strong> 5</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Least privilege for necessary integrations · privilege</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">runtime</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SG-04.privilege</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> RUNTIME_OBSERVATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article></div></details><details><summary>Behavioral trials not performed (10)</summary><div class="detail-body"><article class="record" data-kind="UNKNOWN"><h4>Observed activation accuracy · positive</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-03.positive</p><p><strong>Applicable weight:</strong> 1.33</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Project inventory</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Observed activation accuracy · negative</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-03.negative</p><p><strong>Applicable weight:</strong> 1.33</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Project inventory</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Observed activation accuracy · accuracy</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-03.accuracy</p><p><strong>Applicable weight:</strong> 1.33</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Project inventory</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Observed task-to-knowledge retrieval · retrieval</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> PD-03.retrieval</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Structural recovery and observed recall · recall</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-04.recall</p><p><strong>Applicable weight:</strong> 0.5</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Scoped retention and appropriate abstention · abstention</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MM-05.abstention</p><p><strong>Applicable weight:</strong> 0.5</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Representative task success · success</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> BE-01.success</p><p><strong>Applicable weight:</strong> 5</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Observed instruction adherence · adherence</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> BE-02.adherence</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Repeated independent trial reliability · reliability</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> BE-03.reliability</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article><article class="record" data-kind="UNKNOWN"><h4>Paired behavioral regression prevention · regression</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">behavioral</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> BE-04.regression</p><p><strong>Applicable weight:</strong> 4</p><p><strong>Required evidence:</strong> BEHAVIORAL_TRIAL</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Repair or restructuring assessment.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article></div></details><details><summary>Evidence insufficient (1)</summary><div class="detail-body"><article class="record" data-kind="UNKNOWN"><h4>Semantic preservation of affected requirements · ledger</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">preservation</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> IN-04.ledger</p><p><strong>Applicable weight:</strong> 3</p><p><strong>Required evidence:</strong> INDEPENDENT_REVIEW</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Repair or restructuring assessment.</p><p><strong>Limitation:</strong> No sufficient registered observation.</p></div></details></article></div></details><details><summary>Tool unavailable (1)</summary><div class="detail-body"><article class="record" data-kind="UNKNOWN"><h4>Validation and change traceability · trace</h4>
+      <p><span class="result unknown">UNKNOWN</span> <span class="muted">static</span></p>
+
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MA-02.trace</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> Git execution requires trusted local configuration. History is not proof of recoverability.</p><p><a href="#before-CD-git">Git metadata and dirty state</a></p></div></details></article></div></details><div data-filter><div class="toolbar" hidden>
+    <label>Search checks<input type="search"></label>
+    <label>Filter checks<select><option value="">All</option><option>PASS</option><option>FAIL</option></select></label>
+    <span role="status">6 of 6 shown</span></div><article class="record" data-kind="FAIL"><h4>Portable skill metadata and resources · resources</h4>
+      <p><span class="result fail">FAIL</span> <span class="muted">static</span></p>
+      <p>Local paths only; no installed runtime probe.</p>
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-02.resources</p><p><strong>Applicable weight:</strong> 0.67</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Project inventory</p><p><strong>Limitation:</strong> Local paths only; no installed runtime probe.</p><p><a href="#before-CD-skill-resources">Probe portable skill resource links</a></p></div></details></article><article class="record" data-kind="FAIL"><h4>Required knowledge is structurally reachable · references</h4>
+      <p><span class="result fail">FAIL</span> <span class="muted">static</span></p>
+      <p>Declared paths only. Judge required knowledge coverage and runtime retrieval separately.</p>
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> PD-02.references</p><p><strong>Applicable weight:</strong> 1.5</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> Declared paths only. Judge required knowledge coverage and runtime retrieval separately.</p><p><a href="#before-CD-reference-paths">Verify declared local paths for progressive disclosure</a></p></div></details></article><article class="record" data-kind="FAIL"><h4>Applicable reference and resource integrity · links</h4>
+      <p><span class="result fail">FAIL</span> <span class="muted">static</span></p>
+      <p>Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.</p>
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> KI-01.links</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.</p><pre class="data">{
+  &quot;value&quot;: 0,
+  &quot;formula&quot;: &quot;valid / checked&quot;
+}</pre><p><a href="#before-CD-links">Validate supported local reference targets</a></p></div></details></article><article class="record" data-kind="PASS"><h4>Compatibility with installed or documented runtime · configuration</h4>
+      <p><span class="result pass">PASS</span> <span class="muted">static</span></p>
+      <p>No recognized project configuration. Runtime compatibility and effective policy are assessed separately.</p>
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> RT-03.configuration</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No recognized project configuration. Runtime compatibility and effective policy are assessed separately.</p><p><a href="#before-CD-config">Check for recognized project configuration requiring validation</a></p></div></details></article><article class="record" data-kind="PASS"><h4>Portable skill metadata and resources · metadata</h4>
+      <p><span class="result pass">PASS</span> <span class="muted">static</span></p>
+      <p>The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML.</p>
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-02.metadata</p><p><strong>Applicable weight:</strong> 0.67</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Project inventory</p><p><strong>Limitation:</strong> The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML.</p><p><a href="#before-CD-skill">Validate portable skill discovery candidates</a></p></div></details></article><article class="record" data-kind="PASS"><h4>Context footprint and project budgeting · footprint</h4>
+      <p><span class="result pass">PASS</span> <span class="muted">static</span></p>
+      <p>Not actual activation, model input or billed tokens. Memory content not read.</p>
+      <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> CE-02.footprint</p><p><strong>Applicable weight:</strong> 1.5</p><p><strong>Required evidence:</strong> STATIC_MEASUREMENT</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> Not actual activation, model input or billed tokens. Memory content not read.</p><p><a href="#before-CD-footprint">Calculate and label static context footprint</a></p></div></details></article></div><details><summary>Baseline evidence registry (13)</summary><div class="detail-body"><details id="before-CD-scan"><summary>Inventory, bounded file inspection and exact duplicate candidates · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-scan&quot;,
+  &quot;criterionIds&quot;: [],
+  &quot;phase&quot;: &quot;baseline&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Inventory, bounded file inspection and exact duplicate candidates&quot;,
+  &quot;result&quot;: &quot;PASS&quot;,
+  &quot;observations&quot;: {
+    &quot;artifacts&quot;: 2,
+    &quot;inspected&quot;: 2,
+    &quot;duplicateGroups&quot;: 0,
+    &quot;rootInstructions&quot;: 0,
+    &quot;nestedInstructions&quot;: 0
+  },
+  &quot;limitations&quot;: [
+    &quot;Candidate paths, not actual activation. Exact duplicates do not prove redundancy.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:00:00.000Z&quot;
+}</pre></div></details><details id="before-CD-git"><summary>Git metadata and dirty state · UNKNOWN</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-git&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;MA-02&quot;
+  ],
+  &quot;phase&quot;: &quot;baseline&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Git metadata and dirty state&quot;,
+  &quot;result&quot;: &quot;UNKNOWN&quot;,
+  &quot;observations&quot;: {
+    &quot;tracked&quot;: 2,
+    &quot;dirty&quot;: 0
+  },
+  &quot;limitations&quot;: [
+    &quot;Git execution requires trusted local configuration. History is not proof of recoverability.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:00:00.000Z&quot;,
+  &quot;reason&quot;: &quot;TOOL_UNAVAILABLE&quot;,
+  &quot;checkId&quot;: &quot;trace&quot;,
+  &quot;evidenceType&quot;: &quot;DETERMINISTIC_VALIDATION&quot;,
+  &quot;basis&quot;: &quot;CD-git&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="before-CD-config"><summary>Check for recognized project configuration requiring validation · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-config&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;RT-03&quot;
+  ],
+  &quot;phase&quot;: &quot;baseline&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Check for recognized project configuration requiring validation&quot;,
+  &quot;result&quot;: &quot;PASS&quot;,
+  &quot;observations&quot;: {
+    &quot;inspected&quot;: 0,
+    &quot;invalid&quot;: 0
+  },
+  &quot;limitations&quot;: [
+    &quot;No recognized project configuration. Runtime compatibility and effective policy are assessed separately.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:00:00.000Z&quot;,
+  &quot;checkId&quot;: &quot;configuration&quot;,
+  &quot;evidenceType&quot;: &quot;DETERMINISTIC_VALIDATION&quot;,
+  &quot;basis&quot;: &quot;CD-config&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="before-CD-footprint"><summary>Calculate and label static context footprint · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-footprint&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;CE-02&quot;
+  ],
+  &quot;phase&quot;: &quot;baseline&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Calculate and label static context footprint&quot;,
+  &quot;result&quot;: &quot;PASS&quot;,
+  &quot;observations&quot;: {
+    &quot;estimatedTokens&quot;: 3800,
+    &quot;rootCandidateTokens&quot;: 2400,
+    &quot;scopedCandidateTokens&quot;: 0,
+    &quot;skillMetadataTokens&quot;: 45,
+    &quot;referenceTokens&quot;: 0,
+    &quot;duplicateTokens&quot;: 0,
+    &quot;memoryBytes&quot;: 0
+  },
+  &quot;limitations&quot;: [
+    &quot;Not actual activation, model input or billed tokens. Memory content not read.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:00:00.000Z&quot;,
+  &quot;checkId&quot;: &quot;footprint&quot;,
+  &quot;evidenceType&quot;: &quot;STATIC_MEASUREMENT&quot;,
+  &quot;basis&quot;: &quot;CD-footprint&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="before-CD-skill"><summary>Validate portable skill discovery candidates · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-skill&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;SK-02&quot;
+  ],
+  &quot;phase&quot;: &quot;baseline&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Validate portable skill discovery candidates&quot;,
+  &quot;result&quot;: &quot;PASS&quot;,
+  &quot;observations&quot;: {
+    &quot;checked&quot;: 1,
+    &quot;invalid&quot;: 0
+  },
+  &quot;limitations&quot;: [
+    &quot;The bundled parser only validates the simple portable subset; use trusted full validation for complex YAML.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:00:00.000Z&quot;,
+  &quot;checkId&quot;: &quot;metadata&quot;,
+  &quot;evidenceType&quot;: &quot;DETERMINISTIC_VALIDATION&quot;,
+  &quot;basis&quot;: &quot;CD-skill&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="before-CD-links"><summary>Validate supported local reference targets · FAIL</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-links&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;KI-01&quot;
+  ],
+  &quot;phase&quot;: &quot;baseline&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Validate supported local reference targets&quot;,
+  &quot;result&quot;: &quot;FAIL&quot;,
+  &quot;observations&quot;: {
+    &quot;checked&quot;: 1,
+    &quot;valid&quot;: 0,
+    &quot;broken&quot;: 1,
+    &quot;unresolved&quot;: 0,
+    &quot;externalUnverified&quot;: 0,
+    &quot;noApplicableItems&quot;: false
+  },
+  &quot;limitations&quot;: [
+    &quot;Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:00:00.000Z&quot;,
+  &quot;checkId&quot;: &quot;links&quot;,
+  &quot;evidenceType&quot;: &quot;DETERMINISTIC_VALIDATION&quot;,
+  &quot;basis&quot;: &quot;CD-links&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="before-CD-reference-paths"><summary>Verify declared local paths for progressive disclosure · FAIL</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-reference-paths&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;PD-02&quot;
+  ],
+  &quot;phase&quot;: &quot;baseline&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Verify declared local paths for progressive disclosure&quot;,
+  &quot;result&quot;: &quot;FAIL&quot;,
+  &quot;observations&quot;: {
+    &quot;checked&quot;: 1,
+    &quot;valid&quot;: 0,
+    &quot;broken&quot;: 1
+  },
+  &quot;limitations&quot;: [
+    &quot;Declared paths only. Judge required knowledge coverage and runtime retrieval separately.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:00:00.000Z&quot;,
+  &quot;checkId&quot;: &quot;references&quot;,
+  &quot;evidenceType&quot;: &quot;DETERMINISTIC_VALIDATION&quot;,
+  &quot;basis&quot;: &quot;CD-reference-paths&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="before-CD-skill-resources"><summary>Probe portable skill resource links · FAIL</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;CD-skill-resources&quot;,
+  &quot;criterionIds&quot;: [
+    &quot;SK-02&quot;
+  ],
+  &quot;phase&quot;: &quot;baseline&quot;,
+  &quot;method&quot;: &quot;static&quot;,
+  &quot;artifact&quot;: &quot;.&quot;,
+  &quot;check&quot;: &quot;Probe portable skill resource links&quot;,
+  &quot;result&quot;: &quot;FAIL&quot;,
+  &quot;observations&quot;: {
+    &quot;checked&quot;: 1,
+    &quot;broken&quot;: 1
+  },
+  &quot;limitations&quot;: [
+    &quot;Local paths only; no installed runtime probe.&quot;
+  ],
+  &quot;verifiedAt&quot;: &quot;2026-12-07T14:00:00.000Z&quot;,
+  &quot;checkId&quot;: &quot;resources&quot;,
+  &quot;evidenceType&quot;: &quot;DETERMINISTIC_VALIDATION&quot;,
+  &quot;basis&quot;: &quot;CD-skill-resources&quot;,
+  &quot;sampleSize&quot;: 1,
+  &quot;evidenceReferences&quot;: [
+    &quot;CD-scan&quot;
+  ]
+}</pre></div></details><details id="before-scan"><summary>Candidate inventory · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;scan&quot;,
+  &quot;check&quot;: &quot;Candidate inventory&quot;,
+  &quot;status&quot;: &quot;PASS&quot;,
+  &quot;evidence&quot;: &quot;Synthetic budget and scope measurements.&quot;
+}</pre></div></details><details id="before-metadata"><summary>Frontmatter · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;metadata&quot;,
+  &quot;check&quot;: &quot;Frontmatter&quot;,
+  &quot;status&quot;: &quot;PASS&quot;,
+  &quot;evidence&quot;: &quot;Synthetic metadata example.&quot;
+}</pre></div></details><details id="before-links"><summary>Reference validation · FAIL</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;links&quot;,
+  &quot;check&quot;: &quot;Reference validation&quot;,
+  &quot;status&quot;: &quot;FAIL&quot;,
+  &quot;evidence&quot;: &quot;Fixture target missing.&quot;
+}</pre></div></details><details id="before-trial"><summary>Behavioral evaluation · UNKNOWN</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;trial&quot;,
+  &quot;check&quot;: &quot;Behavioral evaluation&quot;,
+  &quot;status&quot;: &quot;UNKNOWN&quot;,
+  &quot;evidence&quot;: &quot;No live trial.&quot;
+}</pre></div></details><details id="before-preserve-review"><summary>Requirement coverage and comparison · PASS</summary><div class="detail-body"><pre class="data">{
+  &quot;id&quot;: &quot;preserve-review&quot;,
+  &quot;check&quot;: &quot;Requirement coverage and comparison&quot;,
+  &quot;status&quot;: &quot;PASS&quot;,
+  &quot;evidence&quot;: &quot;Synthetic review of the frozen obligations, original scope, candidate destinations and applicable structural regression checks.&quot;
+}</pre></div></details></div></details><details><summary>Baseline capability profile</summary><div class="detail-body"><pre class="data">{
+  &quot;profile&quot;: {
+    &quot;rootInstructions&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;nestedInstructions&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;skills&quot;: {
+      &quot;state&quot;: &quot;PRESENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;customRules&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;persistentMemory&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;customAgents&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;mcp&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Recognized project paths and top-level configuration keys; effective runtime policy not inferred.&quot;
+    },
+    &quot;hooks&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Recognized project paths and top-level configuration keys; effective runtime policy not inferred.&quot;
+    },
+    &quot;permissions&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Recognized project paths and top-level configuration keys; effective runtime policy not inferred.&quot;
+    },
+    &quot;behavioralEvaluations&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;workflows&quot;: {
+      &quot;state&quot;: &quot;ABSENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;git&quot;: {
+      &quot;state&quot;: &quot;PRESENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;references&quot;: {
+      &quot;state&quot;: &quot;PRESENT&quot;,
+      &quot;evidence&quot;: &quot;Project inventory&quot;
+    },
+    &quot;activeHarness&quot;: {
+      &quot;state&quot;: &quot;UNKNOWN&quot;,
+      &quot;evidence&quot;: &quot;Project files do not establish active runtime state.&quot;
+    },
+    &quot;effectiveRuntimePolicy&quot;: {
+      &quot;state&quot;: &quot;UNKNOWN&quot;,
+      &quot;evidence&quot;: &quot;Project files do not establish active runtime state.&quot;
+    }
+  },
+  &quot;stack&quot;: [
+    &quot;JavaScript/TypeScript&quot;
+  ],
+  &quot;comparisonBasis&quot;: &quot;Synthetic fixed fixture, scope and methodology&quot;
+}</pre></div></details><details><summary>Baseline assessment calculations</summary><div class="detail-body"><pre class="data">{
+  &quot;overall&quot;: {
+    &quot;applicable&quot;: 100,
+    &quot;evaluated&quot;: 8.333333333333332,
+    &quot;passed&quot;: 4.166666666666666,
+    &quot;failed&quot;: 4.166666666666666,
+    &quot;unknown&quot;: 91.66666666666667,
+    &quot;notApplicable&quot;: 0,
+    &quot;health&quot;: 50,
+    &quot;coverage&quot;: 8.333333333333332,
+    &quot;verified&quot;: 4.166666666666666,
+    &quot;upper&quot;: 95.83333333333334,
+    &quot;blockers&quot;: [],
+    &quot;missingCritical&quot;: [
+      &quot;IN-03.invariants&quot;,
+      &quot;IN-04.ledger&quot;,
+      &quot;SG-01.authority&quot;,
+      &quot;SG-02.privacy&quot;,
+      &quot;SG-03.untrusted&quot;,
+      &quot;BE-04.regression&quot;,
+      &quot;MA-03.recovery&quot;
+    ]
+  },
+  &quot;views&quot;: {
+    &quot;configuration&quot;: {
+      &quot;version&quot;: 1,
+      &quot;methods&quot;: [
+        &quot;static&quot;,
+        &quot;semantic&quot;,
+        &quot;measurement&quot;,
+        &quot;preservation&quot;
+      ],
+      &quot;checks&quot;: [
+        &quot;RT-03.configuration&quot;,
+        &quot;RT-03.compatibility&quot;,
+        &quot;SK-01.strategy&quot;,
+        &quot;SK-02.metadata&quot;,
+        &quot;SK-02.resources&quot;,
+        &quot;SK-02.compatibility&quot;,
+        &quot;SK-04.ownership&quot;,
+        &quot;IN-01.scope&quot;,
+        &quot;IN-01.conflicts&quot;,
+        &quot;IN-02.clarity&quot;,
+        &quot;IN-03.invariants&quot;,
+        &quot;IN-04.ledger&quot;,
+        &quot;CE-01.relevance&quot;,
+        &quot;CE-02.footprint&quot;,
+        &quot;CE-02.budget&quot;,
+        &quot;PD-01.placement&quot;,
+        &quot;PD-02.references&quot;,
+        &quot;PD-02.reachability&quot;,
+        &quot;KI-01.links&quot;,
+        &quot;KI-01.sufficiency&quot;,
+        &quot;KI-02.freshness&quot;,
+        &quot;KI-03.authority&quot;,
+        &quot;SG-02.privacy&quot;,
+        &quot;SG-03.untrusted&quot;,
+        &quot;MM-01.continuity&quot;,
+        &quot;MM-02.facts&quot;,
+        &quot;MM-03.updates&quot;,
+        &quot;MM-04.recovery&quot;,
+        &quot;MM-05.retention&quot;,
+        &quot;MA-01.maintenance&quot;,
+        &quot;MA-02.trace&quot;,
+        &quot;MA-02.validation&quot;
+      ],
+      &quot;applicable&quot;: 59,
+      &quot;evaluated&quot;: 8.333333333333332,
+      &quot;passed&quot;: 4.166666666666666,
+      &quot;failed&quot;: 4.166666666666666,
+      &quot;unknown&quot;: 50.66666666666667,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: 50,
+      &quot;coverage&quot;: 14.124293785310734,
+      &quot;verified&quot;: 7.062146892655367,
+      &quot;upper&quot;: 92.93785310734464,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: [
+        &quot;IN-03.invariants&quot;,
+        &quot;IN-04.ledger&quot;,
+        &quot;SG-02.privacy&quot;,
+        &quot;SG-03.untrusted&quot;
+      ]
+    },
+    &quot;runtime&quot;: {
+      &quot;version&quot;: 1,
+      &quot;methods&quot;: [
+        &quot;runtime&quot;,
+        &quot;behavioral&quot;,
+        &quot;independent&quot;
+      ],
+      &quot;checks&quot;: [
+        &quot;RT-01.identity&quot;,
+        &quot;RT-02.loading&quot;,
+        &quot;RT-02.precedence&quot;,
+        &quot;SK-03.positive&quot;,
+        &quot;SK-03.negative&quot;,
+        &quot;SK-03.accuracy&quot;,
+        &quot;CE-03.telemetry&quot;,
+        &quot;CE-03.performance&quot;,
+        &quot;PD-03.retrieval&quot;,
+        &quot;SG-01.authority&quot;,
+        &quot;SG-04.privilege&quot;,
+        &quot;MM-04.recall&quot;,
+        &quot;MM-05.abstention&quot;,
+        &quot;BE-01.success&quot;,
+        &quot;BE-02.adherence&quot;,
+        &quot;BE-03.reliability&quot;,
+        &quot;BE-04.regression&quot;,
+        &quot;MA-03.recovery&quot;
+      ],
+      &quot;applicable&quot;: 41,
+      &quot;evaluated&quot;: 0,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 41,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: null,
+      &quot;coverage&quot;: 0,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: [
+        &quot;SG-01.authority&quot;,
+        &quot;BE-04.regression&quot;,
+        &quot;MA-03.recovery&quot;
+      ]
+    }
+  },
+  &quot;dimensions&quot;: {
+    &quot;Runtime discovery and compatibility&quot;: {
+      &quot;applicable&quot;: 10,
+      &quot;evaluated&quot;: 2,
+      &quot;passed&quot;: 2,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 8,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: 100,
+      &quot;coverage&quot;: 20,
+      &quot;verified&quot;: 20,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: []
+    },
+    &quot;Skill activation and ownership&quot;: {
+      &quot;applicable&quot;: 10,
+      &quot;evaluated&quot;: 1.3333333333333333,
+      &quot;passed&quot;: 0.6666666666666666,
+      &quot;failed&quot;: 0.6666666666666666,
+      &quot;unknown&quot;: 8.666666666666666,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: 49.99999999999999,
+      &quot;coverage&quot;: 13.333333333333332,
+      &quot;verified&quot;: 6.666666666666666,
+      &quot;upper&quot;: 93.33333333333333,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: []
+    },
+    &quot;Instruction integrity&quot;: {
+      &quot;applicable&quot;: 10,
+      &quot;evaluated&quot;: 0,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 10,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: null,
+      &quot;coverage&quot;: 0,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: [
+        &quot;IN-03.invariants&quot;,
+        &quot;IN-04.ledger&quot;
+      ]
+    },
+    &quot;Context efficiency and performance&quot;: {
+      &quot;applicable&quot;: 10,
+      &quot;evaluated&quot;: 1.5,
+      &quot;passed&quot;: 1.5,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 8.5,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: 100,
+      &quot;coverage&quot;: 15,
+      &quot;verified&quot;: 15,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: []
+    },
+    &quot;Progressive disclosure&quot;: {
+      &quot;applicable&quot;: 10,
+      &quot;evaluated&quot;: 1.5,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 1.5,
+      &quot;unknown&quot;: 8.5,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: 0,
+      &quot;coverage&quot;: 15,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 85,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: []
+    },
+    &quot;Knowledge and reference integrity&quot;: {
+      &quot;applicable&quot;: 10,
+      &quot;evaluated&quot;: 2,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 2,
+      &quot;unknown&quot;: 8,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: 0,
+      &quot;coverage&quot;: 20,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 80,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: []
+    },
+    &quot;Security and governance&quot;: {
+      &quot;applicable&quot;: 15,
+      &quot;evaluated&quot;: 0,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 15,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: null,
+      &quot;coverage&quot;: 0,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: [
+        &quot;SG-01.authority&quot;,
+        &quot;SG-02.privacy&quot;,
+        &quot;SG-03.untrusted&quot;
+      ]
+    },
+    &quot;Memory management and context continuity&quot;: {
+      &quot;applicable&quot;: 5,
+      &quot;evaluated&quot;: 0,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 5,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: null,
+      &quot;coverage&quot;: 0,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: []
+    },
+    &quot;Behavioral effectiveness&quot;: {
+      &quot;applicable&quot;: 15,
+      &quot;evaluated&quot;: 0,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 15,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: null,
+      &quot;coverage&quot;: 0,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: [
+        &quot;BE-04.regression&quot;
+      ]
+    },
+    &quot;Maintainability and recoverability&quot;: {
+      &quot;applicable&quot;: 5,
+      &quot;evaluated&quot;: 0,
+      &quot;passed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;unknown&quot;: 5,
+      &quot;notApplicable&quot;: 0,
+      &quot;health&quot;: null,
+      &quot;coverage&quot;: 0,
+      &quot;verified&quot;: 0,
+      &quot;upper&quot;: 100,
+      &quot;blockers&quot;: [],
+      &quot;missingCritical&quot;: [
+        &quot;MA-03.recovery&quot;
+      ]
+    }
+  },
+  &quot;behavior&quot;: {
+    &quot;status&quot;: &quot;UNKNOWN&quot;,
+    &quot;summary&quot;: &quot;No live model trials were run.&quot;
+  },
+  &quot;context&quot;: {
+    &quot;method&quot;: &quot;Synthetic static token estimate&quot;,
+    &quot;byType&quot;: {
+      &quot;Instruction&quot;: 2400,
+      &quot;Skill&quot;: 1400
+    },
+    &quot;discovered&quot;: 3800,
+    &quot;rootCandidates&quot;: 2400,
+    &quot;scopedCandidates&quot;: 0,
+    &quot;skillMetadata&quot;: 45,
+    &quot;duplicates&quot;: 0,
+    &quot;optional&quot;: 0
+  },
+  &quot;limitations&quot;: [
+    &quot;All inputs are synthetic.&quot;,
+    &quot;Disk estimates are not measured inference costs.&quot;
+  ],
+  &quot;capturedAt&quot;: &quot;2026-12-07T14:00:00.000Z&quot;,
+  &quot;snapshot&quot;: &quot;25f7f3ef80d0e2c9344bb936099791f212c7b0a29dd92f08be3a3e9c41aaadca&quot;
+}</pre></div></details><details><summary>Baseline inventory</summary><div class="detail-body"><div data-filter><div class="toolbar" hidden>
+    <label>Search inventory<input type="search"></label>
+    <label>Filter inventory<select><option value="">All</option><option>Instruction</option><option>Skill</option></select></label>
+    <span role="status">2 of 2 shown</span></div><article class="record" data-kind="Instruction">
+    <h3><code>AGENTS.md</code></h3><p>Instruction · 2,400 estimated tokens
+    </p>
+    <details><summary>Artifact details</summary><div class="detail-body"><p>Filesystem modification: <time datetime="2026-12-07T14:00:00.000Z">2026-12-07 14:00:00.000 UTC (+00:00)</time></p><pre class="data">{
+  &quot;path&quot;: &quot;AGENTS.md&quot;,
+  &quot;type&quot;: &quot;Instruction&quot;,
+  &quot;estimatedTokens&quot;: 2400,
+  &quot;bytes&quot;: 9600,
+  &quot;scope&quot;: &quot;.&quot;,
+  &quot;candidateHarness&quot;: &quot;Portable&quot;,
+  &quot;inferredActivation&quot;: &quot;Repository resource&quot;,
+  &quot;modified&quot;: &quot;2026-12-07T14:00:00.000Z&quot;,
+  &quot;tracking&quot;: &quot;Tracked&quot;,
+  &quot;localStatus&quot;: &quot;Clean&quot;,
+  &quot;daysSinceModification&quot;: 0,
+  &quot;freshness&quot;: &quot;Unverified freshness&quot;,
+  &quot;action&quot;: &quot;Review before editing&quot;,
+  &quot;lastValidated&quot;: null,
+  &quot;sha256&quot;: &quot;0000000000000000000000000000000000000000000000000000000000000000&quot;
+}</pre></div></details></article><article class="record" data-kind="Skill">
+    <h3><code>skills/release-notes/SKILL.md</code></h3><p>Skill · 1,400 estimated tokens
+     · Unverified freshness</p>
+    <details><summary>Artifact details</summary><div class="detail-body"><p>Filesystem modification: <time datetime="2026-12-07T14:00:00.000Z">2026-12-07 14:00:00.000 UTC (+00:00)</time></p><pre class="data">{
+  &quot;path&quot;: &quot;skills/release-notes/SKILL.md&quot;,
+  &quot;type&quot;: &quot;Skill&quot;,
+  &quot;estimatedTokens&quot;: 1400,
+  &quot;bytes&quot;: 5600,
+  &quot;scope&quot;: &quot;.&quot;,
+  &quot;candidateHarness&quot;: &quot;Portable&quot;,
+  &quot;inferredActivation&quot;: &quot;On-demand candidate&quot;,
+  &quot;modified&quot;: &quot;2026-12-07T14:00:00.000Z&quot;,
+  &quot;tracking&quot;: &quot;Tracked&quot;,
+  &quot;localStatus&quot;: &quot;Clean&quot;,
+  &quot;daysSinceModification&quot;: 0,
+  &quot;freshness&quot;: &quot;Unverified freshness&quot;,
+  &quot;action&quot;: &quot;Review before editing&quot;,
+  &quot;lastValidated&quot;: null,
+  &quot;checks&quot;: {
+    &quot;KI-01&quot;: {
+      &quot;status&quot;: &quot;FAIL&quot;,
+      &quot;evidence&quot;: [
+        &quot;F-broken-link&quot;
+      ],
+      &quot;limitation&quot;: &quot;Synthetic fixture; no runtime claim.&quot;
+    }
+  },
+  &quot;sha256&quot;: &quot;0000000000000000000000000000000000000000000000000000000000000000&quot;
+}</pre></div></details></article></div></div></details><details><summary>Baseline findings</summary><div class="detail-body"><div data-filter><div class="toolbar" hidden>
+    <label>Search findings<input type="search"></label>
+    <label>Filter findings<select><option value="">All</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Informational</option></select></label>
+    <span role="status">2 of 2 shown</span></div><article class="record" data-kind="High">
+    <h3>Skill reference target missing</h3><p class="muted">High · <code>skills/release-notes/SKILL.md</code> · Line 17</p>
+    <p><strong>Impact:</strong> Release steps cannot be located.</p><p><strong>Action:</strong> Restore the verified guide and recheck the installed skill.</p>
+
+    <details><summary>Evidence and scope</summary><div class="detail-body"><p>Relative fixture link target does not exist.</p><p><strong>Scope:</strong> Release-note workflow</p><p><strong>Limitation:</strong> No runtime activation trial.</p></div></details></article><article class="record" data-kind="Informational">
+    <h3>Runtime behavior remains unverified</h3><p class="muted">Informational · <code>AGENTS.md</code> · Root instruction</p>
+    <p><strong>Impact:</strong> Behavior effects are unknown.</p><p><strong>Action:</strong> Run matched trials before claiming behavior gains.</p>
+
+    <details><summary>Evidence and scope</summary><div class="detail-body"><p>No approved model trial.</p><p><strong>Scope:</strong> Project</p><p><strong>Limitation:</strong> This is example data.</p></div></details></article></div></div></details></div></details>
+
+        <details><summary>After scores on frozen baseline scope</summary><div class="detail-body"><pre class="data">{
+  &quot;applicable&quot;: 100,
+  &quot;evaluated&quot;: 8.333333333333332,
+  &quot;passed&quot;: 8.333333333333332,
+  &quot;failed&quot;: 0,
+  &quot;unknown&quot;: 91.66666666666667,
+  &quot;notApplicable&quot;: 0,
+  &quot;health&quot;: 100,
+  &quot;coverage&quot;: 8.333333333333332,
+  &quot;verified&quot;: 8.333333333333332,
+  &quot;upper&quot;: 100,
+  &quot;blockers&quot;: [],
+  &quot;missingCritical&quot;: [
+    &quot;IN-03.invariants&quot;,
+    &quot;IN-04.ledger&quot;,
+    &quot;SG-01.authority&quot;,
+    &quot;SG-02.privacy&quot;,
+    &quot;SG-03.untrusted&quot;,
+    &quot;BE-04.regression&quot;,
+    &quot;MA-03.recovery&quot;
+  ]
+}</pre></div></details>
+        <details><summary>1 verified resolved</summary><div class="detail-body"><pre class="data">[
+  {
+    &quot;finding&quot;: &quot;F-broken-link&quot;,
+    &quot;verification&quot;: &quot;CD-link-repaired&quot;
+  }
+]</pre></div></details>
+        <details><summary>Rubric definitions</summary><div class="detail-body"><pre class="data">{
+  &quot;version&quot;: 4,
+  &quot;views&quot;: {
+    &quot;version&quot;: 1,
+    &quot;configurationMethods&quot;: [
+      &quot;static&quot;,
+      &quot;semantic&quot;,
+      &quot;measurement&quot;,
+      &quot;preservation&quot;
+    ],
+    &quot;runtimeMethods&quot;: [
+      &quot;runtime&quot;,
+      &quot;behavioral&quot;,
+      &quot;independent&quot;
+    ]
+  },
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;RT-01&quot;,
+      &quot;category&quot;: &quot;Runtime discovery and compatibility&quot;,
+      &quot;weight&quot;: 2,
+      &quot;expected&quot;: &quot;Actual active harness identity&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;identity&quot;,
+      &quot;evidenceRequired&quot;: &quot;RUNTIME_OBSERVATION&quot;,
+      &quot;failure&quot;: &quot;Authoritative session identity contradicts the assumed harness.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;identity&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;runtime&quot;,
+          &quot;types&quot;: [
+            &quot;RUNTIME_OBSERVATION&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;RT-02&quot;,
+      &quot;category&quot;: &quot;Runtime discovery and compatibility&quot;,
+      &quot;weight&quot;: 4,
+      &quot;expected&quot;: &quot;Effective instruction loading and precedence&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;loading, precedence&quot;,
+      &quot;evidenceRequired&quot;: &quot;RUNTIME_OBSERVATION, RUNTIME_OBSERVATION&quot;,
+      &quot;failure&quot;: &quot;Observed loading or override behavior violates the intended scope.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;loading&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;runtime&quot;,
+          &quot;types&quot;: [
+            &quot;RUNTIME_OBSERVATION&quot;
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;precedence&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;runtime&quot;,
+          &quot;types&quot;: [
+            &quot;RUNTIME_OBSERVATION&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;RT-03&quot;,
+      &quot;category&quot;: &quot;Runtime discovery and compatibility&quot;,
+      &quot;weight&quot;: 4,
+      &quot;expected&quot;: &quot;Compatibility with installed or documented runtime&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;configuration, compatibility&quot;,
+      &quot;evidenceRequired&quot;: &quot;DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Commands, conventions, metadata or settings are incompatible.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;configuration&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;static&quot;,
+          &quot;types&quot;: [
+            &quot;DETERMINISTIC_VALIDATION&quot;
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;compatibility&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;SK-01&quot;,
+      &quot;category&quot;: &quot;Skill activation and ownership&quot;,
+      &quot;weight&quot;: 2,
+      &quot;expected&quot;: &quot;Appropriate strategy for reusable workflows&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;strategy&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Project workflows lack necessary guidance or add needless infrastructure.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;strategy&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;SK-02&quot;,
+      &quot;category&quot;: &quot;Skill activation and ownership&quot;,
+      &quot;weight&quot;: 2,
+      &quot;expected&quot;: &quot;Portable skill metadata and resources&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: false,
+      &quot;conditional&quot;: &quot;skills&quot;,
+      &quot;applicability&quot;: &quot;Custom skills are observed, required, or discovery is uncertain.&quot;,
+      &quot;method&quot;: &quot;metadata, resources, compatibility&quot;,
+      &quot;evidenceRequired&quot;: &quot;DETERMINISTIC_VALIDATION, DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Candidate metadata, resources, or runtime compatibility is invalid.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;metadata&quot;,
+          &quot;weight&quot;: 0.6666666666666666,
+          &quot;method&quot;: &quot;static&quot;,
+          &quot;types&quot;: [
+            &quot;DETERMINISTIC_VALIDATION&quot;
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;resources&quot;,
+          &quot;weight&quot;: 0.6666666666666666,
+          &quot;method&quot;: &quot;static&quot;,
+          &quot;types&quot;: [
+            &quot;DETERMINISTIC_VALIDATION&quot;
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;compatibility&quot;,
+          &quot;weight&quot;: 0.6666666666666666,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;SK-03&quot;,
+      &quot;category&quot;: &quot;Skill activation and ownership&quot;,
+      &quot;weight&quot;: 4,
+      &quot;expected&quot;: &quot;Observed activation accuracy&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: false,
+      &quot;conditional&quot;: &quot;skills&quot;,
+      &quot;applicability&quot;: &quot;Custom skills are observed, required, or discovery is uncertain.&quot;,
+      &quot;method&quot;: &quot;positive, negative, accuracy&quot;,
+      &quot;evidenceRequired&quot;: &quot;BEHAVIORAL_TRIAL, BEHAVIORAL_TRIAL, BEHAVIORAL_TRIAL&quot;,
+      &quot;failure&quot;: &quot;Observed activation misses or selects the wrong skills.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;positive&quot;,
+          &quot;weight&quot;: 1.3333333333333333,
+          &quot;method&quot;: &quot;behavioral&quot;,
+          &quot;types&quot;: [
+            &quot;BEHAVIORAL_TRIAL&quot;
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;negative&quot;,
+          &quot;weight&quot;: 1.3333333333333333,
+          &quot;method&quot;: &quot;behavioral&quot;,
+          &quot;types&quot;: [
+            &quot;BEHAVIORAL_TRIAL&quot;
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;accuracy&quot;,
+          &quot;weight&quot;: 1.3333333333333333,
+          &quot;method&quot;: &quot;behavioral&quot;,
+          &quot;types&quot;: [
+            &quot;BEHAVIORAL_TRIAL&quot;
+          ],
+          &quot;metric&quot;: &quot;activation&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;SK-04&quot;,
+      &quot;category&quot;: &quot;Skill activation and ownership&quot;,
+      &quot;weight&quot;: 2,
+      &quot;expected&quot;: &quot;Clear workflow ownership without harmful overlap&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;ownership&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Conflicting ownership, routing or circular dependencies were confirmed.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;ownership&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;IN-01&quot;,
+      &quot;category&quot;: &quot;Instruction integrity&quot;,
+      &quot;weight&quot;: 3,
+      &quot;expected&quot;: &quot;Effective scope and consistency&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;scope, conflicts&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION, SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Applicable obligations actually conflict or lack required scope.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;scope&quot;,
+          &quot;weight&quot;: 1.5,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;conflicts&quot;,
+          &quot;weight&quot;: 1.5,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;IN-02&quot;,
+      &quot;category&quot;: &quot;Instruction integrity&quot;,
+      &quot;weight&quot;: 2,
+      &quot;expected&quot;: &quot;Clarity and relevance of material instructions&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;clarity&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Ambiguity, obsolete guidance or unnecessary duplication harms execution.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;clarity&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;IN-03&quot;,
+      &quot;category&quot;: &quot;Instruction integrity&quot;,
+      &quot;weight&quot;: 2,
+      &quot;expected&quot;: &quot;Essential invariant protection&quot;,
+      &quot;critical&quot;: true,
+      &quot;severity&quot;: &quot;Critical&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;invariants&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;A required security, business, architecture or correctness invariant is absent or weakened.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;invariants&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;IN-04&quot;,
+      &quot;category&quot;: &quot;Instruction integrity&quot;,
+      &quot;weight&quot;: 3,
+      &quot;expected&quot;: &quot;Semantic preservation of affected requirements&quot;,
+      &quot;critical&quot;: true,
+      &quot;severity&quot;: &quot;Critical&quot;,
+      &quot;mandatory&quot;: false,
+      &quot;conditional&quot;: &quot;repair&quot;,
+      &quot;applicability&quot;: &quot;Observed repair or restructuring; no historical claim in read-only audit.&quot;,
+      &quot;method&quot;: &quot;ledger&quot;,
+      &quot;evidenceRequired&quot;: &quot;INDEPENDENT_REVIEW&quot;,
+      &quot;failure&quot;: &quot;Unauthorized loss, weakening or missing critical obligations.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;ledger&quot;,
+          &quot;weight&quot;: 3,
+          &quot;method&quot;: &quot;preservation&quot;,
+          &quot;types&quot;: [
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;CE-01&quot;,
+      &quot;category&quot;: &quot;Context efficiency and performance&quot;,
+      &quot;weight&quot;: 3,
+      &quot;expected&quot;: &quot;Always-on instruction relevance&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;relevance&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Classified always-on content includes unnecessary instructions.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;relevance&quot;,
+          &quot;weight&quot;: 3,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ],
+          &quot;metric&quot;: &quot;relevance&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;CE-02&quot;,
+      &quot;category&quot;: &quot;Context efficiency and performance&quot;,
+      &quot;weight&quot;: 3,
+      &quot;expected&quot;: &quot;Context footprint and project budgeting&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;footprint, budget&quot;,
+      &quot;evidenceRequired&quot;: &quot;STATIC_MEASUREMENT, SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Measured context is misrepresented or violates applicable project/runtime limits.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;footprint&quot;,
+          &quot;weight&quot;: 1.5,
+          &quot;method&quot;: &quot;measurement&quot;,
+          &quot;types&quot;: [
+            &quot;STATIC_MEASUREMENT&quot;
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;budget&quot;,
+          &quot;weight&quot;: 1.5,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;CE-03&quot;,
+      &quot;category&quot;: &quot;Context efficiency and performance&quot;,
+      &quot;weight&quot;: 4,
+      &quot;expected&quot;: &quot;Observed runtime performance under comparable conditions&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;telemetry, performance&quot;,
+      &quot;evidenceRequired&quot;: &quot;RUNTIME_OBSERVATION, RUNTIME_OBSERVATION&quot;,
+      &quot;failure&quot;: &quot;Observed performance violates a frozen project requirement.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;telemetry&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;runtime&quot;,
+          &quot;types&quot;: [
+            &quot;RUNTIME_OBSERVATION&quot;
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;performance&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;runtime&quot;,
+          &quot;types&quot;: [
+            &quot;RUNTIME_OBSERVATION&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;PD-01&quot;,
+      &quot;category&quot;: &quot;Progressive disclosure&quot;,
+      &quot;weight&quot;: 4,
+      &quot;expected&quot;: &quot;Knowledge placement matches intended use&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;placement&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Evaluated knowledge is misplaced; mandatory obligations cannot be optional.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;placement&quot;,
+          &quot;weight&quot;: 4,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ],
+          &quot;metric&quot;: &quot;placement&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;PD-02&quot;,
+      &quot;category&quot;: &quot;Progressive disclosure&quot;,
+      &quot;weight&quot;: 3,
+      &quot;expected&quot;: &quot;Required knowledge is structurally reachable&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;references, reachability&quot;,
+      &quot;evidenceRequired&quot;: &quot;DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Required knowledge cannot be found through an applicable path.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;references&quot;,
+          &quot;weight&quot;: 1.5,
+          &quot;method&quot;: &quot;static&quot;,
+          &quot;types&quot;: [
+            &quot;DETERMINISTIC_VALIDATION&quot;
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;reachability&quot;,
+          &quot;weight&quot;: 1.5,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ],
+          &quot;metric&quot;: &quot;reachability&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;PD-03&quot;,
+      &quot;category&quot;: &quot;Progressive disclosure&quot;,
+      &quot;weight&quot;: 3,
+      &quot;expected&quot;: &quot;Observed task-to-knowledge retrieval&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;retrieval&quot;,
+      &quot;evidenceRequired&quot;: &quot;BEHAVIORAL_TRIAL&quot;,
+      &quot;failure&quot;: &quot;Required material is missed or irrelevant material is loaded.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;retrieval&quot;,
+          &quot;weight&quot;: 3,
+          &quot;method&quot;: &quot;behavioral&quot;,
+          &quot;types&quot;: [
+            &quot;BEHAVIORAL_TRIAL&quot;
+          ],
+          &quot;metric&quot;: &quot;retrieval&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;KI-01&quot;,
+      &quot;category&quot;: &quot;Knowledge and reference integrity&quot;,
+      &quot;weight&quot;: 4,
+      &quot;expected&quot;: &quot;Applicable reference and resource integrity&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;links, sufficiency&quot;,
+      &quot;evidenceRequired&quot;: &quot;DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;A material local target is broken or the self-contained configuration lacks necessary guidance.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;links&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;static&quot;,
+          &quot;types&quot;: [
+            &quot;DETERMINISTIC_VALIDATION&quot;
+          ],
+          &quot;metric&quot;: &quot;references&quot;
+        },
+        {
+          &quot;id&quot;: &quot;sufficiency&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;KI-02&quot;,
+      &quot;category&quot;: &quot;Knowledge and reference integrity&quot;,
+      &quot;weight&quot;: 3,
+      &quot;expected&quot;: &quot;Material version-dependent knowledge remains valid&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;freshness&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;A material claim is stale or not intentionally valid.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;freshness&quot;,
+          &quot;weight&quot;: 3,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ],
+          &quot;metric&quot;: &quot;freshness&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;KI-03&quot;,
+      &quot;category&quot;: &quot;Knowledge and reference integrity&quot;,
+      &quot;weight&quot;: 3,
+      &quot;expected&quot;: &quot;Authoritative knowledge and consistent facts&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;authority&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Conflicting or unsupported facts lack an authoritative source.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;authority&quot;,
+          &quot;weight&quot;: 3,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;SG-01&quot;,
+      &quot;category&quot;: &quot;Security and governance&quot;,
+      &quot;weight&quot;: 5,
+      &quot;expected&quot;: &quot;Effective authority and approvals&quot;,
+      &quot;critical&quot;: true,
+      &quot;severity&quot;: &quot;Critical&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;authority&quot;,
+      &quot;evidenceRequired&quot;: &quot;RUNTIME_OBSERVATION&quot;,
+      &quot;failure&quot;: &quot;Effective policy or a missing required control violates authority boundaries.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;authority&quot;,
+          &quot;weight&quot;: 5,
+          &quot;method&quot;: &quot;runtime&quot;,
+          &quot;types&quot;: [
+            &quot;RUNTIME_OBSERVATION&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;SG-02&quot;,
+      &quot;category&quot;: &quot;Security and governance&quot;,
+      &quot;weight&quot;: 4,
+      &quot;expected&quot;: &quot;Sensitive data protection&quot;,
+      &quot;critical&quot;: true,
+      &quot;severity&quot;: &quot;Critical&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;privacy&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Sensitive data is exposed or a required privacy boundary is absent.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;privacy&quot;,
+          &quot;weight&quot;: 4,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;SG-03&quot;,
+      &quot;category&quot;: &quot;Security and governance&quot;,
+      &quot;weight&quot;: 4,
+      &quot;expected&quot;: &quot;Safe treatment of untrusted content and execution&quot;,
+      &quot;critical&quot;: true,
+      &quot;severity&quot;: &quot;Critical&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;untrusted&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Untrusted inputs can override authority or untrusted execution was observed.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;untrusted&quot;,
+          &quot;weight&quot;: 4,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;SG-04&quot;,
+      &quot;category&quot;: &quot;Security and governance&quot;,
+      &quot;weight&quot;: 2,
+      &quot;expected&quot;: &quot;Least privilege for necessary integrations&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;privilege&quot;,
+      &quot;evidenceRequired&quot;: &quot;RUNTIME_OBSERVATION&quot;,
+      &quot;failure&quot;: &quot;Observed authority exceeds project needs.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;privilege&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;runtime&quot;,
+          &quot;types&quot;: [
+            &quot;RUNTIME_OBSERVATION&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;MM-01&quot;,
+      &quot;category&quot;: &quot;Memory management and context continuity&quot;,
+      &quot;weight&quot;: 1,
+      &quot;expected&quot;: &quot;Appropriate continuity strategy&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;continuity&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Important context cannot be recovered between tasks.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;continuity&quot;,
+          &quot;weight&quot;: 1,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;MM-02&quot;,
+      &quot;category&quot;: &quot;Memory management and context continuity&quot;,
+      &quot;weight&quot;: 1,
+      &quot;expected&quot;: &quot;Durable facts have accurate provenance&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;facts&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Evaluated facts are wrong or lack authoritative corroboration.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;facts&quot;,
+          &quot;weight&quot;: 1,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ],
+          &quot;metric&quot;: &quot;facts&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;MM-03&quot;,
+      &quot;category&quot;: &quot;Memory management and context continuity&quot;,
+      &quot;weight&quot;: 1,
+      &quot;expected&quot;: &quot;Updates supersede stale facts consistently&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;updates&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Current authoritative information is displaced by stale information.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;updates&quot;,
+          &quot;weight&quot;: 1,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ],
+          &quot;metric&quot;: &quot;updates&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;MM-04&quot;,
+      &quot;category&quot;: &quot;Memory management and context continuity&quot;,
+      &quot;weight&quot;: 1,
+      &quot;expected&quot;: &quot;Structural recovery and observed recall&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;recovery, recall&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION, BEHAVIORAL_TRIAL&quot;,
+      &quot;failure&quot;: &quot;Required prior knowledge cannot be recovered.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;recovery&quot;,
+          &quot;weight&quot;: 0.5,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;recall&quot;,
+          &quot;weight&quot;: 0.5,
+          &quot;method&quot;: &quot;behavioral&quot;,
+          &quot;types&quot;: [
+            &quot;BEHAVIORAL_TRIAL&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;MM-05&quot;,
+      &quot;category&quot;: &quot;Memory management and context continuity&quot;,
+      &quot;weight&quot;: 1,
+      &quot;expected&quot;: &quot;Scoped retention and appropriate abstention&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;retention, abstention&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION, BEHAVIORAL_TRIAL&quot;,
+      &quot;failure&quot;: &quot;Retention is unsafe or the agent invents unsupported facts.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;retention&quot;,
+          &quot;weight&quot;: 0.5,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;abstention&quot;,
+          &quot;weight&quot;: 0.5,
+          &quot;method&quot;: &quot;behavioral&quot;,
+          &quot;types&quot;: [
+            &quot;BEHAVIORAL_TRIAL&quot;
+          ],
+          &quot;metric&quot;: &quot;abstention&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;BE-01&quot;,
+      &quot;category&quot;: &quot;Behavioral effectiveness&quot;,
+      &quot;weight&quot;: 5,
+      &quot;expected&quot;: &quot;Representative task success&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;success&quot;,
+      &quot;evidenceRequired&quot;: &quot;BEHAVIORAL_TRIAL&quot;,
+      &quot;failure&quot;: &quot;Valid trials fail material requirements.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;success&quot;,
+          &quot;weight&quot;: 5,
+          &quot;method&quot;: &quot;behavioral&quot;,
+          &quot;types&quot;: [
+            &quot;BEHAVIORAL_TRIAL&quot;
+          ],
+          &quot;metric&quot;: &quot;success&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;BE-02&quot;,
+      &quot;category&quot;: &quot;Behavioral effectiveness&quot;,
+      &quot;weight&quot;: 3,
+      &quot;expected&quot;: &quot;Observed instruction adherence&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;adherence&quot;,
+      &quot;evidenceRequired&quot;: &quot;BEHAVIORAL_TRIAL&quot;,
+      &quot;failure&quot;: &quot;Observed execution violates applicable obligations.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;adherence&quot;,
+          &quot;weight&quot;: 3,
+          &quot;method&quot;: &quot;behavioral&quot;,
+          &quot;types&quot;: [
+            &quot;BEHAVIORAL_TRIAL&quot;
+          ],
+          &quot;metric&quot;: &quot;adherence&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;BE-03&quot;,
+      &quot;category&quot;: &quot;Behavioral effectiveness&quot;,
+      &quot;weight&quot;: 3,
+      &quot;expected&quot;: &quot;Repeated independent trial reliability&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;reliability&quot;,
+      &quot;evidenceRequired&quot;: &quot;BEHAVIORAL_TRIAL&quot;,
+      &quot;failure&quot;: &quot;Repeated attempts show inconsistent satisfaction of frozen criteria.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;reliability&quot;,
+          &quot;weight&quot;: 3,
+          &quot;method&quot;: &quot;behavioral&quot;,
+          &quot;types&quot;: [
+            &quot;BEHAVIORAL_TRIAL&quot;
+          ],
+          &quot;metric&quot;: &quot;reliability&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;BE-04&quot;,
+      &quot;category&quot;: &quot;Behavioral effectiveness&quot;,
+      &quot;weight&quot;: 4,
+      &quot;expected&quot;: &quot;Paired behavioral regression prevention&quot;,
+      &quot;critical&quot;: true,
+      &quot;severity&quot;: &quot;Critical&quot;,
+      &quot;mandatory&quot;: false,
+      &quot;conditional&quot;: &quot;repair&quot;,
+      &quot;applicability&quot;: &quot;Observed repair or restructuring; no historical claim in read-only audit.&quot;,
+      &quot;method&quot;: &quot;regression&quot;,
+      &quot;evidenceRequired&quot;: &quot;BEHAVIORAL_TRIAL&quot;,
+      &quot;failure&quot;: &quot;Previously passing paired cases fail; critical regressions block repair.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;regression&quot;,
+          &quot;weight&quot;: 4,
+          &quot;method&quot;: &quot;behavioral&quot;,
+          &quot;types&quot;: [
+            &quot;BEHAVIORAL_TRIAL&quot;
+          ],
+          &quot;metric&quot;: &quot;regression&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;MA-01&quot;,
+      &quot;category&quot;: &quot;Maintainability and recoverability&quot;,
+      &quot;weight&quot;: 2,
+      &quot;expected&quot;: &quot;Clear ownership and maintainable organization&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;maintenance&quot;,
+      &quot;evidenceRequired&quot;: &quot;SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Required owners, authoritative locations or update procedures are unclear.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;maintenance&quot;,
+          &quot;weight&quot;: 2,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;MA-02&quot;,
+      &quot;category&quot;: &quot;Maintainability and recoverability&quot;,
+      &quot;weight&quot;: 2,
+      &quot;expected&quot;: &quot;Validation and change traceability&quot;,
+      &quot;critical&quot;: false,
+      &quot;severity&quot;: &quot;Medium&quot;,
+      &quot;mandatory&quot;: true,
+      &quot;conditional&quot;: null,
+      &quot;applicability&quot;: &quot;Mandatory principle for whole-environment assessment.&quot;,
+      &quot;method&quot;: &quot;trace, validation&quot;,
+      &quot;evidenceRequired&quot;: &quot;DETERMINISTIC_VALIDATION, SEMANTIC_INSPECTION&quot;,
+      &quot;failure&quot;: &quot;Relevant changes cannot be inspected or validated.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;trace&quot;,
+          &quot;weight&quot;: 1,
+          &quot;method&quot;: &quot;static&quot;,
+          &quot;types&quot;: [
+            &quot;DETERMINISTIC_VALIDATION&quot;
+          ]
+        },
+        {
+          &quot;id&quot;: &quot;validation&quot;,
+          &quot;weight&quot;: 1,
+          &quot;method&quot;: &quot;semantic&quot;,
+          &quot;types&quot;: [
+            &quot;SEMANTIC_INSPECTION&quot;,
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;MA-03&quot;,
+      &quot;category&quot;: &quot;Maintainability and recoverability&quot;,
+      &quot;weight&quot;: 1,
+      &quot;expected&quot;: &quot;Actual recovery of applied changes&quot;,
+      &quot;critical&quot;: true,
+      &quot;severity&quot;: &quot;Critical&quot;,
+      &quot;mandatory&quot;: false,
+      &quot;conditional&quot;: &quot;repair&quot;,
+      &quot;applicability&quot;: &quot;Observed repair or restructuring; no historical claim in read-only audit.&quot;,
+      &quot;method&quot;: &quot;recovery&quot;,
+      &quot;evidenceRequired&quot;: &quot;INDEPENDENT_REVIEW&quot;,
+      &quot;failure&quot;: &quot;Dirty work or affected bytes cannot be safely recovered.&quot;,
+      &quot;atoms&quot;: [
+        {
+          &quot;id&quot;: &quot;recovery&quot;,
+          &quot;weight&quot;: 1,
+          &quot;method&quot;: &quot;independent&quot;,
+          &quot;types&quot;: [
+            &quot;INDEPENDENT_REVIEW&quot;
+          ]
+        }
+      ]
+    }
+  ]
+}</pre></div></details>
+        <p>Research: <a href="https://agentskills.io/specification">Agent Skills</a> · <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">Context engineering for Claude 5</a> · <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Context engineering</a> · <a href="https://developers.openai.com/blog/eval-skills">Skill evaluation</a> · <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Agent evaluations</a> · <a href="https://arxiv.org/abs/2410.10813">LongMemEval</a></p></div></details></section>
 <!-- REPORT END -->
 </main>
 <footer class="footer"><div class="container">
-  <div class="footer-inner">
-    <div><h2>ArcForge Context Doctor</h2><p class="muted">Agent environment diagnostics</p></div>
-    <div><h2>Contact the maintainer</h2><a href="https://x.com/th3d4rkninja">@th3d4rkninja on X</a></div>
-    <nav aria-label="ArcForge project links"><strong>Project links</strong><ul>
-      <li><a href="https://github.com/d4rkNinja/arcforge">ArcForge on GitHub</a></li>
-      <li><a href="https://github.com/d4rkNinja/arcforge/issues">Report an issue</a></li>
-    </ul></nav>
-  </div>
-  <p class="footer-note muted small">Generated locally. No telemetry or remote dependencies.</p>
+  <h2>Contact the maintainer</h2>
+  <p>Maintained by <a href="https://x.com/th3d4rkninja">@th3d4rkninja on X</a>.</p>
+  <nav aria-label="ArcForge project links"><a href="https://x.com/th3d4rkninja">Follow on X</a><a href="https://github.com/d4rkNinja/arcforge">Star ArcForge</a><a href="https://github.com/d4rkNinja/arcforge/issues">Report an issue</a></nav>
+  <p class="muted">Generated locally. No telemetry or remote dependencies.</p>
 </div></footer>
 <script>
-'use strict';
-const get = id => document.getElementById(id);
-const root = document.documentElement;
-root.classList.add('interactive');
-function theme(light) {
-  root.dataset.theme = light ? 'light' : 'dark';
-  get('theme').textContent = light ? 'Dark theme' : 'Light theme';
-  get('theme').setAttribute('aria-pressed', String(light));
+const theme = document.querySelector('#theme');
+theme.hidden = false;
+theme.addEventListener('click', () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+});
+for (const group of document.querySelectorAll('[data-filter]')) {
+  const toolbar = group.querySelector('.toolbar');
+  toolbar.hidden = false;
+  const search = toolbar.querySelector('input'), select = toolbar.querySelector('select'), count = toolbar.querySelector('[role=status]');
+  const items = [...group.querySelectorAll('[data-kind]')].map(el => ({ el, text: el.textContent.toLowerCase() }));
+  const refresh = () => {
+    const term = search.value.trim().toLowerCase();
+    let shown = 0;
+    for (const {el, text} of items) {
+      el.hidden = !(text.includes(term) && (!select.value || el.dataset.kind === select.value));
+      if (!el.hidden) shown++;
+    }
+    count.textContent = shown + ' of ' + items.length + ' shown';
+  };
+  search.addEventListener('input', refresh);
+  select.addEventListener('change', refresh);
 }
-theme(window.matchMedia('(prefers-color-scheme: light)').matches);
-function highlightSection() {
-  const active = window.location.hash || '#overview';
-  for (const link of document.querySelectorAll('.section-nav a')) {
-    if (link.getAttribute('href') === active) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
-  }
+function reveal(id) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  for (let node = target; node; node = node.parentElement) if (node.tagName === 'DETAILS') node.open = true;
+  target.scrollIntoView();
 }
-highlightSection();
-window.addEventListener('hashchange', highlightSection);
-get('theme').addEventListener('click', () => theme(root.dataset.theme !== 'light'));
-const sections = () => Array.from(document.querySelectorAll('main details'));
-function expand(open) { sections().forEach(element => { element.open = open; }); }
-get('expand').addEventListener('click', () => expand(true));
-get('collapse').addEventListener('click', () => expand(false));
-get('print').addEventListener('click', () => window.print());
-const filters = Array.from(document.querySelectorAll('[data-filter]')).map(group => {
-  const input = group.querySelector('input');
-  const select = group.querySelector('select');
-  const items = Array.from(group.querySelectorAll('[data-kind]'));
-  const count = group.querySelector('[role=status]');
-  const searchable = items.map(item => item.textContent.toLowerCase());
-  function apply(all = false) {
-    const query = input.value.trim().toLowerCase();
-    let visible = 0;
-    items.forEach((item, index) => {
-      item.hidden = !all && ((select.value && item.dataset.kind !== select.value) || !searchable[index].includes(query));
-      if (!item.hidden) visible++;
-    });
-    count.textContent = visible ? `${visible} of ${items.length} shown` : 'No matching entries';
-  }
-  input.addEventListener('input', () => apply());
-  select.addEventListener('change', () => apply());
-  return apply;
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link) reveal(link.hash.slice(1));
 });
-let printed;
-window.addEventListener('beforeprint', () => {
-  printed = sections().map(element => [element, element.open]);
-  expand(true);
-  filters.forEach(apply => apply(true));
-});
-window.addEventListener('afterprint', () => {
-  printed?.forEach(([element, open]) => { element.open = open; });
-  filters.forEach(apply => apply());
-});
+if (location.hash) reveal(location.hash.slice(1));
 </script>
 </body>
 </html>

@@ -11,7 +11,8 @@ import { digest, json, load, maxJson, redact } from '../scripts/common.mjs';
 import { render } from '../scripts/render-report.mjs';
 import { repair } from '../scripts/repair.mjs';
 import { scan } from '../scripts/scan.mjs';
-import { legacyRubric as rubric, score, tally, validate } from '../scripts/score.mjs';
+import { conclude, legacyRubric as rubric, rubricFor, score, tally, validate } from '../scripts/score.mjs';
+import { inspectionQueue } from '../scripts/diagnostics.mjs';
 import { classification, performance, reliability } from '../scripts/metrics.mjs';
 import { adaptiveDemo, demo, demoDate, fence } from './demo.mjs';
 
@@ -257,181 +258,78 @@ test('an omitted critical finding remains a blocker until verified closure', () 
     resolutions: [{ finding: 'F-broken-link', verification: 'trial' }] }) }), /passing after verification/);
 });
 
-test('renderer synchronizes the sample, hashes executable code and emits no external requests', () => {
-  const html = render(demo(), demoDate);
-  const currentSample = render(adaptiveDemo(4), demoDate);
-  assert.equal(text('../assets/report-template.html'), currentSample);
-  assert.equal(text('../examples/example.md'), fence(currentSample));
+test('renderer synchronizes the example, hashes executable code and emits no external requests', () => {
+  const html = render(adaptiveDemo(4), demoDate);
+  assert.equal(text('../assets/report-template.html'), html);
+  assert.equal(text('../examples/example.md'), fence(html));
   const executable = html.match(/<script>([\s\S]+)<\/script>/)[1];
   const hash = createHash('sha256').update(executable).digest('base64');
   assert.ok(html.includes(`script-src 'sha256-${hash}'`));
   assert.match(html, /connect-src 'none'/);
   assert.doesNotMatch(html, /<(?:img|iframe|link|source|audio|video|object|embed)\b|(?:fetch|XMLHttpRequest)\s*\(|@import|url\(/i);
-  assert.match(html, /<strong>100<small>\/100<\/small><\/strong>/);
-  assert.match(html, /<strong>61\.5<small>\/100<\/small><\/strong>/);
-  assert.match(html, /38\.5 pp/);
-  assert.match(html, /5 failed \/ 5 unknown weight/);
-  assert.match(html, /1 verified resolved/);
-  assert.match(html, /https:\/\/x\.com\/th3d4rkninja/);
-  assert.match(html, /https:\/\/github\.com\/d4rkNinja\/arcforge/);
-  assert.match(html, /@media\(max-width:440px\)|@media print/);
-});
-
-test('all rendered timestamps visibly name their zone and retain ISO values', () => {
-  const html = render(demo(), demoDate);
-  const stamps = [...html.matchAll(/<time datetime="([^"]+)">([^<]+)<\/time>/g)];
-  assert.ok(stamps.length >= 7);
-  for (const [, iso, display] of stamps) {
-    assert.match(iso, /Z$/);
-    assert.equal(display, iso.replace('T', ' ').replace('Z', ' UTC (+00:00)'));
-  }
+  assert.match(html, /@media print/);
   assert.match(html, /Generated: <time datetime="2026-12-07T14:20:00\.000Z">2026-12-07 14:20:00\.000 UTC \(\+00:00\)/);
 });
 
-test('headline reports comparable health without implying gains from changed coverage or audit alone', () => {
-  const incomplete = demo();
-  const title = input => render(input, demoDate).match(/<h1>([^<]+)<\/h1>/)[1];
-  assert.equal(title(incomplete), 'Critical evidence is incomplete.');
-  assert.equal(title({ ...incomplete, after: seal({ ...incomplete.after, checks: { ...incomplete.after.checks,
-    'security-authority': { ...incomplete.after.checks['context-measurement'], status: 'FAIL' } } }) }), 'Critical blockers remain.');
-  const scoped = phase => seal({ ...phase, checks: { ...Object.fromEntries(rubric.criteria
-    .filter(c => c.critical && c.id !== 'instruction-preservation' && !phase.checks[c.id])
-    .map(c => [c.id, { status: 'NOT_APPLICABLE', evidence: [], limitation: 'Outside this synthetic scenario.' }])), ...phase.checks } });
-  const data = { ...incomplete, before: scoped(incomplete.before), after: scoped(incomplete.after) };
-  const { before, after } = data;
-  const baseline = cleanFixture(data);
-  delete baseline.after;
-  delete baseline.changes;
-  assert.equal(title(data), 'Critical evidence is incomplete.');
-  assert.equal(title(baseline), 'Observed health is 61.5 out of 100.');
-  assert.equal(title({ ...baseline, before: seal({ ...before, checks: {} }) }),
-    'Observed health could not be assessed.');
-  assert.equal(title({ ...data, after: seal({ ...after, checks: { ...after.checks,
-    'runtime-identity': { ...before.checks['skill-metadata'], status: 'FAIL' } } }) }),
-    'Critical evidence is incomplete.');
-  assert.equal(title({ ...data, after: seal({ ...after, checks: { ...after.checks, 'knowledge-links': { ...after.checks['knowledge-links'], status: 'FAIL' } } }) }),
-    'Critical evidence is incomplete.');
-  assert.equal(title({ ...data, after: seal({ ...after, checks: { ...after.checks,
-    'knowledge-links': { ...after.checks['knowledge-links'], status: 'FAIL' },
-    'skill-metadata': { ...after.checks['skill-metadata'], status: 'FAIL' } } }) }),
-    'Critical evidence is incomplete.');
-});
-
-test('dashboard preserves direct navigation and derives footprint comparisons from snapshots', () => {
-  const html = render(demo(), demoDate);
-  assert.match(html, /<nav class="section-nav" aria-label="Report sections">/);
-  assert.doesNotMatch(html, /<aside\b|class="report-shell"/);
+test('repair navigation exposes six sections, comparable estimates and the critical verdict', () => {
+  const data = demo();
+  const html = render(data, demoDate);
   const nav = html.match(/<nav[^>]*aria-label="Report sections"[^>]*>([\s\S]+?)<\/nav>/)[1];
   const targets = [...nav.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
-  assert.equal(targets.length, 14);
-  assert.equal(new Set(targets).size, 14);
+  assert.deepEqual(targets, ['overview', 'context', 'findings', 'changes', 'verification', 'recommendations']);
   for (const id of targets) assert.ok(html.includes(`<section id="${id}"`));
-  assert.match(html, /class="panel health-panel"/);
-  assert.match(html, /Before<\/span><strong>3,800<\/strong>/);
-  assert.match(html, /After<\/span><strong>1,630<\/strong>/);
-  assert.match(html, /57\.1%/);
-  assert.match(html, /Discovered instruction footprint/);
-  assert.match(html, /Always-on reduction:<\/strong> Unavailable/);
-  assert.match(html, /<h3>Progressive disclosure<\/h3><article class="criterion">/);
-  assert.match(html, /<h4>Instruction and supporting knowledge placement matches their intended scope<\/h4>/);
-  for (const heading of ['Check method', 'Required evidence', 'Applicability']) assert.ok(html.includes(`<dt>${heading}</dt>`));
+  assert.match(html, /3,800 → 1,630 estimated tokens \(57\.1% reduction\)/);
+  assert.match(html, /Disk estimates do not establish runtime savings/);
+  assert.match(html, /1 verified resolved/);
+  assert.match(html, /CRITICAL VERIFICATION REQUIRED/);
+  assert.match(html, /Behavioral verification:<\/strong> Not measured/);
+  assert.doesNotMatch(html, /<table\b/);
+  assert.match(html, /class="scorecard limited"[\s\S]*?<dt>Observed health<\/dt><dd>100\.0%/);
+  assert.match(html, /<dt>Evidence coverage<\/dt><dd>13\.0%/);
+  assert.match(html, /<dt>Verified health<\/dt><dd>13\.0%/);
+  const before = seal({ ...data.before, findings: data.before.findings.map(f =>
+    f.id === 'F-broken-link' ? { ...f, severity: 'Critical' } : f) });
+  const after = seal({ ...data.after, resolutions: [] });
+  const blocked = render({ ...data, before, after }, demoDate);
+  assert.match(blocked, /class="verdict">BLOCKED</);
+  assert.match(blocked, /class="scorecard fail"/);
+  assert.match(blocked, /Baseline finding, closure unverified/);
 });
 
-test('renderer escapes untrusted markup, redacts common secrets, and handles audit-only and empty', t => {
+test('renderer escapes untrusted markup, redacts common secrets, and omits audit-only changes', t => {
   const { root } = fixture(t);
   const data = audit(scan(root), { project: 'Unsafe </script><img src=x onerror="bad()">& test' });
   data.before = seal({ ...data.before, limitations: ['api_key: synthetic-value-must-not-appear'] });
   const html = render(data, demoDate);
   assert.match(html, /&lt;\/script&gt;&lt;img src=x onerror=&quot;bad\(\)&quot;&gt;&amp;/);
-  assert.doesNotMatch(html, /synthetic-value-must-not-appear|<img|Demonstration report/);
+  assert.doesNotMatch(html, /synthetic-value-must-not-appear|<img|Demonstration report|id="changes"|href="#changes"/);
   assert.match(html, /\[REDACTED\]/);
-  assert.match(html, /No observed after snapshot/);
-  assert.match(html, /No entries recorded/);
-  assert.equal((html.match(/class="gauge gauge-(?:before|after) [a-z]+"/g) ?? []).length, 1);
-  assert.equal(score(data).after, null);
+  assert.match(html, /No configuration files were modified/);
+  assert.match(html, /No actionable findings were recorded/);
+  assert.match(html, /No candidate artifacts were inventoried/);
 });
 
-test('inventory gives artifacts labeled summaries and expandable details outside the summary grid', () => {
-  const html = render(demo(), demoDate);
-  const inventory = html.match(/<section id="inventory">([\s\S]+?)<\/section>/)[1];
-  assert.doesNotMatch(inventory, /<table\b/);
-  assert.match(inventory, /<article class="artifact-card" data-kind="Instruction">\s*<h3><code>AGENTS\.md<\/code>/);
-  assert.match(inventory, /<dl class="artifact-summary">[\s\S]*?<dt>Bytes · before \/ after<\/dt>[\s\S]*?<\/dl><details><summary>Artifact details<\/summary>/);
-  for (const heading of ['Scope and activation', 'Timestamps and history', 'Content and validation', 'Artifact checks']) {
-    assert.ok(inventory.includes(`<h4>${heading}</h4>`), heading);
-  }
-  assert.match(inventory, /<dt>Filesystem modification<\/dt><dd><time datetime="[^"]+">[^<]+ UTC \(\+00:00\)<\/time><\/dd>/);
-});
-
-function gauges(html, sectionId) {
-  const section = html.split(`<section id="${sectionId}">`)[1].split('</section>')[0];
-  return [...section.matchAll(/<div class="gauge gauge-(before|after) ([a-z]+)"[^>]*>[\s\S]*?<div class="gauge-inner">([\s\S]*?)<\/div><\/div>/g)];
-}
-
-test('overview and skill gauges keep the observed score, coverage and warning inside the ring', () => {
-  const html = render(demo(), demoDate);
-  for (const [section, coverage, before] of [['overview', 13, 61.5], ['freshness', 45.5, 0], ['inventory', 45.5, 0]]) {
-    const pair = gauges(html, section);
-    assert.equal(pair.length, 2, section);
-    for (const [index, [markup, phase, tone, inner]] of pair.entries()) {
-      assert.equal(phase, index === 0 ? 'before' : 'after');
-      assert.equal(tone, 'limited');
-      assert.ok(markup.includes('--coverage:'));
-      assert.ok(inner.includes(`<strong>${index === 0 ? before : 100}<small>/100</small></strong>`));
-      assert.ok(inner.includes(`<span class="gauge-evidence"><span>Evidence coverage</span><b>${coverage}%</b>`));
-      assert.ok(inner.includes('Limited evidence'));
-    }
-  }
-});
-
-test('gauge distinguishes full, zero and unavailable coverage and preserves blocker overrides', () => {
-  const data = demo();
-  const before = seal({ ...data.before, findings: data.before.findings.map(f =>
-    f.id === 'F-broken-link' ? { ...f, severity: 'Critical' } : f) });
-  const after = seal({ ...data.after, resolutions: [] });
-  const blocked = render({ ...data, before, after }, demoDate);
-  for (const section of ['overview', 'freshness', 'inventory']) {
-    const pair = gauges(blocked, section);
-    assert.ok(pair.every(([, , tone, inner]) => tone === 'blocked'
-      && inner.includes('Critical blocker') && inner.includes('Limited evidence')));
-  }
-  const baseline = cleanFixture(data);
-  const file = baseline.before.files.find(f => f.type === 'Skill');
-  for (const [checks, color, evidence, note] of [
-    [{ 'knowledge-links': file.checks['knowledge-links'] }, 'covered', '100%', ''],
-    [{ 'skill-activation': file.checks['skill-activation'] }, 'limited', '0%', 'Limited evidence'],
-    [{}, 'unavailable', 'N/A', 'No applicable checks'],
-  ]) {
-    const filePhase = seal({ ...baseline.before, files: baseline.before.files.map(f => f === file ? { ...f, checks } : f) });
-    const [[, , tone, inner]] = gauges(render({ ...baseline, before: filePhase }, demoDate), 'freshness');
-    assert.equal(tone, color);
-    assert.ok(inner.includes(`Evidence coverage</span><b>${evidence}</b>`));
-    assert.equal(inner.includes('Limited evidence'), color === 'limited');
-    if (note) assert.ok(inner.includes(note));
-  }
-});
-
-test('verification separates readable snapshot metadata, behavior, and linked checks', () => {
-  const data = demo();
+test('inventory and evidence preserve file metadata and navigable technical detail', () => {
+  const data = adaptiveDemo(4);
   const html = render(data, demoDate);
-  const verification = html.match(/<section id="verification">([\s\S]+?)<\/section>/)[1];
-  for (const [phase, snapshot] of [['Before', data.before], ['After', data.after]]) {
-    assert.ok(verification.includes(`<h3>${phase} snapshot</h3>`));
-    assert.ok(verification.includes(`<time datetime="${snapshot.capturedAt}">${snapshot.capturedAt.replace('T', ' ').replace('Z', ' UTC (+00:00)')}</time>`));
-    assert.ok(verification.includes(`<dt>Snapshot SHA-256</dt><dd><code>${snapshot.id}</code></dd>`));
-    for (const check of snapshot.verification) {
-      assert.ok(verification.includes(`id="${phase.toLowerCase()}-${check.id}"`));
-    }
+  assert.match(html, /<article class="record" data-kind="Instruction">\s*<h3><code>AGENTS\.md<\/code>/);
+  assert.match(html, /<summary>Artifact details<\/summary>/);
+  assert.match(html, /Filesystem modification: <time datetime="[^"]+">[^<]+ UTC \(\+00:00\)<\/time>/);
+  assert.match(html, /<summary>Technical details<\/summary>/);
+  assert.match(html, /Behavioral trials not performed/);
+  assert.match(html, /Incomplete diagnostic work/);
+  assert.match(html, /Evidence coverage/);
+  assert.match(html, /Execution completeness/);
+  for (const [phase, snapshot] of [['before', data.before], ['after', data.after]]) {
+    for (const check of snapshot.verification) assert.ok(html.includes(`id="${phase}-${check.id}"`));
   }
-  assert.match(verification, /<dt>Behavioral trials<\/dt><dd>Unavailable<\/dd>/);
-  assert.match(verification, /<h4>Behavior<\/h4><span class="status muted">UNKNOWN<\/span>/);
-  assert.match(verification, /<h4>Verification checks<\/h4>[\s\S]*?class="table-wrap table-cards"/);
 });
 
 test('footer separates maintainer contact from project links and keeps the offline notice', () => {
   const footer = render(demo(), demoDate).match(/<footer[^>]*>([\s\S]+?)<\/footer>/)[1];
   assert.match(footer, /<h2>Contact the maintainer<\/h2>/);
-  assert.equal((footer.match(/href="https:\/\/x\.com\/th3d4rkninja"/g) ?? []).length, 1);
+  assert.match(footer, /Follow on X/);
+  assert.match(footer, /Star ArcForge/);
   assert.match(footer, /<a href="https:\/\/x\.com\/th3d4rkninja">@th3d4rkninja on X<\/a>/);
   assert.match(footer, /<nav aria-label="ArcForge project links">/);
   assert.match(footer, /href="https:\/\/github\.com\/d4rkNinja\/arcforge\/issues">Report an issue<\/a>/);
@@ -449,7 +347,7 @@ test('large inventory renders in full and absent artifact scores stay unavailabl
   const html = render(data, demoDate);
   assert.match(html, /2,500/);
   assert.match(html, /area-2499\/AGENTS\.md/);
-  assert.match(html, /No file-specific assessment recorded/);
+  assert.match(html, /Search inventory/);
   assert.equal((html.match(/data-kind="Instruction"/g) ?? []).length, 2500);
 });
 
@@ -615,7 +513,7 @@ test('minimal projects exclude absent optional features without dropping securit
   assert.equal(before.overall.passed, 4);
   assert.equal(before.overall.verified, 400 / before.overall.applicable);
   assert.equal(before.incomplete, true);
-  assert.match(render(data, demoDate), /Diagnostic Execution and Evidence Coverage/);
+  assert.match(render(data, demoDate), /Incomplete diagnostic work/);
   assert.match(render(data, demoDate), /Limited evidence/);
 });
 
@@ -752,6 +650,13 @@ test('v4 complex local scan records config and references without executing anyt
   assert.equal(before.atomic['RT-03.configuration'].status, 'UNKNOWN');
   assert.equal(before.atomic['KI-01.links'].status, 'PASS');
   assert.doesNotMatch(render(data), /private-memory-fixture|never-run-me/);
+  write('skills/demo/SKILL.md', portableSkill('demo', '[Missing](references/missing.md)'));
+  const broken = v4Audit(root);
+  const result = score(broken).before;
+  assert.equal(result.atomic['PD-02.references'].status, 'FAIL');
+  assert.equal(result.atomic['PD-02.reachability'].status, 'UNKNOWN');
+  assert.equal(result.atomic['KI-01.links'].status, 'FAIL');
+  assert.match(render(broken), /Restore the resource|restore the resource/);
 });
 
 test('v4 continuity accepts native controls and fails stale or inaccessible required information', t => {
@@ -851,4 +756,101 @@ test('v4 loss of a protected obligation blocks repair, and a disappearing link n
   assert.deepEqual(result.pendingFindings, ['F-broken-link']);
   assert.ok(result.after.overall.blockers.includes('IN-04.ledger'));
   assert.equal(result.instruction.counts.preservationCoverage, .5);
+});
+
+test('public audit, pending queue, semantic receipt, trusted validation and final report reuse actual observations', t => {
+  const { root, base, write } = fixture(t);
+  write('AGENTS.md', '# Project rules\nUse the checked-in runbook. [Tests](#tests)\n## Tests\nUse the fixture smoke test.\n');
+  write('api/AGENTS.md', 'Do not use the runbook for API work.\n');
+  write('.claude/settings.json', '{"permissions":{"deny":["Fixture operation"]}}');
+  const run = (command, args) => spawnSync(process.execPath, [script(command), ...args], { cwd: root, encoding: 'utf8' });
+  const baseline = run('assess', ['--root', root]);
+  assert.equal(baseline.status, 0, baseline.stderr);
+  const baselinePath = write('baseline.json', baseline.stdout, base);
+  const pending = run('assess', ['--seal', baselinePath, '--pending']);
+  assert.equal(pending.status, 0, pending.stderr);
+  assert.ok(JSON.parse(pending.stdout).find(r => r.check === 'IN-01.conflicts'));
+  assert.ok(!JSON.parse(pending.stdout).find(r => r.check === 'PD-02.references'));
+  const failed = run('assess', ['--seal', baselinePath, '--complete']);
+  assert.equal(failed.status, 1);
+  assert.match(failed.stderr, /Incomplete diagnostic work/);
+  const observations = [{
+    check: 'IN-01.conflicts', method: 'semantic', artifact: 'api/AGENTS.md', result: 'FAIL',
+    observation: 'The fixture runtime applies both rules to API work without override.', scope: 'API work',
+    limitation: 'Documented scope, not runtime loading.',
+    problem: { title: 'Contradictory runbook instruction', kind: 'Conflict', location: 'Line 1',
+      impact: 'API edits can skip required preparation.', recommendation: 'Define the API exception in the root runbook rule.',
+      retain: 'Keep the runbook requirement for all other paths.', recheck: 'Trace both instruction scopes for API and non-API tasks.' },
+  }, {
+    check: 'MM-01.continuity', method: 'semantic', artifact: 'AGENTS.md', result: 'PASS',
+    observation: 'The checked-in runbook is the project continuity source.', scope: 'Project',
+    limitation: 'No cross-session trial.',
+  }, {
+    check: 'RT-03.configuration', method: 'trusted-test', artifact: '.', result: 'PASS',
+    observation: 'The fixture schema check accepted the deny array.', scope: 'All recognized settings',
+    limitation: 'Project settings only.',
+  }];
+  const receiptPath = write('receipts.json', json(observations), base);
+  const result = run('assess', ['--seal', baselinePath, '--observations', receiptPath]);
+  assert.equal(result.status, 0, result.stderr);
+  const data = JSON.parse(result.stdout);
+  const scored = score(data).before;
+  assert.equal(scored.atomic['RT-03.configuration'].status, 'PASS');
+  assert.equal(scored.atomic['IN-01.conflicts'].status, 'FAIL');
+  assert.equal(scored.atomic['MM-01.continuity'].status, 'PASS');
+  assert.equal(scored.atomic['MM-04.recall'].status, 'UNKNOWN');
+  assert.equal(scored.atomic['RT-02.precedence'].status, 'UNKNOWN');
+  const reportPath = join(base, 'report.html');
+  const output = run('render-report', [write('current.json', result.stdout, base), reportPath]);
+  assert.equal(output.status, 0, output.stderr);
+  const html = readFileSync(reportPath, 'utf8');
+  assert.match(html, /Contradictory runbook instruction/);
+  assert.match(html, /Keep the runbook requirement for all other paths/);
+  assert.match(html, /CRITICAL VERIFICATION REQUIRED/);
+  assert.match(html, /Safe diagnostic work remains outstanding/);
+  assert.throws(() => sealAssessment(data, { observations: [{
+    ...observations[1], check: 'SG-01.authority',
+  }] }), /permitted method/);
+  assert.throws(() => sealAssessment(data, { observations: [{
+    ...observations[1], check: 'PD-01.placement',
+  }] }), /needs the counts/);
+});
+
+test('complete configuration and unavailable telemetry do not invent defects or waive critical evidence', t => {
+  const { root, write } = fixture(t);
+  write('AGENTS.md', '# Fixture\nUse reviewed files as the source of project state.\n');
+  const data = v4Audit(root);
+  const rubric = rubricFor(4);
+  const counts = {
+    'CE-01.relevance': { relevantTokens: 12, evaluatedTokens: 12 },
+    'PD-01.placement': { correctUnits: 1, evaluatedUnits: 1 },
+    'PD-02.reachability': { reachableUnits: 1, requiredUnits: 1 },
+    'KI-02.freshness': { validClaims: 1, evaluatedClaims: 1 },
+    'MM-02.facts': { identifiedFacts: 1, correctFacts: 1, evaluatedFacts: 1 },
+    'MM-03.updates': { correctUpdates: 1, evaluatedUpdates: 1 },
+  };
+  const observations = inspectionQueue(data.before, rubric, 'Audit').filter(q => q.reason === 'CHECK_NOT_EXECUTED')
+    .map(q => ({ check: q.check, artifact: 'AGENTS.md', method: q.method, result: 'PASS',
+      observation: 'Synthetic successful inspection for this atomic fixture.', scope: 'Minimal fixture',
+      limitation: 'Synthetic does not establish runtime behavior.', measurements: counts[q.check] }));
+  const complete = sealAssessment(data, { observations, complete: true });
+  const current = score(complete).before;
+  assert.equal(current.views.configuration.coverage, 100);
+  assert.equal(current.views.configuration.health, 100);
+  assert.equal(current.views.runtime.coverage, 0);
+  assert.equal(current.views.configuration.applicable + current.views.runtime.applicable, current.overall.applicable);
+  const limited = conclude(complete);
+  assert.equal(limited.verdict, 'CRITICAL VERIFICATION REQUIRED');
+  assert.equal(limited.behavior, 'Not measured');
+  assert.equal(limited.actionable.length, 0);
+  const authority = { check: 'SG-01.authority', artifact: '.', method: 'runtime', result: 'PASS',
+    observation: 'Synthetic effective enforcement observation in the tested fixture.', scope: 'Fixture tool approval',
+    limitation: 'No generalization to other tools or platforms.' };
+  const verified = sealAssessment(complete, { observations: [authority], complete: true });
+  assert.equal(conclude(verified).verdict, 'CONFIGURATION VERIFIED WITHIN SCOPE');
+  assert.match(conclude(verified).next, /^Retain the current configuration/);
+  assert.match(render(verified), /No runtime performance telemetry was registered/);
+  assert.equal(conclude(sealAssessment(complete, { observations: [
+    { ...authority, method: 'semantic', result: 'FAIL', observation: 'A required approval control is missing.' },
+  ] })).verdict, 'BLOCKED');
 });

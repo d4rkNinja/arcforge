@@ -100,7 +100,40 @@ const forOutput = value => redact(value);
 const date = value => /^\d{4}-\d\d-\d\dT/.test(value ?? '') && Number.isFinite(Date.parse(value))
   ? new Date(value).toISOString() : null;
 
-function references(root, path, content) {
+function simpleAnchors(content) {
+  const anchors = new Set(), seen = new Map();
+  let fence;
+  for (const line of content.split(/\r?\n/u)) {
+    const delim = /^ {0,3}(\x60{3,}|~{3,})(.*)$/.exec(line);
+    if (delim) {
+      if (!fence) fence = delim[1];
+      else if (delim[1][0] === fence[0] && delim[1].length >= fence.length && !delim[2].trim()) fence = null;
+      continue;
+    }
+    if (fence) continue;
+    const heading = /^ {0,3}#{1,6}\s+([a-z0-9][a-z0-9 -]*?)(?:\s+#+)?\s*$/i.exec(line);
+    if (!heading) continue;
+    const slug = heading[1].toLowerCase().replaceAll(' ', '-');
+    const repeats = seen.get(slug) ?? 0;
+    anchors.add(repeats ? `${slug}-${repeats}` : slug);
+    seen.set(slug, repeats + 1);
+  }
+  return anchors;
+}
+
+function references(root, path, content, anchorCache, anchorScope) {
+  const resolvesAnchor = (target, fragment) => {
+    if ((anchorScope && !anchorScope.has(target)) || !target.endsWith('.md') || classify(target)?.type === 'Memory') return false;
+    if (!anchorCache.has(target) && anchorCache.size < 128) {
+      let anchors = new Set();
+      try {
+        const text = target === path ? content : new TextDecoder('utf-8', { fatal: true }).decode(boundedRead(root, target).bytes);
+        anchors = simpleAnchors(text);
+      } catch { /* Leave an unverified anchor for the follow-up inspection. */ }
+      anchorCache.set(target, anchors);
+    }
+    return anchorCache.get(target)?.has(decodeURIComponent(fragment));
+  };
   const result = [];
   let fence;
   for (const [index, line] of content.split(/\r?\n/u).entries()) {
@@ -118,7 +151,7 @@ function references(root, path, content) {
       try {
         const [target, anchor] = raw.split('#');
         const decoded = decodeURIComponent(target.split('?')[0]);
-        if (!decoded) ref.status = 'Anchor unverified';
+        if (!decoded) ref.status = anchor && resolvesAnchor(path, anchor) ? 'Present' : 'Anchor unverified';
         else if (/^https?:\/\//i.test(decoded)) ref.status = 'External unverified';
         else {
           const resolved = posix.normalize(posix.join(posix.dirname(path), decoded));
@@ -127,7 +160,7 @@ function references(root, path, content) {
           else {
             scoped(root, resolved);
             if (forOutput(resolved) === resolved) ref.target = resolved;
-            ref.status = anchor ? 'Target present; anchor unverified' : 'Present';
+            ref.status = anchor && !resolvesAnchor(resolved, anchor) ? 'Target present; anchor unverified' : 'Present';
           }
         }
       } catch (error) {
@@ -162,8 +195,10 @@ export function scan(rootPath, { only = [], includeGit = false, maxEntries = 100
   const git = includeGit ? trustedGit(root) : null;
   const files = [], groups = new Map();
   const configurationChecks = [], markers = new Set();
+  const anchorCache = new Map();
   const skipped = { linked: 0, unreadable: 0, unsafePath: 0, traversalLimit: false };
   const selected = [...new Set(only)].filter(path => !isArcForgePath(path)).sort();
+  const anchorScope = only.length ? new Set(selected) : null;
   let visited = 0, historyBudget = 100;
   const capture = (path, candidate) => {
     if (forOutput(path) !== path) { skipped.unsafePath++; return; }
@@ -198,7 +233,7 @@ export function scan(rootPath, { only = [], includeGit = false, maxEntries = 100
         item.words = content.trim() ? content.trim().split(/\s+/u).length : 0;
         item.estimatedTokens = estimate(content);
         item.validation = item.type === 'Skill' ? metadata(content, path) : { status: 'UNKNOWN', reason: 'Semantic validation not run.' };
-        const links = references(root, path, content);
+        const links = references(root, path, content, anchorCache, anchorScope);
         item.references = links.entries;
         item.referencesTruncated = links.truncated;
         item.issues = links.entries.filter(ref => ref.status === 'Missing target').map(ref => `Missing local link at line ${ref.line}`);
@@ -268,7 +303,7 @@ export function scan(rootPath, { only = [], includeGit = false, maxEntries = 100
       skillMetadata: files.reduce((sum, file) => sum + (file.validation.metadataTokens ?? 0), 0),
       duplicates: duplicates.reduce((sum, group) => sum + group.extraEstimatedTokens, 0) },
     limitations: ['Runtime loading, semantic findings and freshness are not inferred.',
-      'Reference probe handles common inline Markdown links only. Git requires explicit trusted-repository opt-in.',
+      'Reference probe handles common inline Markdown links and simple ATX anchors. Git requires trusted-repository opt-in.',
       'Only common configuration paths are probed; verify runtime paths independently.'],
   };
 }

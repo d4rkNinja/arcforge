@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.5 — 2026-12-07
+
+- Context Doctor registers structural probes and inspection receipts as atomic evidence, lists work still to do, and refuses to seal an audit as complete while safe checks remain outstanding.
+- Reports separate configuration health, complete v4 scores and observed behavior. Critical failures and missing critical evidence remain visible. Rubric weights and historical scoring are unchanged.
+- The offline report puts the verdict, findings and next steps first, with grouped verification gaps and expandable evidence. Changes, preservation and rollback appear only when work was applied.
+
 ## 0.5.4 — 2026-12-07
 
 - Six engineering skills now adapt verification to the task, record traceable evidence, and distinguish required outcomes from optional mechanisms.

@@ -55,6 +55,12 @@ export function validateRubric(definition = rubric) {
       && Math.abs(c.atoms.reduce((sum, a) => sum + a.weight, 0) - c.weight) < 1e-10, 'Invalid atomic weights.');
   }
   need(JSON.stringify([...weights.values()]) === JSON.stringify(expected), 'Invalid rubric weights.');
+  if (definition.version === 4) {
+    const { version, configurationMethods, runtimeMethods } = definition.views;
+    const methods = [...configurationMethods, ...runtimeMethods];
+    need(version === 1 && methods.length === new Set(methods).size
+      && atomsFor(definition.criteria).every(a => methods.includes(a.method)), 'Invalid evidence views.');
+  }
   return ids;
 }
 
@@ -260,6 +266,12 @@ export function score(data) {
     const weights = atoms ?? rubric.criteria;
     const outcomes = assessed?.atomic ?? checks;
     const overall = tally(weights, outcomes);
+    const views = v4 ? Object.fromEntries([
+      ['configuration', rubric.views.configurationMethods], ['runtime', rubric.views.runtimeMethods],
+    ].map(([view, methods]) => {
+      const subset = atoms.filter(a => methods.includes(a.method));
+      return [view, { version: rubric.views.version, methods, checks: subset.map(a => a.id), ...tally(subset, outcomes) }];
+    })) : null;
     const critical = [...phase.findings, ...inherited].filter(f => f.severity === 'Critical').map(f => f.id);
     const value = overall.health;
     const missing = overall.missingCritical.filter(id => id !== criterion || phase === data.after || (!data.after && data.mode === 'Repair'));
@@ -272,7 +284,7 @@ export function score(data) {
           : value >= 90 ? 'Excellent observed health' : value >= 75 ? 'Healthy, with improvements available'
             : value >= 60 ? 'Needs improvement' : value >= 40 ? 'Significant issues' : 'Poor observed health';
     const incomplete = adaptive && Object.values(outcomes).some(check => check.reason === 'CHECK_NOT_EXECUTED');
-    return { overall, critical, ...assessed, verdict: !v4 && incomplete && !critical.length && !overall.blockers.length
+    return { overall, views, critical, ...assessed, verdict: !v4 && incomplete && !critical.length && !overall.blockers.length
       ? 'Diagnostic execution incomplete' : verdict, checks, missing, incomplete,
       dimensions: Object.fromEntries(categories.map(category =>
         [category, tally(weights.filter(c => c.category === category), outcomes)])),
@@ -317,6 +329,61 @@ export function score(data) {
     delta: common.length ? tally(common, data.after.checks).health - tally(common, data.before.checks).health : null,
     coverageDelta: after && !applicabilityChanges.length && before.overall.coverage !== null && after.overall.coverage !== null
       ? after.overall.coverage - before.overall.coverage : null };
+}
+
+const severity = ['Critical', 'High', 'Medium', 'Low', 'Informational'];
+
+export function conclude(data, scored = score(data)) {
+  const current = scored.after ?? scored.before;
+  const snapshot = data.after ?? data.before;
+  const definition = rubricFor(data.rubricVersion);
+  const pending = new Set(scored.pendingFindings);
+  const findings = [...snapshot.findings, ...data.before.findings.filter(f => pending.has(f.id))]
+    .sort((a, b) => severity.indexOf(a.severity) - severity.indexOf(b.severity));
+  const actionable = findings.filter(f => f.severity !== 'Informational');
+  const configuration = current.views?.configuration;
+  const atoms = new Map(current.atomic ? atomsFor(definition.criteria).map(a => [a.id, a]) : []);
+  const title = id => {
+    const atom = atoms.get(id);
+    const criterion = definition.criteria.find(c => c.id === (atom?.criterion ?? id));
+    return criterion ? `${criterion.expected}${atom ? ` (${atom.id.split('.')[1]})` : ''}` : id;
+  };
+  const results = current.atomic ?? current.checks;
+  const blockers = current.overall.blockers.map(title);
+  const missing = current.missing.map(title);
+  const configFailures = (configuration?.checks ?? []).filter(id => results[id].status === 'FAIL');
+  const configurationFindings = actionable.filter(f => f.kind !== 'Behavioral');
+  const verdict = current.critical.length || blockers.length ? 'BLOCKED'
+    : missing.length ? 'CRITICAL VERIFICATION REQUIRED'
+      : configurationFindings.length || configFailures.length ? 'IMPROVEMENTS RECOMMENDED'
+        : configuration?.evaluated > 0 && configuration.unknown === 0 && !current.incomplete
+          ? 'CONFIGURATION VERIFIED WITHIN SCOPE' : 'INSUFFICIENT EVIDENCE';
+  const regression = current.atomic?.['BE-04.regression']?.status === 'FAIL';
+  const behavioralAtoms = [...atoms.values()].filter(a => a.method === 'behavioral' && results[a.id].status !== 'NOT_APPLICABLE');
+  const behavior = regression ? 'Regression detected' : !snapshot.behavior.trials ? 'Not measured'
+    : (current.atomic ? behavioralAtoms.length > 0 && behavioralAtoms.every(a => results[a.id].status === 'PASS')
+      && current.measurements.reliability?.k >= 5 : snapshot.behavior.status === 'PASS')
+      ? 'Verified within tested scope' : 'Limited trials';
+  const strengths = (configuration?.checks ?? []).filter(id => results[id].status === 'PASS')
+    .sort((a, b) => Number(Boolean(atoms.get(b).critical)) - Number(Boolean(atoms.get(a).critical)))
+    .slice(0, 2).map(title);
+  const changes = data.changes ?? [];
+  const state = verdict === 'BLOCKED' ? `A confirmed critical failure prevents sign-off: ${[...actionable.filter(f => f.severity === 'Critical').map(f => f.title), ...blockers].slice(0, 3).join('; ')}.`
+    : missing.length ? `${configuration?.evaluated > 0 && configuration.unknown === 0 && configuration.failed === 0
+      ? 'Configuration checks passed within scope, but essential verification is missing.'
+      : 'Essential verification is missing.'} The available evidence does not support safety or repair sign-off.`
+      : configurationFindings.length || configFailures.length ? 'The inspection confirmed configuration issues worth addressing.'
+        : verdict === 'CONFIGURATION VERIFIED WITHIN SCOPE' ? 'The applicable configuration checks passed within the inspected scope.'
+          : 'The available configuration evidence does not support a full judgment.';
+  const next = verdict === 'BLOCKED' ? 'Do not sign off until the critical failures are corrected and independently rechecked.'
+    : current.incomplete ? 'Finish the outstanding safe checks before completing this audit.'
+      : missing.length ? 'Keep current safeguards in place and obtain the essential verification listed above before signing off.'
+        : configurationFindings.length || configFailures.length ? 'Address the confirmed issues in priority order and rerun the checks that found them.'
+          : verdict === 'CONFIGURATION VERIFIED WITHIN SCOPE' ? 'Retain the current configuration. No configuration change is supported by the findings.'
+            : 'Retain the current configuration unless further evidence identifies a specific change.';
+  return { verdict, behavior, blockers, missing, actionable, findings, configFailures: configFailures.map(title), strengths, state,
+    changeSummary: changes.length ? `${changes.length} applied change${changes.length === 1 ? '' : 's'} recorded. Instruction preservation: ${scored.instruction.status}.`
+      : 'No configuration files were modified.', next };
 }
 
 export function structuralProbe(finding, file, version) {

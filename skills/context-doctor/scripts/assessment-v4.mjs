@@ -4,6 +4,15 @@ export const atomKey = (criterion, atom) => `${criterion.id}.${atom.id}`;
 export const atomsFor = criteria => criteria.flatMap(c => c.atoms.map(a => ({ ...a, id: atomKey(c, a),
   criterion: c.id, critical: c.critical, category: c.category })));
 
+export function summarizeExecution(outcomes) {
+  const entries = Object.entries(outcomes);
+  const pending = entries.filter(([, check]) => check.execution === 'NOT_EXECUTED' || check.reason === 'CHECK_NOT_EXECUTED');
+  const errors = entries.filter(([, check]) => check.execution === 'EXECUTION_FAILED');
+  const completed = entries.filter(([, check]) => check.execution === 'COMPLETED' && check.reason !== 'CHECK_NOT_EXECUTED').length;
+  return { pending: pending.map(([id]) => id), failed: errors.map(([id]) => id),
+    completed, attempted: completed + errors.length, runnable: completed + errors.length + pending.length };
+}
+
 function applicability(c, diagnostics, mode) {
   if (c.conditional === 'repair') return mode === 'Audit'
     ? ['CONDITIONAL_NOT_APPLICABLE', 'No repair in read-only audit.']

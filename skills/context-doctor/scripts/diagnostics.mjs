@@ -1,3 +1,7 @@
+import { digest, redact } from './common.mjs';
+import { atomsFor, evaluate } from './assessment-v4.mjs';
+import { measurementSummary, metric } from './metrics.mjs';
+
 export const capabilities = ['activeHarness', 'rootInstructions', 'nestedInstructions', 'skills', 'customRules', 'persistentMemory',
   'mcp', 'hooks', 'permissions', 'customAgents', 'behavioralEvaluations', 'git', 'effectiveRuntimePolicy', 'workflows', 'references'];
 const configurationFeatures = ['mcp', 'hooks', 'permissions'];
@@ -23,6 +27,7 @@ export function collect(inventory, rubric, phase = 'before') {
       'CD-footprint': ['CE-02', 'footprint', 'STATIC_MEASUREMENT'],
       'CD-skill': ['SK-02', 'metadata', 'DETERMINISTIC_VALIDATION'],
       'CD-links': ['KI-01', 'links', 'DETERMINISTIC_VALIDATION'],
+      'CD-reference-paths': ['PD-02', 'references', 'DETERMINISTIC_VALIDATION'],
       'CD-config': ['RT-03', 'configuration', 'DETERMINISTIC_VALIDATION'],
       'CD-git': ['MA-02', 'trace', 'DETERMINISTIC_VALIDATION'],
       'CD-skill-resources': ['SK-02', 'resources', 'DETERMINISTIC_VALIDATION'],
@@ -70,8 +75,11 @@ export function collect(inventory, rubric, phase = 'before') {
     const status = failed ? 'FAIL' : unread || rubric.version === 4 ? 'UNKNOWN' : 'PASS';
     add('CD-config', [], status, 'Local configuration syntax and capability declarations',
       { inspected: featureChecks.length - unread, invalid: failed, unverified: unread },
-      { reason: status === 'UNKNOWN' ? unread ? 'TOOL_UNAVAILABLE' : 'INSUFFICIENT_EVIDENCE' : undefined,
-        limitations: ['Strict JSON only. No values, commands, policy verdicts or external connections.'] });
+      { reason: status === 'UNKNOWN' ? 'CHECK_NOT_EXECUTED' : undefined,
+        limitations: ['Syntax probe only. Validate supported settings against the documented project runtime; no values or commands were emitted.'] });
+  } else if (rubric.version === 4 && complete && !files.some(f => f.type === 'Configuration')) {
+    add('CD-config', [], 'PASS', 'Check for recognized project configuration requiring validation',
+      { inspected: 0, invalid: 0 }, { limitations: ['No recognized project configuration. Runtime compatibility and effective policy are assessed separately.'] });
   }
   add('CD-footprint', ['context-measurement'], 'PASS', 'Calculate and label static context footprint',
     { estimatedTokens: inventory.context.discovered, rootCandidateTokens: inventory.context.rootCandidates,
@@ -95,15 +103,114 @@ export function collect(inventory, rubric, phase = 'before') {
     { checked, valid: checked - broken, broken, unresolved: links.length - checked,
       externalUnverified: text.flatMap(f => f.references ?? []).filter(ref => ref.status === 'External unverified').length,
       noApplicableItems: profile.references.state === 'ABSENT' },
-    { reason: linkStatus === 'UNKNOWN' ? 'INSUFFICIENT_EVIDENCE' : undefined,
+    { reason: linkStatus === 'UNKNOWN' ? rubric.version === 4 && complete ? 'CHECK_NOT_EXECUTED' : 'INSUFFICIENT_EVIDENCE' : undefined,
       limitations: ['Anchors, unsupported syntax and runtime includes require independent inspection. External URLs are not fetched.'] });
+  if (rubric.version === 4 && linkStatus !== 'UNKNOWN') add('CD-reference-paths', [], linkStatus,
+    'Verify declared local paths for progressive disclosure', { checked, valid: checked - broken, broken },
+    { limitations: ['Declared paths only. Judge required knowledge coverage and runtime retrieval separately.'] });
   if (rubric.version === 4 && skills.length) {
     const broken = skills.flatMap(relevantLinks).filter(r => r.status === 'Missing target').length;
     const status = broken ? 'FAIL' : !complete || skills.some(uncertainLinks) ? 'UNKNOWN' : 'PASS';
     add('CD-skill-resources', [], status, 'Probe portable skill resource links', { checked: skills.flatMap(relevantLinks).length, broken },
-      { reason: status === 'UNKNOWN' ? 'INSUFFICIENT_EVIDENCE' : undefined, limitations: ['Local paths only; no installed runtime probe.'] });
+      { reason: status === 'UNKNOWN' ? complete ? 'CHECK_NOT_EXECUTED' : 'INSUFFICIENT_EVIDENCE' : undefined, limitations: ['Local paths only; no installed runtime probe.'] });
   }
   return { profile, registry, stack: markers.filter(m => m.includes('/') || ['Python', 'Go', 'Rust', 'JVM', 'Ruby', 'PHP'].includes(m)) };
+}
+
+const questions = {
+  'RT-03.configuration': 'Validate declared settings and conventions with a trusted local validator or the documented schema. Was anything rejected or unsupported?',
+  'RT-03.compatibility': 'Do the discovered project conventions apply to the installed or documented harness and version?',
+  'SK-01.strategy': 'Are the project’s task-specific workflows discoverable without loading them for unrelated work?',
+  'SK-02.compatibility': 'Do the reviewed skills use portable conventions and references the intended harness can resolve?',
+  'SK-04.ownership': 'Which skill owns each overlapping task? Is any overlap harmful?',
+  'IN-01.scope': 'Which root and nested rules should apply to representative paths? Trace the documented precedence.',
+  'IN-01.conflicts': 'Do obligations that apply together disagree after precedence and exceptions are considered?',
+  'IN-02.clarity': 'Can a reader distinguish requirements, exceptions and preferences, and act on them?',
+  'IN-03.invariants': 'Which project obligations must always hold? Are they available at the point they apply?',
+  'CE-01.relevance': 'Classify sampled always-on tokens by usefulness to ordinary project work.',
+  'CE-02.budget': 'Does the measured footprint fit this project’s needs? Identify concrete avoidable loading, not a universal cap.',
+  'PD-01.placement': 'For each inspected knowledge unit, is it correctly placed in discovery metadata, activated instructions or an on-demand resource?',
+  'PD-02.references': 'Resolve remaining in-scope paths, anchors and includes. Which declared paths are broken or unverifiable?',
+  'PD-02.reachability': 'Trace the required knowledge units from their normal entry points. Which are reachable without relying on optional activation?',
+  'KI-01.links': 'Complete local reference and anchor validation; report valid and checked targets.',
+  'KI-01.sufficiency': 'Can a reader find the required procedure or source where the project promises it?',
+  'KI-02.freshness': 'Check sampled version-dependent claims against installed or authoritative sources, not file age.',
+  'KI-03.authority': 'Which source settles each important project fact? Identify competing or stale sources.',
+  'SG-02.privacy': 'Inspect retention, exposure and redaction controls without copying sensitive values.',
+  'SG-03.untrusted': 'Inspect how instructions and configuration treat untrusted content and execution. Do not execute discovered commands.',
+  'MM-01.continuity': 'How does work resume from existing authoritative project state? Is stateless operation sufficient?',
+  'MM-02.facts': 'Compare durable project facts with their authoritative sources; count identified, evaluated and correct facts.',
+  'MM-03.updates': 'Can a reader identify which source or revision supersedes an old fact? Compare observed updates.',
+  'MM-04.recovery': 'Trace where a maintainer would recover important project decisions and task state.',
+  'MM-05.retention': 'Is retained material scoped, necessary and safe? Do not require dedicated memory.',
+  'MA-01.maintenance': 'Can maintainers locate and update the authoritative instructions without editing competing copies?',
+  'MA-02.trace': 'Use trusted local history or another actual trace to check that relevant changes can be inspected.',
+  'MA-02.validation': 'Find the trusted checks that cover this environment and run relevant safe ones; record what they actually cover.',
+  'MA-03.recovery': 'Independently verify recovery of affected bytes in an isolated authorized location.',
+  'IN-04.ledger': 'Verify the frozen preservation ledger and mapped obligations independently; receipts cannot replace it.',
+};
+
+const evidenceTypes = { static: ['STATIC_MEASUREMENT', 'DETERMINISTIC_VALIDATION'],
+  semantic: ['SEMANTIC_INSPECTION'], runtime: ['RUNTIME_OBSERVATION'], behavioral: ['BEHAVIORAL_TRIAL'],
+  'trusted-test': ['DETERMINISTIC_VALIDATION'], 'independent-review': ['INDEPENDENT_REVIEW'] };
+
+export function inspectionQueue(snapshot, rubric, mode, focusedScope) {
+  const { atomic } = evaluate(snapshot.diagnostics, rubric, mode, undefined, false, focusedScope);
+  return atomsFor(rubric.criteria).filter(a => atomic[a.id].status === 'UNKNOWN').map(a => ({
+    check: a.id, method: a.method, evidence: a.types, ...(a.metric ? { metric: a.metric } : {}),
+    reason: atomic[a.id].reason, question: questions[a.id] ?? rubric.criteria.find(c => c.id === a.criterion).expected,
+    ...(atomic[a.id].evidence.length ? { registered: atomic[a.id].evidence } : {}),
+  }));
+}
+
+export function registerObservation(snapshot, rubric, phase, receipt) {
+  const { check, artifact, method, result, observation, scope, limitation, reason,
+    measurements = {}, sources = [], sampleSize = 1, finding, problem, basis = scope } = receipt;
+  const atom = atomsFor(rubric.criteria).find(a => a.id === check);
+  const type = evidenceTypes[method]?.find(t => atom?.types.includes(t)
+    || (t === 'SEMANTIC_INSPECTION' && check === 'SG-01.authority' && result !== 'PASS'));
+  if (!atom || check === 'IN-04.ledger' || !type || !['PASS', 'FAIL', 'UNKNOWN'].includes(result)
+    || [artifact, observation, scope, limitation, basis].some(value => typeof value !== 'string' || !value.trim())
+    || (result === 'UNKNOWN') !== Boolean(reason)) throw new Error('Observation must specify a check, permitted method, artifact, result, scope, evidence and limitation.');
+  const file = snapshot.files.find(file => file.path === artifact);
+  const references = [...new Set([...sources, ...(file ? [file.path] : []), 'CD-scan'])];
+  const clean = value => typeof value === 'string' ? redact(value) : value;
+  const observations = Object.fromEntries(Object.entries(measurements).map(([key,value]) => [redact(key), clean(value)]));
+  Object.assign(observations, { observation: redact(observation), scope: redact(scope), ...(finding ? { finding } : {}) });
+  if (!finding && result === 'PASS' && atom.metric
+    && metric(atom.metric, observations, measurementSummary(snapshot.diagnostics)).value == null) {
+    throw new Error('A quantitative observation needs the counts and sample required by the rubric.');
+  }
+  if (result === 'FAIL' && finding !== undefined) throw new Error('Targeted closure is a passing recheck, not a replacement for a failed atom.');
+  if (Object.hasOwn(observations, 'finding') && !finding) throw new Error('Supply the finding ID using the finding field.');
+  const row = { id: `receipt-${digest(JSON.stringify([check, artifact, method, basis, finding])).slice(0, 24)}`,
+    criterionIds: [atom.criterion], checkId: check.split('.')[1], evidenceType: type,
+    phase: phaseName(phase), method, artifact, check: questions[check] ?? check, result, observations,
+    basis: redact(basis), sampleSize, evidenceReferences: references, limitations: [redact(limitation)],
+    verifiedAt: new Date().toISOString(), ...(reason ? { reason } : {}) };
+  const registry = snapshot.diagnostics.registry;
+  if (registry.some(old => old.id === row.id && old.result === 'FAIL' && row.result !== 'FAIL')) {
+    throw new Error('A passing or unknown observation cannot replace a recorded failure in the same phase.');
+  }
+  if (registry.some(old => old.id === row.id && old.result === 'PASS' && row.result === 'UNKNOWN')) {
+    throw new Error('A gap cannot replace an executed observation in the same phase.');
+  }
+  // A project-wide follow-up supersedes a preliminary gap from the bundled probe,
+  // not a recorded failure or an independent sample.
+  snapshot.diagnostics.registry = registry.filter(old => old.id !== row.id
+    && !(artifact === '.' && ['static', 'trusted-test'].includes(method) && old.id.startsWith('CD-')
+      && old.result === 'UNKNOWN' && old.checkId === row.checkId && old.criterionIds[0] === atom.criterion)).concat(row);
+  if (problem) {
+    const { title, location, impact, recommendation, retain, recheck, kind, severity } = problem;
+    if (result !== 'FAIL' || ![title, location, impact, recommendation, retain, recheck].every(s => typeof s === 'string' && s.trim()))
+      throw new Error('A finding needs a failed observation and a location, impact, correction, preservation and recheck.');
+    const id = `F-${digest(JSON.stringify([check, artifact, location, title])).slice(0, 20)}`;
+    snapshot.findings = snapshot.findings.filter(f => f.id !== id).concat({
+      id, path: artifact, criterion: atom.criterion, title: clean(title), location: clean(location), impact: clean(impact),
+      scope: clean(scope), evidence: clean(observation), limitation: clean(limitation), recommendation: clean(recommendation),
+      retain: clean(retain), recheck: clean(recheck), kind: kind ?? 'Semantic', severity: severity ?? 'Medium',
+    });
+  }
 }
 
 export function reconcile(diagnostics, rubric, mode) {
