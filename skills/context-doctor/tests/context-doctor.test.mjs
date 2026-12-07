@@ -17,9 +17,9 @@ import { demo, demoDate, fence } from './demo.mjs';
 const text = file => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const script = name => fileURLToPath(new URL(`../scripts/${name}.mjs`, import.meta.url));
 const byPath = (inventory, path) => inventory.files.find(file => file.path === path);
-const cleanFixture = data => ({ ...data, demo: false, mode: 'Audit', after: undefined, changes: undefined });
+const cleanFixture = ({ after, changes, decisions, ...data }) => ({ ...data, demo: false, mode: 'Audit' });
 const audit = (inventory, extra = {}) => ({
-  schemaVersion: 1, rubricVersion: 1, runId: 'test-case', project: 'Synthetic workspace', scope: inventory.scope,
+  schemaVersion: 2, rubricVersion: 2, runId: 'test-case', project: 'Synthetic workspace', scope: inventory.scope,
   runtime: { harness: 'Unknown', evidence: 'Not observed.' }, mode: 'Audit', methodology: 'Static fixture only.',
   before: fromInventory(inventory), ...extra,
 });
@@ -145,8 +145,8 @@ test('guarded repair preserves dirty bytes, detects concurrent edits, and suppor
   mkdirSync(recovery);
   const target = write('AGENTS.md', 'dirty baseline\r\n');
   const unaffected = write('CLAUDE.md', 'unrelated local edits\n');
-  const replacement = write('candidate.md', 'the approved repair\n', base);
-  const options = { root, recovery, replacement, path: 'AGENTS.md',
+  const replacement = write('candidate.md', 'dirty baseline\n', base);
+  const options = { root, recovery, replacement, authorized: true, path: 'AGENTS.md',
     expected: digest(readFileSync(target)), candidateHash: digest(readFileSync(replacement)) };
   assert.throws(() => repair({ ...options, candidateHash: 'f'.repeat(64) }), /Candidate fingerprint mismatch/);
   assert.throws(() => repair({ ...options, beforeReplace: () => writeFileSync(target, 'concurrent changes') }), /changed before replacement/);
@@ -155,11 +155,15 @@ test('guarded repair preserves dirty bytes, detects concurrent edits, and suppor
   writeFileSync(target, 'dirty baseline\r\n');
   const applied = repair(options);
   assert.equal(readFileSync(join(recovery, applied.recoveryFile), 'utf8'), 'dirty baseline\r\n');
-  assert.equal(readFileSync(target, 'utf8'), 'the approved repair\n');
+  assert.equal(readFileSync(target, 'utf8'), 'dirty baseline\n');
   repair({ ...options, expected: applied.afterSha256, candidateHash: applied.beforeSha256, replacement: join(recovery, applied.recoveryFile) });
   assert.equal(readFileSync(target, 'utf8'), 'dirty baseline\r\n');
   assert.equal(readFileSync(unaffected, 'utf8'), 'unrelated local edits\n');
   assert.throws(() => repair({ ...options, path: '.claude/settings.json' }), /Only ordinary/);
+  assert.throws(() => repair({ ...options, authorized: false }), /authority must be established/);
+  const bundled = write('skills/backend-engineering/SKILL.md', 'dirty baseline\r\n');
+  assert.throws(() => repair({ ...options, path: 'skills/backend-engineering/SKILL.md' }), /non-bundled/);
+  assert.equal(readFileSync(bundled, 'utf8'), 'dirty baseline\r\n');
   writeFileSync(replacement, 'api_key: synthetic-private-value');
   assert.throws(() => repair({ ...options, candidateHash: digest(readFileSync(replacement)) }), /Possible sensitive content/);
 });
@@ -289,26 +293,26 @@ test('headline reports comparable health without implying gains from changed cov
   assert.equal(title({ ...incomplete, after: seal({ ...incomplete.after, checks: { ...incomplete.after.checks,
     'security-authority': { ...incomplete.after.checks['context-measurement'], status: 'FAIL' } } }) }), 'Critical blockers remain.');
   const scoped = phase => seal({ ...phase, checks: { ...Object.fromEntries(rubric.criteria
-    .filter(c => c.critical && !phase.checks[c.id])
+    .filter(c => c.critical && c.id !== 'instruction-preservation' && !phase.checks[c.id])
     .map(c => [c.id, { status: 'NOT_APPLICABLE', evidence: [], limitation: 'Outside this synthetic scenario.' }])), ...phase.checks } });
   const data = { ...incomplete, before: scoped(incomplete.before), after: scoped(incomplete.after) };
   const { before, after } = data;
   const baseline = cleanFixture(data);
   delete baseline.after;
   delete baseline.changes;
-  assert.equal(title(data), 'Health improved from 61.5 to 100 out of 100.');
+  assert.equal(title(data), 'Critical evidence is incomplete.');
   assert.equal(title(baseline), 'Observed health is 61.5 out of 100.');
   assert.equal(title({ ...baseline, before: seal({ ...before, checks: {} }) }),
     'Observed health could not be assessed.');
   assert.equal(title({ ...data, after: seal({ ...after, checks: { ...after.checks,
     'runtime-identity': { ...before.checks['skill-metadata'], status: 'FAIL' } } }) }),
-    'Observed health is 76.5 out of 100.');
+    'Critical evidence is incomplete.');
   assert.equal(title({ ...data, after: seal({ ...after, checks: { ...after.checks, 'knowledge-links': { ...after.checks['knowledge-links'], status: 'FAIL' } } }) }),
-    'Health held at 61.5 out of 100.');
+    'Critical evidence is incomplete.');
   assert.equal(title({ ...data, after: seal({ ...after, checks: { ...after.checks,
     'knowledge-links': { ...after.checks['knowledge-links'], status: 'FAIL' },
     'skill-metadata': { ...after.checks['skill-metadata'], status: 'FAIL' } } }) }),
-    'Health declined from 61.5 to 30.8 out of 100.');
+    'Critical evidence is incomplete.');
 });
 
 test('dashboard preserves direct navigation and derives footprint comparisons from snapshots', () => {
@@ -317,8 +321,8 @@ test('dashboard preserves direct navigation and derives footprint comparisons fr
   assert.doesNotMatch(html, /<aside\b|class="report-shell"/);
   const nav = html.match(/<nav[^>]*aria-label="Report sections"[^>]*>([\s\S]+?)<\/nav>/)[1];
   const targets = [...nav.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
-  assert.equal(targets.length, 11);
-  assert.equal(new Set(targets).size, 11);
+  assert.equal(targets.length, 13);
+  assert.equal(new Set(targets).size, 13);
   for (const id of targets) assert.ok(html.includes(`<section id="${id}"`));
   assert.match(html, /class="panel health-panel"/);
   assert.match(html, /Before<\/span><strong>3,800<\/strong>/);
@@ -390,7 +394,8 @@ test('large inventory renders in full and absent artifact scores stay unavailabl
   delete data.changes;
   const files = Array.from({ length: 2500 }, (_, index) => ({ ...data.before.files[0], path: `area-${index}/AGENTS.md` }));
   const context = { ...data.before.context, discovered: 2500 * 2400, byType: { Instruction: 2500 * 2400 } };
-  data.before = seal({ ...data.before, files, context });
+  const { instructionBaseline, ...snapshot } = data.before;
+  data.before = seal({ ...snapshot, files, context });
   const html = render(data, demoDate);
   assert.match(html, /2,500/);
   assert.match(html, /area-2499\/AGENTS\.md/);
@@ -416,4 +421,117 @@ test('public commands run outside the skill, refuse overwrites, and accept UTF-8
   assert.match(report, /Local project/);
   assert.equal(run('render-report', 'assessment.json', 'report.html').status, 1);
   assert.equal(readFileSync(join(root, 'report.html'), 'utf8'), report);
+});
+
+test('repair refuses both deletion and weakening even under general authorization', t => {
+  const { root, base, write } = fixture(t);
+  const recovery = join(base, 'recovery');
+  mkdirSync(recovery);
+  const business = 'Every settlement MUST reconcile to the posted ledger before close.';
+  const incident = 'After incident 413, NEVER retry settlement without a durable idempotency receipt.';
+  const original = `${'# Notes\r\n'.repeat(900)}${business}\r\n${incident}\r\n`;
+  const target = write('AGENTS.md', original);
+  const replacement = write('candidate.md', '', base);
+  const options = { root, path: 'AGENTS.md', expected: digest(readFileSync(target)), replacement, recovery, authorized: true };
+  for (const candidate of [business, original.replace('MUST', 'SHOULD'), original.replace(incident, ''), '# Shorter instructions\n']) {
+    writeFileSync(replacement, candidate);
+    assert.throws(() => repair({ ...options, candidateHash: digest(readFileSync(replacement)) }), /Only line-ending/);
+    assert.equal(readFileSync(target, 'utf8'), original);
+    assert.deepEqual(readdirSync(recovery), []);
+  }
+  writeFileSync(replacement, original.replaceAll('\r\n', '\n'));
+  const result = repair({ ...options, candidateHash: digest(readFileSync(replacement)) });
+  assert.equal(readFileSync(target, 'utf8'), original.replaceAll('\r\n', '\n'));
+  assert.equal(readFileSync(join(recovery, result.recoveryFile), 'utf8'), original);
+});
+
+function editPreservation(data, callback) {
+  const result = structuredClone(data);
+  callback(result, result.before.instructionBaseline, result.after.instructionResults);
+  result.before = seal(result.before);
+  result.after = seal(result.after);
+  return result;
+}
+
+test('verified preservation earns four after-only points; missing rows or changed paths stay UNKNOWN', () => {
+  const data = editPreservation(demo(), (d, _before, after) => {
+    after.rows[1].action = 'PRESERVE';
+    d.decisions[0].status = 'CLARIFIED';
+    d.decisions[0].summary = 'The project owner confirmed that sandbox settlements follow the same review.';
+  });
+  const verified = score(data);
+  assert.equal(verified.instruction.status, 'PASS');
+  assert.equal(verified.after.overall.evaluated, 17);
+  assert.equal(verified.commonWeight, 13);
+  for (const missing of [
+    (_d, _before, after) => { after.rows.shift(); },
+    (d, before) => { before.affectedPaths.push('CLAUDE.md'); d.after.files.push({ ...d.after.files[0], path: 'AGENT.md' }); },
+    (_d, _before, after) => { delete after.rows[0].checks.regression; },
+    d => { delete d.after.instructionResults; },
+  ]) {
+    const grade = score(editPreservation(data, missing));
+    assert.equal(grade.instruction.status, 'UNKNOWN');
+    assert.equal(grade.after.verdict, 'Critical evidence incomplete');
+  }
+  assert.throws(() => score({ ...data, rubricVersion: 1 }), /Incompatible rubric version/);
+  assert.throws(() => score(editPreservation(data, d => {
+    d.after.checks['instruction-preservation'] = { status: 'PASS', evidence: ['scan'], limitation: 'Caller claim.' };
+  })), /derived-only/);
+});
+
+test('mandatory weakening and lost discoverability block even with a shorter candidate', () => {
+  const data = editPreservation(demo(), (d, _before, after) => {
+    after.rows[0].activationKind = 'OPTIONAL';
+    after.rows[1].strength = 'SHOULD';
+    after.rows[1].checks.strength = 'weakened';
+    d.after.verification.push({ id: 'weakened', check: 'Strength', status: 'FAIL', evidence: 'Mandatory review became optional.' });
+  });
+  const grade = score(data);
+  assert.ok(data.after.context.discovered < data.before.context.discovered);
+  assert.equal(grade.instruction.blockers, 2);
+  assert.equal(grade.after.verdict, 'Blocked by critical failures');
+  assert.match(render(data, demoDate), /Mandatory activation replaced by an optional path/);
+  assert.match(render(data, demoDate), /Normative strength changed/);
+  assert.match(render(data, demoDate), /strength: failed verification/);
+});
+
+test('material removals require a timely explicit decision; protection and rejection still hold', () => {
+  const makeRemoval = status => editPreservation(demo(), (d, before, after) => {
+    const req = before.requirements[1];
+    Object.assign(req, { category: 'Confirmed obsolete instructions', protected: false, proposedAction: 'REMOVE_WITH_APPROVAL', risk: 'High' });
+    delete req.proposedDestination;
+    after.rows[1] = { id: req.id, action: 'REMOVE_WITH_APPROVAL', decision: 'close-scope', approval: 'EXPLICIT', checks: after.rows[1].checks };
+    Object.assign(d.decisions[0], { status, summary: 'The owner reviewed the obsolete fixture requirement.',
+      ...(status === 'APPROVED' ? { approvedAction: 'REMOVE_WITH_APPROVAL' } : {}) });
+  });
+  assert.equal(score(makeRemoval('APPROVED')).instruction.status, 'PASS');
+  assert.equal(score(makeRemoval('REJECTED')).instruction.entries[1].unauthorized, true);
+  assert.equal(score(makeRemoval('UNRESOLVED')).instruction.entries[1].unauthorized, true);
+  assert.equal(score(editPreservation(makeRemoval('APPROVED'), (d, before) => { before.requirements[1].protected = true; }))
+    .instruction.entries[1].status, 'FAIL');
+  assert.equal(score(editPreservation(makeRemoval('APPROVED'), d => { d.decisions[0].recordedAt = '2026-12-07T14:16:00.000Z'; }))
+    .instruction.entries[1].unauthorized, true);
+  assert.equal(score(editPreservation(makeRemoval('APPROVED'), d => { d.decisions[0].approvedAction = 'REWRITE'; }))
+    .instruction.entries[1].unauthorized, true);
+  const retained = editPreservation(makeRemoval('REJECTED'), (d, _before, after) => {
+    const original = demo().after.instructionResults.rows[1];
+    after.rows[1] = { ...original, action: 'PRESERVE', decision: 'close-scope' };
+  });
+  assert.equal(score(retained).instruction.status, 'PASS');
+});
+
+test('report exposes redacted unresolved user decisions and preservation evidence', () => {
+  const data = editPreservation(demo(), d => {
+    d.decisions[0].reason = 'See file:///home/example-private/review';
+    d.decisions[0].proposal = 'api_key: fixture-secret-not-for-report';
+    d.before.instructionBaseline.requirements[0].summary = '<script>fixture</script>';
+  });
+  const html = render(data, demoDate);
+  assert.match(html, /Instruction Preservation/);
+  assert.match(html, /User Decisions/);
+  assert.match(html, /UNRESOLVED/);
+  assert.match(html, /Important requirements could not be verified/);
+  assert.match(html, /&lt;script&gt;fixture&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /fixture-secret-not-for-report|example-private/);
+  assert.match(html, /href="#after-preserve-review"/);
 });

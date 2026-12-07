@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
-import { cli, digest, json, load, relativePath } from './common.mjs';
+import { cli, digest, json, load } from './common.mjs';
+import { criterion, hostPath, preservation, validatePreservation } from './preservation.mjs';
 
 const schema = load(new URL('../assets/assessment-schema.json', import.meta.url));
 export const rubric = load(new URL('../assets/rubric.json', import.meta.url));
@@ -46,12 +47,13 @@ export function validateRubric() {
     ids.add(c.id);
     weights.set(c.category, (weights.get(c.category) ?? 0) + c.weight);
   }
-  need(rubric.version === 1 && JSON.stringify([...weights.values()]) === JSON.stringify(expected), 'Invalid rubric weights.');
+  need(rubric.version === 2 && JSON.stringify([...weights.values()]) === JSON.stringify(expected), 'Invalid rubric weights.');
   return ids;
 }
 
 export function validate(data) {
-  need(conforms(data, schema), 'Assessment does not conform to the v1 schema.');
+  need(data?.rubricVersion === rubric.version, 'Incompatible rubric version; do not compare with historical scores.');
+  need(conforms(data, schema), 'Assessment does not conform to the v2 schema.');
   const ids = validateRubric();
   need(data.mode !== 'Audit' || (!data.after && !data.changes?.length), 'Audit must not contain repairs or an after snapshot.');
   need(data.mode !== 'Repair' || !data.after || data.changes?.length, 'A repair after snapshot requires an applied change ledger.');
@@ -67,7 +69,7 @@ export function validate(data) {
     }
     const ensureChecks = checks => {
       for (const [id, result] of Object.entries(checks)) {
-        need(ids.has(id), 'Unknown criterion identifier.');
+        need(ids.has(id) && id !== criterion, 'Unknown or derived-only criterion identifier.');
         need((!known(result.status) || result.evidence.length) && result.evidence.every(ref => evidence.has(ref)),
           'Evaluated criteria need valid, phase-local evidence.');
       }
@@ -75,7 +77,7 @@ export function validate(data) {
     ensureChecks(phase.checks);
     const paths = new Set();
     for (const file of phase.files) {
-      need(relativePath(file.path) && !paths.has(file.path), 'Invalid or duplicate artifact path.');
+      need(hostPath(file.path) && !paths.has(file.path), 'Invalid, excluded or duplicate artifact path.');
       need(!['Confirmed outdated', 'Incompatible'].includes(file.freshness) || file.freshnessEvidence, 'Confirmed freshness finding needs evidence.');
       paths.add(file.path);
       if (file.checks) {
@@ -84,7 +86,7 @@ export function validate(data) {
           || known(phase.behavior.status), 'Behavioral scoring requires observed behavioral evidence.');
       }
     }
-    need(phase.findings.every(f => relativePath(f.path) || f.path === '.'), 'Finding path must be project-relative.');
+    need(phase.findings.every(f => hostPath(f.path) || f.path === '.'), 'Finding path must be project-relative and in host scope.');
     need(phase.context.discovered === Object.values(phase.context.byType).reduce((a, b) => a + b, 0),
       'Discovered footprint does not match artifact-type totals.');
     need(!known(phase.behavior.status) || phase.behavior.trials > 0, 'Behavioral result requires observed trials.');
@@ -112,7 +114,8 @@ export function validate(data) {
         && Object.keys(file.checks ?? {}).sort().join() === Object.keys(after.checks ?? {}).sort().join(), 'Artifact criteria changed.');
     }
   }
-  need((data.changes ?? []).every(change => relativePath(change.path)), 'Change path must be project-relative.');
+  need((data.changes ?? []).every(change => hostPath(change.path)), 'Change path must be project-relative and in host scope.');
+  validatePreservation(data, need);
   return data;
 }
 
@@ -134,28 +137,34 @@ export function tally(criteria, checks) {
 
 export function score(data) {
   validate(data);
+  const instruction = preservation(data);
   const categories = [...new Set(rubric.criteria.map(c => c.category))];
   const resolved = new Set(data.after?.resolutions?.map(entry => entry.finding));
   const currentIds = new Set(data.after?.findings.map(f => f.id));
   const pending = data.after ? data.before.findings.filter(f => !resolved.has(f.id) && !currentIds.has(f.id)) : [];
   function snapshot(phase, inherited = []) {
-    const overall = tally(rubric.criteria, phase.checks);
+    const checks = phase === data.after ? { ...phase.checks, [criterion]: {
+      status: instruction.status, evidence: instruction.evidence,
+      limitation: 'Derived from the ledger and independent verification; see Instruction Preservation.',
+    } } : phase.checks;
+    const overall = tally(rubric.criteria, checks);
     const critical = [...phase.findings, ...inherited].filter(f => f.severity === 'Critical').map(f => f.id);
     const value = overall.health;
+    const missing = overall.missingCritical.filter(id => id !== criterion || phase === data.after || (!data.after && data.mode === 'Repair'));
     const verdict = critical.length || overall.blockers.length ? 'Blocked by critical failures'
-      : overall.missingCritical.length ? 'Critical evidence incomplete'
+      : missing.length ? 'Critical evidence incomplete'
         : value === null ? 'Observed health unavailable'
           : value >= 90 ? 'Excellent observed health' : value >= 75 ? 'Healthy, with improvements available'
             : value >= 60 ? 'Needs improvement' : value >= 40 ? 'Significant issues' : 'Poor observed health';
-    return { overall, critical, verdict,
+    return { overall, critical, verdict, checks, missing,
       dimensions: Object.fromEntries(categories.map(category =>
-        [category, tally(rubric.criteria.filter(c => c.category === category), phase.checks)])),
+        [category, tally(rubric.criteria.filter(c => c.category === category), checks)])),
       artifacts: Object.fromEntries(phase.files.map(file =>
         [file.path, tally(rubric.criteria.filter(c => Object.hasOwn(file.checks ?? {}, c.id)), file.checks ?? {})])) };
   }
   const before = snapshot(data.before), after = data.after ? snapshot(data.after, pending) : null;
   const common = data.after ? rubric.criteria.filter(c => known(data.before.checks[c.id]?.status) && known(data.after.checks[c.id]?.status)) : [];
-  return { before, after, pendingFindings: pending.map(f => f.id), commonWeight: common.reduce((sum, c) => sum + c.weight, 0),
+  return { before, after, instruction, pendingFindings: pending.map(f => f.id), commonWeight: common.reduce((sum, c) => sum + c.weight, 0),
     delta: common.length ? tally(common, data.after.checks).health - tally(common, data.before.checks).health : null,
     coverageDelta: after && before.overall.coverage !== null && after.overall.coverage !== null ? after.overall.coverage - before.overall.coverage : null };
 }

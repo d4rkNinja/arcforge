@@ -20,7 +20,7 @@ const time = iso => iso
 const tag = (text, tone = 'muted') => `<span class="status ${tone}">${escape(text)}</span>`;
 const status = state => tag(state ?? 'UNKNOWN', state === 'PASS' ? 'pass' : state === 'FAIL' ? 'fail' : 'muted');
 const anchor = (phase, id) => `${phase}-${id}`;
-const headings = ['overview', 'dimensions', 'footprint', 'freshness', 'inventory', 'findings', 'conflicts', 'repairs', 'verification', 'methodology', 'recommendations'];
+const headings = ['overview', 'dimensions', 'footprint', 'freshness', 'inventory', 'findings', 'conflicts', 'preservation', 'decisions', 'repairs', 'verification', 'methodology', 'recommendations'];
 const section = (id, heading, body, intro = '') =>
   `<section id="${id}"><div class="section-heading"><div class="eyebrow">${String(headings.indexOf(id) + 1).padStart(2, '0')} / Diagnostics</div><h2>${heading}</h2>${intro ? plain(intro) : ''}</div>${body}</section>`;
 const panel = (body, variant = '') => `<div class="panel${variant ? ` ${variant}` : ''}">${body}</div>`;
@@ -66,14 +66,14 @@ function outcome(phase, result) {
     `<a href="#${anchor(phase, id)}">${escape(id)}</a>`).join('')}</div>` : ''}${plain(result?.limitation ?? 'No observation recorded.')}`;
 }
 
-function rubricBody(data) {
+function rubricBody(data, stats) {
   return [...new Set(rubric.criteria.map(c => c.category))].map(category => `<section class="rubric-category">
     <h3>${escape(category)}</h3>${rubric.criteria.filter(c => c.category === category).map(c => `<article class="criterion">
       <div class="criterion-copy"><div class="criterion-meta"><code>${escape(c.id)}</code><span>${c.weight} points</span>${c.critical ? tag('Critical', 'fail') : ''}</div>
       <h4>${escape(c.expected)}</h4><dl class="evidence-fields">${definition('Check method', c.method)}${definition('Required evidence', c.evidenceRequired)}
       ${definition('Applicability', c.applicability)}</dl></div>
       <div class="criterion-results${data.after ? ' is-paired' : ''}">${phases(data).map(([phase, p]) =>
-        `<div class="criterion-result"><h5 class="eyebrow">${phaseName(phase)} assessment</h5>${outcome(phase, p.checks[c.id])}</div>`).join('')}</div>
+        `<div class="criterion-result"><h5 class="eyebrow">${phaseName(phase)} assessment</h5>${outcome(phase, stats[phase].checks[c.id])}</div>`).join('')}</div>
     </article>`).join('')}</section>`).join('');
 }
 
@@ -163,12 +163,59 @@ function diffBlock(diff) {
     `<pre>${lines.map(line => `<span class="${line.startsWith('+') ? 'add' : line.startsWith('-') ? 'remove' : 'muted'}">${escape(line)}</span>`).join('\n')}</pre>`)).join('');
 }
 
+function instructionPreservation(result) {
+  const { entries, missingPaths, status: state } = result;
+  const counted = action => entries.filter(e => e.status === 'PASS' && e.row?.action === action).length;
+  const metrics = [['Material requirements identified', entries.length], ['Preserved unchanged', counted('PRESERVE') + counted('RECOMMEND_ENFORCEMENT')],
+    ['Safely rewritten', counted('REWRITE')], ['Relocated', counted('RELOCATE')], ['Consolidated', counted('CONSOLIDATE')],
+    ['Scope adjusted', counted('SCOPE')], ['Approved removals', counted('REMOVE_WITH_APPROVAL')],
+    ['Awaiting clarification', entries.filter(e => e.awaiting).length], ['Unverified preservation', entries.filter(e => e.status === 'UNKNOWN').length],
+    ['Unauthorized changes', entries.filter(e => e.unauthorized).length], ['Critical preservation blockers', result.blockers]];
+  const headers = ['Original location', 'Requirement', 'Action', 'Destination', 'Verification', 'Approval'];
+  const body = entries.map(({ req, row: applied, status: observed, issues, unknown }) => row(headers, [
+    `<code>${escape(req.path)}</code>${plain(req.location)}`,
+    `<strong>${escape(req.id)}</strong>${plain(req.summary)}${details('Requirement details', field('Classification', req.category)
+      + field('Intent', req.intent) + field('Normative strength', req.strength) + field('Scope', req.scope)
+      + field('Before activation', req.activation) + (req.reason ? field('Reason', req.reason) : '')
+      + (applied?.resultSummary ? field('After (safe summary)', applied.resultSummary) : '')
+      + (applied?.strength ? field('Observed strength', applied.strength) : '')
+      + (applied?.activation ? field('Observed activation', applied.activation) : ''))}`,
+    escape(applied?.action ?? 'No observed action') + (applied?.action !== req.proposedAction ? field('Proposed', req.proposedAction) : ''),
+    escape(applied?.destination ?? (applied?.action === 'REMOVE_WITH_APPROVAL' ? 'Removed' : 'Not verified'))
+      + (req.proposedDestination ? field('Proposed destination', req.proposedDestination) : '')
+      + field('Expected activation', req.expectedActivation),
+    status(observed) + field('Method', req.method) + (issues.length ? `<ul>${issues.map(i => `<li>${escape(i)}</li>`).join('')}</ul>` : '')
+      + (unknown.length ? details('Evidence gaps', `<ul>${unknown.map(i => `<li>${escape(i)}</li>`).join('')}</ul>`) : '')
+      + (applied && Object.keys(applied.checks).length ? details('Verification evidence', `<ul>${Object.entries(applied.checks).map(([check, id]) =>
+        `<li><a href="#${anchor('after', id)}">${escape(check)}</a></li>`).join('')}</ul>`) : ''),
+    field('Risk', req.risk) + plain(applied?.approval ?? 'Not established') + (applied?.decision ?
+      `<a href="#decision-${escape(applied.decision)}">User decision</a>` : ''),
+  ], {})).join('');
+  return panel(status(state)
+    + (state !== 'PASS' ? `<p class="notice">${state === 'FAIL' ? 'Critical instruction preservation failures were found.'
+      : 'Important requirements could not be verified. Do not treat the repair as successfully verified.'}</p>` : '')
+    + (!result.complete ? plain('Complete baseline and observed review coverage was not established.') : '')
+    + (result.coverageFailed ? plain('A requirement coverage review failed.') : '')
+    + (missingPaths.length ? details('Changed paths missing from the frozen ledger',
+      `<ul>${missingPaths.map(path => `<li>${escape(path)}</li>`).join('')}</ul>`) : '')
+    + `<dl class="formula-grid">${metrics.map(([title, value]) => definition(title, label(value))).join('')}</dl>`
+    + table(headers, body, true));
+}
+
+function userDecisions(decisions = []) {
+  const headers = ['Question', 'Why clarification was necessary', 'Proposal', 'Decision'];
+  return panel(table(headers, decisions.map(d => row(headers, [
+    `${escape(d.question)}${plain(d.requirements.join(', '))}`, escape(d.reason), escape(d.proposal),
+    tag(d.status, d.status === 'APPROVED' ? 'pass' : 'muted') + (d.summary ? plain(d.summary) : '') + time(d.recordedAt),
+  ], { id: `decision-${d.id}` })).join(''), true));
+}
+
 function healthHeadline({ before, after, commonWeight }) {
   const current = after ?? before;
   const health = current.overall.health;
   if (current.critical.length || current.overall.blockers.length) return 'Critical blockers remain.';
   if (health === null) return 'Observed health could not be assessed.';
-  if (current.overall.missingCritical.length) return 'Critical evidence is incomplete.';
+  if (current.missing.length) return 'Critical evidence is incomplete.';
   if (!after || commonWeight !== before.overall.evaluated || commonWeight !== after.overall.evaluated) {
     return `Observed health is ${label(health)} out of 100.`;
   }
@@ -208,7 +255,8 @@ export function render(data, generatedAt = new Date()) {
       const value = p.context.byType[type] ?? 0;
       return `${plain(`${phaseName(phase)} · ${label(value)} tokens`)}${bar([value], footprintMax)}`;
     }).join('')}</div>`)].join('');
-  const verificationState = current.verification.some(v => v.status === 'FAIL') ? 'Failures recorded'
+  const verificationState = stats.instruction.status === 'FAIL' || current.verification.some(v => v.status === 'FAIL') ? 'Failures recorded'
+    : data.mode === 'Repair' && stats.instruction.status !== 'PASS' ? 'Preservation unverified'
     : !current.verification.length || current.verification.some(v => v.status === 'UNKNOWN') ? 'Partial / unrun checks'
       : current.verification.some(v => v.status === 'PASS') ? 'All evaluated checks passed' : 'No applicable checks recorded';
   const freshness = Object.fromEntries([...new Set(current.files.filter(f => f.type === 'Skill').map(f => f.freshness))].sort().map(state =>
@@ -228,7 +276,7 @@ export function render(data, generatedAt = new Date()) {
         <div class="dimension-readout"><span>${d.passed} passed / ${d.failed} failed / ${d.unknown} unknown weight</span><span>${percentage(d.coverage)} coverage</span></div></div>`;
     }).join('')}</div></article>`;
   }).join('')}`;
-  const nav = ['Overview', 'Health dimensions', 'Context footprint', 'Skill freshness', 'File inventory', 'Findings', 'Instruction conflicts', 'Repair ledger', 'Verification', 'Methodology', 'Recommendations'];
+  const nav = ['Overview', 'Health dimensions', 'Context footprint', 'Skill freshness', 'File inventory', 'Findings', 'Instruction conflicts', 'Instruction preservation', 'User decisions', 'Repair ledger', 'Verification', 'Methodology', 'Recommendations'];
   const navigation = `<nav class="section-nav" aria-label="Report sections"><span class="eyebrow">On this page</span><ul>${headings.map((id, index) =>
     `<li><a href="#${id}">${nav[index]}</a></li>`).join('')}</ul></nav>`;
   const footprint = phases(data).map(([phase, snapshot]) => `<div class="footprint-phase${phase === 'before' ? ' baseline-bar' : ''}">
@@ -280,6 +328,8 @@ export function render(data, generatedAt = new Date()) {
       phases(data).flatMap(([phase, p]) => p.findings.filter(f => f.kind === 'Conflict').map(f => `<tr>${cells(phaseName(phase),
         `<a href="#${anchor(phase, f.id)}">${escape(f.path)} · ${escape(f.location)}</a>`, escape(f.scope), escape(f.evidence),
         escape(f.recommendation) + plain(f.limitation))}</tr>`)).join('')))),
+    section('preservation', 'Instruction Preservation', instructionPreservation(stats.instruction)),
+    section('decisions', 'User Decisions', userDecisions(data.decisions), 'Safe summaries of approved, clarified, rejected, deferred or unresolved decisions.'),
     section('repairs', 'Repair ledger and diffs', panel(changes.map(c => details(`${c.path}: ${c.action}`,
       field('Previous problem', c.problem) + field('Reason', c.reason) + field('Evidence', c.evidence) + field('Before / after', `${c.before} / ${c.after}`)
       + field('Verification', c.verification) + field('Rollback', c.rollback) + diffBlock(c.diff))).join('') || plain('No changes applied.'))),
@@ -288,8 +338,8 @@ export function render(data, generatedAt = new Date()) {
       + `<dl class="formula-grid">${definition('Observed health', 'Passed weight ÷ evaluated weight')}
         ${definition('Evidence coverage', 'Evaluated weight ÷ applicable weight')}
         ${definition('Verified pass coverage', 'Passed weight ÷ applicable weight')}</dl>`
-      + plain('Unknown checks are not passes. Comparisons use only the criteria evaluated in both snapshots, with applicability held fixed.')
-      + details('Complete weighted rubric and evidence', rubricBody(data))
+      + plain(`Rubric v${rubric.version}. Do not compare historical scores from other rubric versions. Unknown checks are not passes. Comparisons use only the criteria evaluated in both snapshots, with applicability held fixed.`)
+      + details('Complete weighted rubric and evidence', rubricBody(data, stats))
       + details('Evidence limitations', phases(data).map(([phase, p]) => field(phaseName(phase), p.limitations.join(' ') || 'None recorded.')).join(''))
       + `<p>References: <a href="https://agentskills.io/specification">Agent Skills</a> · <a href="https://arxiv.org/abs/2602.11988v3">Repository context evaluation</a> · <a href="https://arxiv.org/abs/2602.12670v4">SkillsBench</a> · <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Agent evaluations</a></p>`)),
     section('recommendations', 'Remaining recommendations', panel(open.length

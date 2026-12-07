@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { cli, digest, json, load } from './common.mjs';
-import { snapshotId, validate } from './score.mjs';
+import { rubric, snapshotId, validate } from './score.mjs';
 
 export function seal(phase) {
   return { ...phase, id: snapshotId(phase) };
@@ -65,7 +65,7 @@ if (import.meta.main) cli(() => {
     console.log(json(validate(draft)).trimEnd());
     return;
   }
-  console.log(json(validate({ schemaVersion: 1, rubricVersion: 1, runId: values.run, project: values.project,
+  console.log(json(validate({ schemaVersion: 2, rubricVersion: rubric.version, runId: values.run, project: values.project,
     scope: inventory.scope, mode: 'Audit', runtime: { harness: values.harness, evidence: values['runtime-evidence'] },
     methodology: 'Static candidate inventory and inline reference probe; not a semantic or runtime audit.',
     before: fromInventory(inventory) })).trimEnd());

@@ -1,9 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { lstatSync, readdirSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { basename, dirname, posix, sep } from 'node:path';
 import { parseArgs } from 'node:util';
-import { boundedRead, cli, digest, json, project, redact, relativePath, scoped } from './common.mjs';
+import { auditRoot, boundedRead, cli, digest, json, redact, relativePath, scoped } from './common.mjs';
 
 const owners = {
   '.claude': 'Claude Code', '.codex': 'Codex', '.factory': 'Factory Droid', '.cursor': 'Cursor',
@@ -21,7 +20,7 @@ const textType = /\.(?:md|mdc|txt)$/i;
 const activeContainers = /^(?:rules(?:-[\w-]+)?|agents|droids|commands|hooks|memories|agent-memory(?:-local)?|workflows|instructions|prompts|tools)$/;
 const arcforgeSkills = new Set(['system-architecture', 'backend-engineering', 'security-engineering', 'ai-engineering',
   'production-engineering', 'engineering-review', 'context-doctor']);
-function isArcForgePath(path) {
+export function isArcForgePath(path) {
   const parts = path.split('/').map(part => part.toLowerCase());
   return parts.some((part, i) => part === 'skills' && arcforgeSkills.has(parts[i + 1]));
 }
@@ -142,12 +141,7 @@ function references(root, path, content) {
 }
 
 export function scan(rootPath, { only = [], includeGit = false, maxEntries = 100000, now = new Date() } = {}) {
-  const root = project(rootPath);
-  const home = project(homedir());
-  const compare = path => process.platform === 'win32' ? path.toLowerCase() : path;
-  if (compare(root) === compare(home) || compare(home).startsWith(compare(root) + sep)) {
-    throw new Error('Scanning the home directory or its ancestors is not supported.');
-  }
+  const root = auditRoot(rootPath);
   const git = includeGit ? trustedGit(root) : null;
   const files = [], groups = new Map();
   const skipped = { linked: 0, unreadable: 0, unsafePath: 0, traversalLimit: false };

@@ -1,10 +1,11 @@
 # Changelog
 
-## 0.5.0-rc.1 — Unreleased
+## 0.5.0 — 2026-12-07
 
 - Seven standalone engineering and diagnostics skills, including Context Doctor with evidence-backed audits, guarded repairs, and detailed offline reports.
 - Interactive installation through the Skills CLI without mandatory harness or scope choices in the command.
 - Repository checks cover tracked checksums, packaged research parity, skill references, executable examples, and standalone installation.
+- Context Doctor traces instruction changes, requires risk-based authorization and independent verification, and reports preservation and user decisions. Rubric v2 scores are not comparable with v1.
 - Static checks and installation tests do not establish current model effectiveness. Historical evaluation records remain available.
 
 ## 0.4.6 — 2026-09-03

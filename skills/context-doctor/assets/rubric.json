@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "criteria": [
     {
       "id": "runtime-identity",
@@ -59,11 +59,22 @@
     {
       "id": "instruction-invariants",
       "category": "Instruction consistency",
-      "weight": 6,
+      "weight": 2,
       "applicability": "Apply only when the condition is relevant to the authorized scope; justify exclusions.",
       "expected": "Effective instructions preserve essential requirements",
       "evidenceRequired": "Requirement-to-location and regression check mapping",
       "method": "Compare scoped invariants",
+      "severity": "Critical",
+      "critical": true
+    },
+    {
+      "id": "instruction-preservation",
+      "category": "Instruction consistency",
+      "weight": 4,
+      "applicability": "Observed restructuring or repair. With no comparison, preservation is unverified.",
+      "expected": "Affected instructions are traced and preserve required behavior, scope, activation, strength and authorization",
+      "evidenceRequired": "Frozen requirement ledger, reviewed actual destinations, approval record, and independent semantic and regression checks",
+      "method": "Check coverage and authorization and verify the original and resulting instruction sets independently",
       "severity": "Critical",
       "critical": true
     },

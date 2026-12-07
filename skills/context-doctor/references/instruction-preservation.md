@@ -1,0 +1,34 @@
+# Instruction preservation
+
+## Classify before proposing changes
+
+Classify each affected material requirement by purpose, not length, model age, repeated wording, or likely impact on score. Use these `category` values:
+
+- Critical security requirements; business requirements; architectural invariants; project-specific conventions; user preferences.
+- Historical failure prevention; testing and verification requirements; runtime-specific requirements; operational procedures.
+- Reusable workflows; supporting technical knowledge; optional recommendations.
+- Confirmed redundant instructions; confirmed obsolete instructions; instructions requiring user clarification.
+
+Use the exact capitalization in the [assessment schema](../assets/assessment-schema.json). Confirm redundancy by comparing effective scope, strength, exceptions and activation, not by counting duplicate phrases. Confirm obsolescence using current project evidence and ownership. Lack of recent invocations is not evidence that a skill is unused. Keep the baseline obligation if classification is uncertain.
+
+Mark `protected` for any applicable high-impact constraint, including authentication, authorization, tenancy, secrets, encryption, data integrity, transaction and concurrency guarantees, migration safety, deployment, testing, dependency security, user approvals, filesystem/network/tool permissions, business validations, API compatibility, regulation/privacy, recovery/rollback and documented previous agent failures. Add project-specific protections. The scorer also treats core security, business, architecture, test and incident categories as protected even if the flag is false. Do not reclassify a protected requirement just to remove it. Approval does not make weaker enforcement safe or override higher-authority obligations.
+
+## Freeze the ledger
+
+Before significant edits, read the original instructions and capture actual bytes and scope. Assign a stable ID per material obligation, including duplicates that carry a distinct scope or rationale. In `before.instructionBaseline`, record affected source and destination paths, requirements, and a phase-local `coverage` verification ID. Record source path and line/section, safe summary, intent, scope, normative strength, reason if known, initial activation and its kind, proposed action and destination, expected activation, verification method and risk. Independently check completeness against the original configuration and the proposed diff; an empty list requires actual evidence that the covered change touches no material requirements. Preserve the frozen baseline; do not backfill it from a shorter candidate.
+
+Use `PRESERVE`, `REWRITE`, `RELOCATE`, `CONSOLIDATE`, `SCOPE`, `RECOMMEND_ENFORCEMENT`, `REMOVE_WITH_APPROVAL` or `DEFER_FOR_CLARIFICATION`. A recommendation leaves the original obligation in force. Record proposed approval needs with the risk and later record actual authority in the result. Preserve MUST, MUST NOT, NEVER, SHOULD and MAY, conditions, exceptions, ordering, failure behavior, validation and approval boundaries. “Every migration MUST remain compatible with deployed versions” is not “Prefer backward-compatible migrations”; “Never expose credentials in logs, responses or debugging output” is not “Handle secrets carefully.”
+
+Prefer retaining working guidance, then clarifying, deduplicating identical obligations, improving scope, relocating supporting knowledge, consolidating compatible workflows, recommending deterministic enforcement, and finally approved removal of confirmed redundant or obsolete instructions. Match the project's language, architecture, style, conventions and tools. Research or advice written for a different model or harness does not override user intent.
+
+## Clarify and authorize
+
+Ask when important instructions or memories conflict, restrictive intent or engineering preferences are unclear, a skill or rule could support an undocumented workflow or business requirement, scope or harness is uncertain, or an edit could change behavior, activation, security, permissions, or approval. Also ask if preservation cannot be proved or alternatives have consequential trade-offs. Explain the decision and its consequence, use native questions when available, group related decisions, and don't repeat answered questions. Retain unresolved instructions, defer affected changes, and continue independent authorized work. If no answer is available, record the uncertainty rather than guessing.
+
+Use [risk-based repair](repair-strategy.md). Record safe summaries in `decisions`: stable ID, linked requirement IDs, question, reason, exact proposed change, outcome and timestamp. Use `APPROVED`, `REJECTED`, `DEFERRED`, `UNRESOLVED` or `CLARIFIED`. Bind an approval to the exact `approvedAction` and, when applicable, `approvedDestination`. Clarification is not approval. Update each decision to reflect its current outcome, keep rejected proposals visible, and record new approval for a revised proposal. Do not paste a conversation.
+
+## Verify the observed result
+
+Populate `after.instructionResults` with an independent reviewer or verification role, a coverage check, and a row for every frozen requirement. Match IDs, describe the applied action and destination, give only a safe resulting summary, and record observed strength, activation and authority. An approved high-risk action must match the frozen proposal and link its approval decision recorded before the edit. Record actual `AUTHORIZED_SCOPE` or `EXPLICIT` for applied rewrites, moves, consolidation, scoping and removals. Use `NOT_REQUIRED` for unchanged requirements where no separate decision was necessary. For each row, point `checks` to after-phase verification for `semantic`, `protectedRetention`, `scope`, `strength`, `discoverability` and `regression`. For approved removal verify the rationale, absence of an outstanding obligation, and all affected behavior instead of inventing a destination.
+
+Compare original and actual candidate independently of the optimizing agent. Trace all conditions and protected behavior, test relevant scoped paths and negative triggers, use a cold invocation to verify moved instructions, and check links, examples and enforcement. A hook or test is equivalent only if it demonstrably covers the same conditions, blocks the same failures and cannot be skipped in the applicable path; a proposed mechanism is not a replacement. Prefer deterministic checks, and use an independent semantic reviewer for judgments. Similarity, fewer tokens and a passing link probe do not prove equivalence. Unrun or inconclusive evidence is UNKNOWN; confirmed loss, weakening or unauthorized changes are blockers. The tooling validates the supplied evidence relationships, not the truth of authored summaries, actual approval authority or reviewer independence.

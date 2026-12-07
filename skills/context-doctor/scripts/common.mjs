@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { constants, closeSync, fstatSync, lstatSync, openSync, readSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, resolve, sep } from 'node:path';
+import { homedir } from 'node:os';
 
 export const digest = value => createHash('sha256').update(value).digest('hex');
 export const json = value => `${JSON.stringify(value, null, 2)}\n`;
@@ -55,6 +56,16 @@ export function project(path) {
   return canonical;
 }
 
+export function auditRoot(path) {
+  const root = project(path);
+  const home = realpathSync(homedir());
+  const compare = value => process.platform === 'win32' ? value.toLowerCase() : value;
+  if (compare(root) === compare(home) || compare(home).startsWith(compare(root) + sep)) {
+    throw new Error('Scanning or repairing the home directory or its ancestors is not supported.');
+  }
+  return root;
+}
+
 export function boundedRead(root, path) {
   const target = scoped(root, path);
   const expected = lstatSync(target);
@@ -96,6 +107,7 @@ export function redact(text) {
     .replace(/\bBearer[ \t]+[^\s"'<>]+/gi, 'Bearer [REDACTED]')
     .replace(/(["']?[\w-]*(?:api[_-]?key|password|passwd|client[_-]?secret|access[_-]?token|refresh[_-]?token|authorization|secret|credential)[\w-]*["']?[ \t]*[:=])[ \t]*[^\r\n]+/gi, '$1 [REDACTED]')
     .replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/]+:[^\s/@]+@/gi, '$1[REDACTED]@')
+    .replace(/\bfile:\/\/[^\r\n"'<>|]+/gi, '[REDACTED PATH]')
     .replace(/(?:\b[A-Z]:[\\/](?![\\/])|\\\\)[^\r\n"'<>|]*/gi, '[REDACTED PATH]')
-    .replace(/(^|[\s"'(=])\/(?!\/)(?:Users|home|private|tmp|var|opt|etc|mnt|srv|root)\/[^\r\n"'<>|]*/gi, '$1[REDACTED PATH]');
+    .replace(/(^|[\s"'(=:[,])\/(?!\/)(?:Users|home|private|tmp|var|opt|etc|mnt|srv|root)\/[^\r\n"'<>|]*/gi, '$1[REDACTED PATH]');
 }

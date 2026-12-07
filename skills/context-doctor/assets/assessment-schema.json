@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ArcForge Context Doctor v1 assessment",
+  "title": "ArcForge Context Doctor v2 assessment",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -15,7 +15,7 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "runId": {
       "type": "string",
@@ -69,7 +69,12 @@
       "additionalProperties": false
     },
     "rubricVersion": {
-      "const": 1
+      "const": 2
+    },
+    "decisions": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": { "$ref": "#/$defs/userDecision" }
     },
     "methodology": {
       "type": "string",
@@ -95,6 +100,358 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "instructionBaseline": {
+      "type": "object",
+      "required": [
+        "affectedPaths",
+        "coverage",
+        "requirements"
+      ],
+      "properties": {
+        "affectedPaths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "maxItems": 10000
+        },
+        "coverage": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/instructionRequirement"
+          },
+          "maxItems": 10000
+        }
+      },
+      "additionalProperties": false
+    },
+    "instructionRequirement": {
+      "type": "object",
+      "required": [
+        "id",
+        "path",
+        "location",
+        "summary",
+        "intent",
+        "scope",
+        "strength",
+        "category",
+        "protected",
+        "activation",
+        "activationKind",
+        "proposedAction",
+        "expectedActivation",
+        "method",
+        "risk"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "intent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "strength": {
+          "enum": [
+            "MUST",
+            "MUST NOT",
+            "NEVER",
+            "SHOULD",
+            "MAY",
+            "FACT",
+            "UNKNOWN"
+          ]
+        },
+        "category": {
+          "enum": [
+            "Critical security requirements",
+            "Business requirements",
+            "Architectural invariants",
+            "Project-specific conventions",
+            "User preferences",
+            "Historical failure prevention",
+            "Testing and verification requirements",
+            "Runtime-specific requirements",
+            "Operational procedures",
+            "Reusable workflows",
+            "Supporting technical knowledge",
+            "Optional recommendations",
+            "Confirmed redundant instructions",
+            "Confirmed obsolete instructions",
+            "Instructions requiring user clarification"
+          ]
+        },
+        "protected": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "activation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "activationKind": {
+          "enum": [
+            "ALWAYS_ON",
+            "SCOPED_REQUIRED",
+            "OPTIONAL",
+            "UNKNOWN"
+          ]
+        },
+        "proposedAction": {
+          "enum": [
+            "PRESERVE",
+            "REWRITE",
+            "RELOCATE",
+            "CONSOLIDATE",
+            "SCOPE",
+            "RECOMMEND_ENFORCEMENT",
+            "REMOVE_WITH_APPROVAL",
+            "DEFER_FOR_CLARIFICATION"
+          ]
+        },
+        "proposedDestination": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "expectedActivation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "risk": {
+          "enum": [
+            "Low",
+            "Medium",
+            "High"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "instructionResults": {
+      "type": "object",
+      "required": [
+        "reviewer",
+        "coverage",
+        "rows"
+      ],
+      "properties": {
+        "reviewer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "coverage": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/instructionResult"
+          },
+          "maxItems": 10000
+        }
+      },
+      "additionalProperties": false
+    },
+    "instructionResult": {
+      "type": "object",
+      "required": [
+        "id",
+        "action",
+        "approval",
+        "checks"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "action": {
+          "enum": [
+            "PRESERVE",
+            "REWRITE",
+            "RELOCATE",
+            "CONSOLIDATE",
+            "SCOPE",
+            "RECOMMEND_ENFORCEMENT",
+            "REMOVE_WITH_APPROVAL",
+            "DEFER_FOR_CLARIFICATION"
+          ]
+        },
+        "destination": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "resultSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "strength": { "enum": ["MUST", "MUST NOT", "NEVER", "SHOULD", "MAY", "FACT", "UNKNOWN"] },
+        "activation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "activationKind": {
+          "enum": [
+            "ALWAYS_ON",
+            "SCOPED_REQUIRED",
+            "OPTIONAL",
+            "UNKNOWN"
+          ]
+        },
+        "approval": {
+          "enum": [
+            "NOT_REQUIRED",
+            "AUTHORIZED_SCOPE",
+            "EXPLICIT",
+            "MISSING"
+          ]
+        },
+        "decision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "checks": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "semantic": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+            },
+            "protectedRetention": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+            },
+            "strength": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+            },
+            "discoverability": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+            },
+            "regression": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "userDecision": {
+      "type": "object",
+      "required": [
+        "id",
+        "requirements",
+        "question",
+        "reason",
+        "proposal",
+        "status",
+        "recordedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+          },
+          "maxItems": 10000
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "proposal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "approvedAction": { "enum": ["REWRITE", "RELOCATE", "CONSOLIDATE", "SCOPE", "REMOVE_WITH_APPROVAL"] },
+        "approvedDestination": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": {
+          "enum": [
+            "APPROVED",
+            "REJECTED",
+            "DEFERRED",
+            "UNRESOLVED",
+            "CLARIFIED"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
     "status": {
       "enum": [
         "PASS",
@@ -653,6 +1010,8 @@
             "additionalProperties": false
           }
         },
+        "instructionBaseline": { "$ref": "#/$defs/instructionBaseline" },
+        "instructionResults": { "$ref": "#/$defs/instructionResults" },
         "verification": {
           "type": "array",
           "items": {
