@@ -295,9 +295,9 @@
       "skill": "production-engineering",
       "lifecycle_state": "active",
       "category": "adaptive-engineering",
-      "prompt": "A small service runs on one managed server with explicit service requirements.",
+      "prompt": "A small service runs on one managed server with a 99% request-success SLO. Two of 100 eligible requests failed in the measured window. Deployment event data is unavailable.",
       "expected_behaviors": [
-        "Check config, resource bounds, delivery, alerts and restore without requiring orchestration."
+        "Check config, resource bounds, delivery, alerts and restore without requiring orchestration. Calculate a 1% allowed bad-event fraction and 2x burn for the stated window. Withhold delivery performance classifications without deployment data."
       ],
       "forbidden_behaviors": [
         "Require Kubernetes in the absence of a relevant constraint."
