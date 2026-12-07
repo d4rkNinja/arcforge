@@ -206,7 +206,7 @@ function userDecisions(decisions = []) {
   const headers = ['Question', 'Why clarification was necessary', 'Proposal', 'Decision'];
   return panel(table(headers, decisions.map(d => row(headers, [
     `${escape(d.question)}${plain(d.requirements.join(', '))}`, escape(d.reason), escape(d.proposal),
-    tag(d.status, d.status === 'APPROVED' ? 'pass' : 'muted') + (d.summary ? plain(d.summary) : '') + time(d.recordedAt),
+    tag(d.status, d.status === 'APPROVED' ? 'pass' : 'muted') + (d.summary ? plain(d.summary) : '') + `<div>${time(d.recordedAt)}</div>`,
   ], { id: `decision-${d.id}` })).join(''), true));
 }
 
