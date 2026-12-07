@@ -376,7 +376,7 @@ test('overview and skill gauges keep the observed score, coverage and warning in
       assert.equal(tone, 'limited');
       assert.ok(markup.includes('--coverage:'));
       assert.ok(inner.includes(`<strong>${index === 0 ? before : 100}<small>/100</small></strong>`));
-      assert.ok(inner.includes(`Evidence coverage <b>${coverage}%</b>`));
+      assert.ok(inner.includes(`<span class="gauge-evidence"><span>Evidence coverage</span><b>${coverage}%</b>`));
       assert.ok(inner.includes('Limited evidence'));
     }
   }
@@ -403,7 +403,7 @@ test('gauge distinguishes full, zero and unavailable coverage and preserves bloc
     const filePhase = seal({ ...baseline.before, files: baseline.before.files.map(f => f === file ? { ...f, checks } : f) });
     const [[, , tone, inner]] = gauges(render({ ...baseline, before: filePhase }, demoDate), 'freshness');
     assert.equal(tone, color);
-    assert.ok(inner.includes(`Evidence coverage <b>${evidence}</b>`));
+    assert.ok(inner.includes(`Evidence coverage</span><b>${evidence}</b>`));
     assert.equal(inner.includes('Limited evidence'), color === 'limited');
     if (note) assert.ok(inner.includes(note));
   }

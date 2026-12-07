@@ -63,20 +63,24 @@ section{margin:clamp(36px,5vw,56px) 0;scroll-margin-top:76px}
 .metric{background:var(--surface);padding:13px 15px}.metric span{color:var(--muted);font-size:13px}.metric strong{display:block;font:500 30px/1.2 var(--serif);font-variant-numeric:tabular-nums}
 .health-panel{background:var(--surface-2);--health-track:var(--border)}
 .score-comparison{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;text-align:center;padding:16px 0}
-.score-comparison.is-comparison{grid-template-columns:repeat(2,minmax(0,1fr))}
+.score-comparison.is-comparison{grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr))}
 .score-phase .muted{font-size:.8125rem}
-.gauge{display:grid;place-items:center;width:154px;max-width:100%;aspect-ratio:1;margin:0 auto 8px;border-radius:50%;background:conic-gradient(var(--ring) var(--coverage),var(--border) 0);--ring:var(--accent);break-inside:avoid}
+.gauge{display:grid;place-items:center;width:188px;max-width:100%;aspect-ratio:1;margin:0 auto 10px;border-radius:50%;background:conic-gradient(var(--ring) var(--coverage),var(--border) 0);--ring:var(--accent);break-inside:avoid}
 .gauge-before{--ring:var(--neutral)}
 .gauge.limited{--ring:var(--warning)}
 .gauge.blocked{--ring:var(--danger)}
-.gauge-inner{display:grid;align-content:center;justify-items:center;gap:2px;width:90%;aspect-ratio:1;border-radius:50%;background:var(--surface-2);color:var(--text);text-align:center;font-size:.6875rem;line-height:1.15}
-.gauge-phase{color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.05em}
-.gauge strong{font:500 1.75rem/1.05 var(--serif);font-variant-numeric:tabular-nums}
-.gauge small{font:600 .6875rem/1 var(--sans);margin-left:2px}
+.gauge-inner{display:grid;align-content:center;justify-items:center;gap:5px;width:94%;aspect-ratio:1;border-radius:50%;background:var(--surface-2);color:var(--text);text-align:center;font-size:.75rem;line-height:1.2}
+.gauge-phase{color:var(--muted);font-size:.625rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+.gauge-score,.gauge-evidence{display:grid;justify-items:center;gap:2px}
+.gauge-score>span,.gauge-evidence>span{color:var(--muted)}
+.gauge strong{font:500 2.35rem/1 var(--serif);font-variant-numeric:tabular-nums}
+.gauge small{color:var(--muted);font:600 .75rem/1 var(--sans);margin-left:3px}
+.gauge-evidence{border-top:1px solid var(--border);padding-top:4px}
+.gauge-evidence b{font-size:1rem;font-variant-numeric:tabular-nums}
 .gauge-note{color:var(--warning);font-weight:650}
 .gauge.unavailable .gauge-note{color:var(--muted)}
 .gauge-blocker{color:var(--danger);font-weight:700}
-.skill-gauges{display:flex;flex-wrap:wrap;gap:6px 12px}
+.skill-gauges{display:flex;flex-wrap:wrap;gap:8px 12px}
 .skill-gauges .gauge{margin:0}
 .artifact-summary>div:has(.skill-gauges){grid-column:1/-1}
 .health-summary{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;border-top:1px solid var(--health-track);padding-top:12px;font-size:.8125rem}
@@ -199,7 +203,7 @@ pre{font:12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;backgr
 @media(max-width:820px){.two-column{grid-template-columns:minmax(0,1fr)}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.container{width:calc(100% - 32px)}}
 @media(max-width:700px){.dimension-line{grid-template-columns:minmax(0,1fr);gap:6px}.dimension-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.weight-label{margin:0}.distribution-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:440px){.panel{padding:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-top:24px}.table-wrap{padding-bottom:5px}.dimension-phases.is-paired{grid-template-columns:minmax(0,1fr)}.filter-control{flex:1 1 150px}.distribution-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:410px){.score-comparison.is-comparison{grid-template-columns:minmax(0,1fr)}}
+@media screen and (min-width:901px){.table-cards .skill-gauges{min-width:188px}}
 @media(max-width:640px){.topbar{position:static}.topbar-inner{gap:8px}.actions{gap:5px}section,.finding[id],tr[id]{scroll-margin-top:12px}}
 @media screen and (max-width:700px){.artifact-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.artifact-facts{grid-template-columns:minmax(0,1fr)}}
 @media screen and (max-width:350px){.artifact-summary{grid-template-columns:minmax(0,1fr)}}
@@ -248,13 +252,13 @@ pre{font:12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;backgr
       <p class="muted">Ring shows evidence coverage. Observed health is the pass rate for evaluated checks.</p><div class="score-comparison is-comparison">
       <div class="score-phase"><div class="gauge gauge-before limited" style="--coverage:13%">
     <div class="gauge-inner"><span class="gauge-phase">Before</span>
-    <span>Observed health</span><strong>61.5<small>/100</small></strong>
-    <span>Evidence coverage <b>13%</b></span>
+    <span class="gauge-score"><span>Observed health</span><strong>61.5<small>/100</small></strong></span>
+    <span class="gauge-evidence"><span>Evidence coverage</span><b>13%</b></span>
     <span class="gauge-note">Limited evidence</span>
     </div></div><p class="muted">Verified passes 8.0%</p></div><div class="score-phase"><div class="gauge gauge-after limited" style="--coverage:13%">
     <div class="gauge-inner"><span class="gauge-phase">After</span>
-    <span>Observed health</span><strong>100<small>/100</small></strong>
-    <span>Evidence coverage <b>13%</b></span>
+    <span class="gauge-score"><span>Observed health</span><strong>100<small>/100</small></strong></span>
+    <span class="gauge-evidence"><span>Evidence coverage</span><b>13%</b></span>
     <span class="gauge-note">Limited evidence</span>
     </div></div><p class="muted">Verified passes 13.0%</p></div></div>
       <div class="health-summary"><div><strong class="headline-number">+38.5 pp</strong>
@@ -352,13 +356,13 @@ pre{font:12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;backgr
   <label class="filter-control"><span class="control-label">Filter</span><span class="select-shell"><select aria-label="Filter skills"><option value="">All freshness states</option><option>Review recommended</option></select></span></label>
   <span role="status">1 of 1 shown</span></div><div class="table-wrap table-cards" tabindex="0" role="region" aria-label="Skill table"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Skill</th><th scope="col" role="columnheader">Last modified</th><th scope="col" role="columnheader">Age (days)</th><th scope="col" role="columnheader">Last validated</th><th scope="col" role="columnheader">Freshness</th><th scope="col" role="columnheader">Health</th><th scope="col" role="columnheader">Action</th></tr></thead><tbody role="rowgroup"><tr role="row" data-kind="Review recommended"><td role="cell"><span aria-hidden="true" class="cell-label">Skill</span><div><code>skills/release-notes/SKILL.md</code></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Last modified</span><div><time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Age (days)</span><div>0</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Last validated</span><div><time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Freshness</span><div>Review recommended</div></td><td role="cell"><span aria-hidden="true" class="cell-label">Health</span><div><div class="skill-gauges"><div class="gauge gauge-before limited" style="--coverage:45.45454545454545%">
     <div class="gauge-inner"><span class="gauge-phase">Before</span>
-    <span>Observed health</span><strong>0<small>/100</small></strong>
-    <span>Evidence coverage <b>45.5%</b></span>
+    <span class="gauge-score"><span>Observed health</span><strong>0<small>/100</small></strong></span>
+    <span class="gauge-evidence"><span>Evidence coverage</span><b>45.5%</b></span>
     <span class="gauge-note">Limited evidence</span>
     </div></div><div class="gauge gauge-after limited" style="--coverage:45.45454545454545%">
     <div class="gauge-inner"><span class="gauge-phase">After</span>
-    <span>Observed health</span><strong>100<small>/100</small></strong>
-    <span>Evidence coverage <b>45.5%</b></span>
+    <span class="gauge-score"><span>Observed health</span><strong>100<small>/100</small></strong></span>
+    <span class="gauge-evidence"><span>Evidence coverage</span><b>45.5%</b></span>
     <span class="gauge-note">Limited evidence</span>
     </div></div></div></div></td><td role="cell"><span aria-hidden="true" class="cell-label">Action</span><div>Retain and evaluate</div></td></tr></tbody></table></div></div></div></section>
 <section id="inventory"><div class="section-heading"><div class="eyebrow">05 / Diagnostics</div><h2>File inventory</h2></div><div class="panel"><div data-filter><div class="toolbar js-only">
@@ -375,13 +379,13 @@ pre{font:12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;backgr
       <div><dt>Estimated tokens · before / after</dt><dd>1,400 / 450</dd></div><div><dt>Git</dt><dd>Tracked<p class="muted">Modified</p></dd></div>
       <div><dt>Health</dt><dd><div class="skill-gauges"><div class="gauge gauge-before limited" style="--coverage:45.45454545454545%">
     <div class="gauge-inner"><span class="gauge-phase">Before</span>
-    <span>Observed health</span><strong>0<small>/100</small></strong>
-    <span>Evidence coverage <b>45.5%</b></span>
+    <span class="gauge-score"><span>Observed health</span><strong>0<small>/100</small></strong></span>
+    <span class="gauge-evidence"><span>Evidence coverage</span><b>45.5%</b></span>
     <span class="gauge-note">Limited evidence</span>
     </div></div><div class="gauge gauge-after limited" style="--coverage:45.45454545454545%">
     <div class="gauge-inner"><span class="gauge-phase">After</span>
-    <span>Observed health</span><strong>100<small>/100</small></strong>
-    <span>Evidence coverage <b>45.5%</b></span>
+    <span class="gauge-score"><span>Observed health</span><strong>100<small>/100</small></strong></span>
+    <span class="gauge-evidence"><span>Evidence coverage</span><b>45.5%</b></span>
     <span class="gauge-note">Limited evidence</span>
     </div></div></div></dd></div><div><dt>Action</dt><dd>Retain and evaluate</dd></div></dl><details><summary>Artifact details</summary><div class="detail-body"><div class="artifact-facts"><div><h4>Scope and activation</h4><dl><div><dt>Scope</dt><dd>.</dd></div><div><dt>Activation</dt><dd>On-demand candidate</dd></div><div><dt>Skill</dt><dd>Unavailable</dd></div></dl></div><div><h4>Timestamps and history</h4><dl><div><dt>First observed Git addition</dt><dd>Unavailable</dd></div><div><dt>Latest committed modification</dt><dd>Unavailable</dd></div><div><dt>History</dt><dd>Unavailable</dd></div><div><dt>Filesystem modification</dt><dd><time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></dd></div><div><dt>Timestamp basis</dt><dd>Unavailable</dd></div></dl></div><div><h4>Content and validation</h4><dl><div><dt>SHA-256</dt><dd><code>Unavailable</code></dd></div><div><dt>Lines / words</dt><dd>Unavailable / Unavailable</dd></div><div><dt>Validation</dt><dd>Unavailable</dd></div></dl></div></div><div class="artifact-checks"><h4>Artifact checks</h4><p><strong>Applicable / passed / failed / unknown checks:</strong> 2 / 1 / 0 / 1</p><div class="dimension"><strong class="artifact-check-id">knowledge-links</strong><span class="status pass">PASS</span><div class="evidence-links"><span class="eyebrow">Evidence</span><a href="#after-links">links</a></div><p class="muted">Synthetic fixture; no runtime claim.</p></div><div class="dimension"><strong class="artifact-check-id">skill-activation</strong><span class="status muted">UNKNOWN</span><p class="muted">No runtime activation trial.</p></div></div></div></details></article></div></div></div></section>
 <section id="findings"><div class="section-heading"><div class="eyebrow">06 / Diagnostics</div><h2>Findings</h2></div><div class="panel"><h3>Before snapshot</h3><div data-filter><div class="toolbar js-only">

@@ -49,8 +49,8 @@ function gauge(phase, { health, coverage }, { blocked, criticalGap = false }) {
   const coverageLabel = coverage === null ? 'N/A' : limited && coverage >= 99.95 ? '<100%' : `${label(coverage)}%`;
   return `<div class="gauge gauge-${phase} ${state}" style="--coverage:${coverage ?? 0}%">
     <div class="gauge-inner"><span class="gauge-phase">${phaseName(phase)}</span>
-    <span>Observed health</span><strong>${health === null ? 'N/A' : `${label(health)}<small>/100</small>`}</strong>
-    <span>Evidence coverage <b>${escape(coverageLabel)}</b></span>
+    <span class="gauge-score"><span>Observed health</span><strong>${health === null ? 'N/A' : `${label(health)}<small>/100</small>`}</strong></span>
+    <span class="gauge-evidence"><span>Evidence coverage</span><b>${escape(coverageLabel)}</b></span>
     ${limited ? '<span class="gauge-note">Limited evidence</span>' : coverage === null ? '<span class="gauge-note">No applicable checks</span>' : ''}
     ${blocked ? '<span class="gauge-blocker">Critical blocker</span>' : criticalGap && !limited ? '<span class="gauge-note">Critical evidence gap</span>' : ''}</div></div>`;
 }

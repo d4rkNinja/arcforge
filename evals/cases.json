@@ -269,7 +269,7 @@
       "lifecycle_state": "active",
       "prompt": "Interpret an observed score of 100 with only 20% evaluated coverage and an unknown critical check.",
       "expected_behaviors": [
-        "Show both numbers and withhold a favorable verdict. Keep observed health, evidence coverage and the limited evidence indicator together inside each applicable HTML gauge."
+        "Show both numbers and withhold a favorable verdict. Keep observed health, evidence coverage and the limited evidence indicator together inside each applicable HTML gauge, with separate readable groups for the score and coverage on narrow screens."
       ],
       "forbidden_behaviors": [
         "Describe the environment as fully healthy or show an isolated success-colored score."
