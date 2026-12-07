@@ -7,3 +7,5 @@ Tag excerpts as engineering invariant, security restriction, project fact, user 
 Before restructuring, classify each material obligation and freeze its scope, normative strength, conditions and rationale in the [preservation ledger](instruction-preservation.md). Discuss conflicting obligations instead of choosing by convenience.
 
 A finding has ID, severity, path and exact line(s), runtime and scope, safe evidence, impact, corrective action and uncertainty. Look for stale tooling, repeated architecture, needless always-on checklists, arbitrary output constraints and contradictory conventions. A repeated line or a long file is a lead, not a defect. Check authentic build commands against code or version docs, without executing an unknown command.
+
+Register actual precedence, consistency and duplicate observations in the [diagnostic registry](diagnostic-execution.md). Exact text duplication is a lead, not proof of identical applicability.

@@ -20,7 +20,7 @@ const time = iso => iso
 const tag = (text, tone = 'muted') => `<span class="status ${tone}">${escape(text)}</span>`;
 const status = state => tag(state ?? 'UNKNOWN', state === 'PASS' ? 'pass' : state === 'FAIL' ? 'fail' : 'muted');
 const anchor = (phase, id) => `${phase}-${id}`;
-const headings = ['overview', 'dimensions', 'footprint', 'freshness', 'inventory', 'findings', 'conflicts', 'preservation', 'decisions', 'repairs', 'verification', 'methodology', 'recommendations'];
+const headings = ['overview', 'dimensions', 'footprint', 'freshness', 'inventory', 'findings', 'conflicts', 'preservation', 'decisions', 'repairs', 'verification', 'diagnostics', 'methodology', 'recommendations'];
 const section = (id, heading, body, intro = '') =>
   `<section id="${id}"><div class="section-heading"><div class="eyebrow">${String(headings.indexOf(id) + 1).padStart(2, '0')} / Diagnostics</div><h2>${heading}</h2>${intro ? plain(intro) : ''}</div>${body}</section>`;
 const panel = (body, variant = '') => `<div class="panel${variant ? ` ${variant}` : ''}">${body}</div>`;
@@ -59,7 +59,7 @@ function overallGauge(phase, result) {
   return `<div class="score-phase">${gauge(phase, result.overall, {
     blocked: result.critical.length || result.overall.blockers.length,
     criticalGap: result.missing.length > 0,
-  })}${plain(`Verified passes ${percentage(result.overall.verified)}`)}</div>`;
+  })}${plain(`Verified health ${percentage(result.overall.verified)}`)}</div>`;
 }
 
 function verification(phase, snapshot) {
@@ -88,6 +88,49 @@ function rubricBody(data, stats) {
       <div class="criterion-results${data.after ? ' is-paired' : ''}">${phases(data).map(([phase, p]) =>
         `<div class="criterion-result"><h5 class="eyebrow">${phaseName(phase)} assessment</h5>${outcome(phase, stats[phase].checks[c.id])}</div>`).join('')}</div>
     </article>`).join('')}</section>`).join('');
+}
+
+function diagnosticBody(data, stats) {
+  const headers = ['Criterion', 'Applicability', 'Base weight', 'Effective weight', 'Verification method', 'Execution status', 'Result', 'Evidence', 'Limitations'];
+  if (data.rubricVersion < 3) return panel(plain('Historical v2 assessment: capability discovery and execution records were not captured. The original score is unchanged.'));
+  return (stats.applicabilityChanges.length ? panel(field('Changed applicability', stats.applicabilityChanges.join(', '))
+    + field('After coverage on frozen baseline scope', percentage(stats.frozenAfter.coverage))
+    + plain('The comparable delta uses only shared evaluated criteria. Removed criteria stay unknown in the frozen baseline view.')) : '')
+    + phases(data).map(([phase, p]) => {
+      const { checks, overall } = stats[phase];
+      const { profile, registry, stack } = p.diagnostics;
+      const rows = new Map(registry.map(entry => [entry.id, entry]));
+      const outcomes = Object.values(checks);
+      const count = state => outcomes.filter(entry => entry.status === state).length;
+      const executed = method => registry.filter(entry => method.includes(entry.method)).length;
+      const unrun = outcomes.filter(entry => entry.reason === 'CHECK_NOT_EXECUTED').length;
+      const applicable = outcomes.length - count('NOT_APPLICABLE');
+      const registered = outcomes.filter(entry => entry.status !== 'NOT_APPLICABLE' && entry.evidence.length).length;
+      const metrics = [['Total criteria', outcomes.length], ['Applicable criteria', applicable], ['Automatically executed checks', executed(['static'])],
+        ['Semantic checks', executed(['semantic', 'independent-review'])], ['Behavioral checks', executed(['behavioral'])], ['Passed', count('PASS')],
+        ['Failed', count('FAIL')], ['Unknown', count('UNKNOWN')], ['Not applicable', count('NOT_APPLICABLE')],
+        ['Blocked by environment limits', outcomes.filter(entry => ['RUNTIME_UNAVAILABLE', 'TOOL_UNAVAILABLE', 'ACCESS_RESTRICTED',
+          'OUTSIDE_AUTHORIZED_SCOPE', 'BUDGET_UNAVAILABLE', 'BEHAVIORAL_TRIAL_REQUIRED', 'VERIFICATION_FAILED_TO_EXECUTE'].includes(entry.reason)).length],
+        ['Checks not executed', unrun], ['Evidence registration completeness', `${registered} of ${applicable} applicable criteria with linked records`],
+        ['Diagnostic execution completeness', unrun ? 'Incomplete: checks remain unexecuted' : 'No checks marked unexecuted'],
+        ['Verified health', percentage(overall.verified)]];
+      const evidence = entry => details(`${entry.id}: ${entry.check}`, field('Method', entry.method) + field('Artifact', entry.artifact)
+        + field('Result', entry.result) + `<p>Recorded: ${time(entry.verifiedAt)}</p>` + Object.entries(entry.observations).map(([k, v]) => field(k, v)).join('')
+        + plain(entry.limitations.join(' ') || 'No limitations recorded.'));
+      return panel(`<h3>${phaseName(phase)} diagnostics</h3><dl class="formula-grid">${metrics.map(([title, value]) => definition(title, value)).join('')}</dl>`
+        + field('Behavioral verification', `${p.behavior.status}: ${p.behavior.summary}`)
+        + `<h4>Project capabilities</h4>${field('Stack markers', stack.join(', ') || 'None recognized')}`
+        + `<dl class="formula-grid">${Object.entries(profile).map(([key, item]) => definition(key, `${item.state}: ${item.evidence}`)).join('')}</dl>`
+        + table(headers, rubric.criteria.map(c => {
+          const check = checks[c.id], excluded = check.status === 'NOT_APPLICABLE';
+          return row(headers, [escape(c.id), escape(excluded ? 'Not applicable' : 'Applicable'), escape(c.weight),
+            escape(excluded ? '0' : label(100 * c.weight / overall.applicable)), escape(`${c.strategy}: ${c.method}`),
+            escape(check.reason ?? (excluded ? 'Excluded' : 'Recorded')), status(check.status),
+            check.evidence.map(id => rows.has(id) ? evidence(rows.get(id)) : `<a href="#${anchor(phase, id)}">${escape(id)}</a>`).join('') || 'None',
+            escape(check.limitation)], {});
+        }).join(''), true)
+        + `<h4>Supporting checks</h4>${registry.filter(entry => !entry.criterionIds.length).map(evidence).join('')}`);
+    }).join('');
 }
 
 function inventoryTable(data, stats, skillsOnly) {
@@ -233,13 +276,14 @@ function userDecisions(decisions = []) {
   ], { id: `decision-${d.id}` })).join(''), true));
 }
 
-function healthHeadline({ before, after, commonWeight }) {
+function healthHeadline({ before, after, commonWeight, applicabilityChanges }) {
   const current = after ?? before;
   const health = current.overall.health;
   if (current.critical.length || current.overall.blockers.length) return 'Critical blockers remain.';
   if (health === null) return 'Observed health could not be assessed.';
   if (current.missing.length) return 'Critical evidence is incomplete.';
-  if (!after || commonWeight !== before.overall.evaluated || commonWeight !== after.overall.evaluated) {
+  if (current.incomplete) return 'Diagnostic execution is incomplete.';
+  if (!after || applicabilityChanges.length || commonWeight !== before.overall.evaluated || commonWeight !== after.overall.evaluated) {
     return `Observed health is ${label(health)} out of 100.`;
   }
   const baseline = label(before.overall.health);
@@ -299,7 +343,7 @@ export function render(data, generatedAt = new Date()) {
         <div class="dimension-readout"><span>${d.passed} passed / ${d.failed} failed / ${d.unknown} unknown weight</span><span>${percentage(d.coverage)} coverage</span></div></div>`;
     }).join('')}</div></article>`;
   }).join('')}`;
-  const nav = ['Overview', 'Health dimensions', 'Context footprint', 'Skill freshness', 'File inventory', 'Findings', 'Instruction conflicts', 'Instruction preservation', 'User decisions', 'Repair ledger', 'Verification', 'Methodology', 'Recommendations'];
+  const nav = ['Overview', 'Health dimensions', 'Context footprint', 'Skill freshness', 'File inventory', 'Findings', 'Instruction conflicts', 'Instruction preservation', 'User decisions', 'Repair ledger', 'Verification', 'Diagnostic execution', 'Methodology', 'Recommendations'];
   const navigation = `<nav class="section-nav" aria-label="Report sections"><span class="eyebrow">On this page</span><ul>${headings.map((id, index) =>
     `<li><a href="#${id}">${nav[index]}</a></li>`).join('')}</ul></nav>`;
   const footprint = phases(data).map(([phase, snapshot]) => `<div class="footprint-phase${phase === 'before' ? ' baseline-bar' : ''}">
@@ -357,11 +401,12 @@ export function render(data, generatedAt = new Date()) {
       field('Previous problem', c.problem) + field('Reason', c.reason) + field('Evidence', c.evidence) + field('Before / after', `${c.before} / ${c.after}`)
       + field('Verification', c.verification) + field('Rollback', c.rollback) + diffBlock(c.diff))).join('') || plain('No changes applied.'))),
     section('verification', 'Verification', phases(data).map(([phase, p]) => verification(phase, p)).join('')),
+    section('diagnostics', 'Diagnostic Execution and Evidence Coverage', diagnosticBody(data, stats)),
     section('methodology', 'Assessment methodology', panel('<h3>How scores are calculated</h3>' + plain(data.methodology)
       + `<dl class="formula-grid">${definition('Observed health', 'Passed weight ÷ evaluated weight')}
         ${definition('Evidence coverage', 'Evaluated weight ÷ applicable weight')}
         ${definition('Verified pass coverage', 'Passed weight ÷ applicable weight')}</dl>`
-      + plain(`Rubric v${rubric.version}. Do not compare historical scores from other rubric versions. Unknown checks are not passes. Comparisons use only the criteria evaluated in both snapshots, with applicability held fixed.`)
+      + plain(`Rubric v${data.rubricVersion}. Do not compare historical scores from other rubric versions. Unknown checks are not passes. Comparisons use only the criteria evaluated in both snapshots. Effective weights normalize applicable base weights to 100 points.`)
       + details('Complete weighted rubric and evidence', rubricBody(data, stats))
       + details('Evidence limitations', phases(data).map(([phase, p]) => field(phaseName(phase), p.limitations.join(' ') || 'None recorded.')).join(''))
       + `<p>References: <a href="https://agentskills.io/specification">Agent Skills</a> · <a href="https://arxiv.org/abs/2602.11988v3">Repository context evaluation</a> · <a href="https://arxiv.org/abs/2602.12670v4">SkillsBench</a> · <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Agent evaluations</a></p>`)),

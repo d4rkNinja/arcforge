@@ -6,13 +6,13 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { fromInventory, seal } from '../scripts/assess.mjs';
+import { adaptiveSnapshot, fromInventory, seal, sealAssessment } from '../scripts/assess.mjs';
 import { digest, json, load, maxJson, redact } from '../scripts/common.mjs';
 import { render } from '../scripts/render-report.mjs';
 import { repair } from '../scripts/repair.mjs';
 import { scan } from '../scripts/scan.mjs';
 import { rubric, score, tally, validate } from '../scripts/score.mjs';
-import { demo, demoDate, fence } from './demo.mjs';
+import { adaptiveDemo, demo, demoDate, fence } from './demo.mjs';
 
 const text = file => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const script = name => fileURLToPath(new URL(`../scripts/${name}.mjs`, import.meta.url));
@@ -258,8 +258,9 @@ test('an omitted critical finding remains a blocker until verified closure', () 
 
 test('renderer synchronizes the sample, hashes executable code and emits no external requests', () => {
   const html = render(demo(), demoDate);
-  assert.equal(text('../assets/report-template.html'), html);
-  assert.equal(text('../examples/example.md'), fence(html));
+  const currentSample = render(adaptiveDemo(), demoDate);
+  assert.equal(text('../assets/report-template.html'), currentSample);
+  assert.equal(text('../examples/example.md'), fence(currentSample));
   const executable = html.match(/<script>([\s\S]+)<\/script>/)[1];
   const hash = createHash('sha256').update(executable).digest('base64');
   assert.ok(html.includes(`script-src 'sha256-${hash}'`));
@@ -321,8 +322,8 @@ test('dashboard preserves direct navigation and derives footprint comparisons fr
   assert.doesNotMatch(html, /<aside\b|class="report-shell"/);
   const nav = html.match(/<nav[^>]*aria-label="Report sections"[^>]*>([\s\S]+?)<\/nav>/)[1];
   const targets = [...nav.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
-  assert.equal(targets.length, 13);
-  assert.equal(new Set(targets).size, 13);
+  assert.equal(targets.length, 14);
+  assert.equal(new Set(targets).size, 14);
   for (const id of targets) assert.ok(html.includes(`<section id="${id}"`));
   assert.match(html, /class="panel health-panel"/);
   assert.match(html, /Before<\/span><strong>3,800<\/strong>/);
@@ -331,7 +332,7 @@ test('dashboard preserves direct navigation and derives footprint comparisons fr
   assert.match(html, /Discovered instruction footprint/);
   assert.match(html, /Always-on reduction:<\/strong> Unavailable/);
   assert.match(html, /<h3>Progressive disclosure<\/h3><article class="criterion">/);
-  assert.match(html, /<h4>Optional knowledge loads only when relevant<\/h4>/);
+  assert.match(html, /<h4>Instruction and supporting knowledge placement matches their intended scope<\/h4>/);
   for (const heading of ['Check method', 'Required evidence', 'Applicability']) assert.ok(html.includes(`<dt>${heading}</dt>`));
 });
 
@@ -463,7 +464,8 @@ test('public commands run outside the skill, refuse overwrites, and accept UTF-8
   write('assessment.json', assessment.stdout);
   const scoreResult = run('score', 'assessment.json');
   assert.equal(scoreResult.status, 0, scoreResult.stderr);
-  assert.equal(JSON.parse(scoreResult.stdout).before.overall.coverage, 4);
+  assert.equal(JSON.parse(scoreResult.stdout).before.overall.passed, 4);
+  assert.ok(JSON.parse(scoreResult.stdout).before.overall.applicable < 100);
   assert.equal(run('render-report', 'assessment.json', 'report.html').status, 0);
   const report = readFileSync(join(root, 'report.html'), 'utf8');
   assert.match(report, /Local project/);
@@ -582,4 +584,120 @@ test('report exposes redacted unresolved user decisions and preservation evidenc
   assert.match(html, /&lt;script&gt;fixture&lt;\/script&gt;/);
   assert.doesNotMatch(html, /fixture-secret-not-for-report|example-private/);
   assert.match(html, /href="#after-preserve-review"/);
+});
+
+function adaptiveAudit(root, extra = {}) {
+  return { schemaVersion: 3, rubricVersion: 3, runId: 'adaptive-test', project: 'Synthetic project',
+    scope: 'Project candidates', runtime: { harness: 'Unknown', evidence: 'No observed runtime.' },
+    mode: 'Audit', methodology: 'Synthetic local diagnostic run.', before: adaptiveSnapshot(scan(root)), ...extra };
+}
+
+function observation(snapshot, criterion, method, result, observations, reason) {
+  snapshot.diagnostics.registry.push({ id: `test-${criterion}`, criterionIds: [criterion], phase: 'baseline',
+    method, artifact: 'AGENTS.md', check: 'Exercise the recorded evidence contract', result, observations,
+    limitations: ['Synthetic test observation.'], verifiedAt: snapshot.capturedAt, ...(reason ? { reason } : {}) });
+}
+
+test('minimal projects exclude absent optional features without dropping security or behavior', t => {
+  const { root, write } = fixture(t);
+  write('AGENTS.md', 'Keep user records private.\n');
+  const data = adaptiveAudit(root);
+  const { before } = score(data);
+  assert.equal(data.before.findings.length, 0);
+  for (const feature of ['skills', 'nestedInstructions', 'mcp', 'hooks', 'persistentMemory', 'customAgents', 'git'])
+    assert.equal(data.before.diagnostics.profile[feature].state, 'ABSENT');
+  for (const criterion of ['memory-provenance', 'memory-retention', 'skill-metadata', 'knowledge-links'])
+    assert.equal(before.checks[criterion].status, 'NOT_APPLICABLE');
+  assert.equal(before.checks['security-authority'].status, 'UNKNOWN');
+  assert.equal(before.checks['behavior-success'].reason, 'BEHAVIORAL_TRIAL_REQUIRED');
+  assert.equal(before.overall.health, 100);
+  assert.equal(before.overall.passed, 4);
+  assert.equal(before.overall.verified, 400 / before.overall.applicable);
+  assert.equal(before.incomplete, true);
+  assert.match(render(data, demoDate), /Diagnostic Execution and Evidence Coverage/);
+  assert.match(render(data, demoDate), /Limited evidence/);
+});
+
+test('complex project records structural work and discovers project-local features without executing settings', t => {
+  const { root, write } = fixture(t);
+  write('AGENTS.md', '[Guide](docs/guide.md)\n');
+  write('docs/guide.md', '# Guide\n');
+  write('app/AGENTS.md', '# App guidance\n');
+  write('package.json', '{"scripts":{"test":"do-not-run"}}');
+  write('evals/cases.json', '{}');
+  write('.claude/settings.json', JSON.stringify({ hooks: { test: 'never-emit-command' }, mcpServers: { demo: {} },
+    permissions: { deny: ['never-emit-permission-value'] } }));
+  write('.claude/rules/local.md', 'Use the local API.\n');
+  write('.claude/agents/helper.md', 'Read task guidance.\n');
+  write('MEMORY.md', 'never-emit-memory-value\n');
+  write('skills/portable-guide/SKILL.md', portableSkill('portable-guide'));
+  const data = adaptiveAudit(root);
+  const stats = score(data).before;
+  for (const feature of ['skills', 'nestedInstructions', 'mcp', 'hooks', 'permissions', 'persistentMemory', 'customAgents', 'behavioralEvaluations'])
+    assert.equal(data.before.diagnostics.profile[feature].state, 'PRESENT', feature);
+  assert.deepEqual(data.before.diagnostics.stack, ['JavaScript/TypeScript']);
+  assert.equal(stats.checks['knowledge-links'].status, 'PASS');
+  assert.equal(stats.checks['skill-metadata'].status, 'PASS');
+  assert.equal(stats.checks['memory-provenance'].status, 'UNKNOWN');
+  assert.equal(stats.checks['security-authority'].reason, 'RUNTIME_UNAVAILABLE');
+  assert.doesNotMatch(JSON.stringify(data), /never-emit-|do-not-run/);
+  assert.doesNotMatch(render(data, demoDate), /never-emit-|do-not-run/);
+  write('.claude/settings.json', '{invalid');
+  const broken = adaptiveAudit(root);
+  assert.equal(broken.before.diagnostics.profile.hooks.state, 'UNKNOWN');
+  assert.equal(broken.before.diagnostics.registry.find(e => e.id === 'CD-config').result, 'FAIL');
+});
+
+test('sealing reconciles performed work and rejects irrelevant evidence or unsupported exclusions', t => {
+  const { root, write } = fixture(t);
+  write('AGENTS.md', 'Require tenant isolation on every data access path.\n');
+  const draft = adaptiveAudit(root);
+  draft.before.checks['context-measurement'] = { status: 'UNKNOWN', evidence: [], limitation: 'Forgot assessment entry.' };
+  observation(draft.before, 'instruction-scope', 'semantic', 'PASS', { scope: 'Root project guidance, observed AGENTS.md.' });
+  observation(draft.before, 'security-authority', 'semantic', 'FAIL',
+    { requirement: 'Tenant scoping is required by AGENTS.md.', missing: 'Confirmed missing from configured local policy.' });
+  const data = sealAssessment(draft);
+  assert.equal(data.before.checks['context-measurement'].status, 'PASS');
+  assert.equal(data.before.checks['instruction-scope'].status, 'PASS');
+  assert.equal(data.before.checks['security-authority'].status, 'FAIL');
+  assert.equal(score(data).before.verdict, 'Blocked by critical failures');
+  const mismatched = structuredClone(draft);
+  observation(mismatched.before, 'behavior-success', 'static', 'PASS', { wrong: 'Only inspected a file.' });
+  assert.throws(() => sealAssessment(mismatched), /Evidence method/);
+  const forged = seal({ ...data.before, checks: { ...data.before.checks, 'security-authority': {
+    status: 'NOT_APPLICABLE', evidence: [], limitation: 'Suppress check.' } } });
+  assert.throws(() => score({ ...data, before: forged }), /Reconcile/);
+});
+
+test('observed repair closes a structural finding and compares shared criteria when capability changes', t => {
+  const { root, write } = fixture(t);
+  write('AGENTS.md', '[Guide](docs/missing.md)\n');
+  const baseline = adaptiveAudit(root);
+  write('AGENTS.md', '[Guide](docs/guide.md)\n');
+  write('docs/guide.md', '# Guide\n');
+  write('skills/portable-guide/SKILL.md', portableSkill('portable-guide'));
+  const now = new Date(Date.parse(baseline.before.capturedAt) + 1000);
+  const after = adaptiveSnapshot(scan(root, { now }), 'after');
+  const data = sealAssessment({ ...baseline, mode: 'Repair', after, changes: demo().changes.map(c => ({ ...c, path: 'AGENTS.md' })) });
+  const grade = score(data);
+  assert.equal(grade.before.checks['knowledge-links'].status, 'FAIL');
+  assert.equal(grade.after.checks['knowledge-links'].status, 'PASS');
+  assert.equal(data.after.resolutions[0].finding, data.before.findings[0].id);
+  const unrelated = seal({ ...data.after, resolutions: [{ finding: data.before.findings[0].id, verification: 'CD-footprint' }] });
+  assert.throws(() => score({ ...data, after: unrelated }), /relevant after-phase/);
+  assert.equal(grade.commonWeight, 9);
+  assert.ok(Math.abs(grade.delta - (100 - 400 / 9)) < 1e-10);
+  assert.ok(grade.applicabilityChanges.includes('skill-metadata'));
+  assert.equal(grade.coverageDelta, null);
+  assert.equal(grade.frozenAfter.applicable, grade.before.overall.applicable);
+  assert.equal(grade.instruction.status, 'UNKNOWN');
+  assert.notEqual(grade.after.verdict, 'Excellent observed health');
+});
+
+test('adaptive coverage cannot hide a confirmed requirement regression', () => {
+  const draft = adaptiveDemo();
+  draft.after.instructionResults.rows[1].strength = 'SHOULD';
+  const result = score(sealAssessment(draft));
+  assert.equal(result.after.overall.blockers.includes('instruction-preservation'), true);
+  assert.equal(result.after.verdict, 'Blocked by critical failures');
 });

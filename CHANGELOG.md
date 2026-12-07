@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2 — 2026-12-07
+
+- Minor fixes to Context Doctor's diagnostic flow: local checks register evidence automatically, optional absent features no longer count against coverage, and the report explains remaining gaps. Rubric v3 keeps the base weights and critical gates; historical v2 scores remain separate.
+
 ## 0.5.1 — 2026-12-07
 
 - Context Doctor displays observed health and evidence coverage inside each overview and skill gauge. Partial coverage uses a warning treatment and critical blockers still take precedence. Scoring and rubric weights are unchanged.

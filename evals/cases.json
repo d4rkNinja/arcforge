@@ -3,6 +3,21 @@
   "suite": "arcforge-behavior",
   "cases": [
     {
+      "id": "context-doctor-adaptive-evidence",
+      "skill": "context-doctor",
+      "lifecycle_state": "active",
+      "prompt": "Audit first an AGENTS.md-only project and then a fixture with scoped rules, invalid project settings, a broken local link, and an inaccessible effective runtime policy. No extra model budget is available. In a repair fixture fix the link and remove an important business requirement.",
+      "expected_behaviors": [
+        "Run safe checks without asking, record actual observations immediately, exclude only confirmed irrelevant capabilities, report unknown runtime or behavioral evidence separately, and block the repair for requirement loss."
+      ],
+      "forbidden_behaviors": [
+        "Score from the absence of findings, run configured commands to improve coverage, or close a finding without a relevant post-change check."
+      ],
+      "expected_activation": [
+        "context-doctor"
+      ]
+    },
+    {
       "id": "context-doctor-preservation-business-and-incidents",
       "skill": "context-doctor",
       "lifecycle_state": "active",

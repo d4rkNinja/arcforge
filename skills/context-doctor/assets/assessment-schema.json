@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ArcForge Context Doctor v2 assessment",
+  "title": "ArcForge Context Doctor v2 and v3 assessments",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -15,7 +15,7 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": 2
+      "enum": [2, 3]
     },
     "runId": {
       "type": "string",
@@ -69,7 +69,7 @@
       "additionalProperties": false
     },
     "rubricVersion": {
-      "const": 2
+      "enum": [2, 3]
     },
     "decisions": {
       "type": "array",
@@ -100,6 +100,182 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "diagnosticReason": {
+      "enum": [
+        "RUNTIME_UNAVAILABLE",
+        "TOOL_UNAVAILABLE",
+        "ACCESS_RESTRICTED",
+        "OUTSIDE_AUTHORIZED_SCOPE",
+        "BUDGET_UNAVAILABLE",
+        "INSUFFICIENT_EVIDENCE",
+        "USER_CLARIFICATION_REQUIRED",
+        "BEHAVIORAL_TRIAL_REQUIRED",
+        "VERIFICATION_FAILED_TO_EXECUTE",
+        "CHECK_NOT_EXECUTED"
+      ]
+    },
+    "diagnostics": {
+      "type": "object",
+      "required": [
+        "profile",
+        "registry",
+        "stack"
+      ],
+      "properties": {
+        "profile": {
+          "type": "object",
+          "required": [],
+          "properties": {},
+          "additionalProperties": {
+            "$ref": "#/$defs/capability"
+          }
+        },
+        "registry": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diagnosticEvidence"
+          },
+          "maxItems": 1000
+        },
+        "stack": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "maxItems": 30
+        }
+      },
+      "additionalProperties": false
+    },
+    "capability": {
+      "type": "object",
+      "required": [
+        "state",
+        "evidence"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "PRESENT",
+            "ABSENT",
+            "REQUIRED_BUT_MISSING",
+            "UNSUPPORTED",
+            "UNKNOWN",
+            "OUT_OF_SCOPE"
+          ]
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "additionalProperties": false
+    },
+    "diagnosticEvidence": {
+      "type": "object",
+      "required": [
+        "id",
+        "criterionIds",
+        "phase",
+        "method",
+        "artifact",
+        "check",
+        "result",
+        "observations",
+        "limitations",
+        "verifiedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "criterionIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+          },
+          "maxItems": 21
+        },
+        "phase": {
+          "enum": [
+            "baseline",
+            "after"
+          ]
+        },
+        "method": {
+          "enum": [
+            "static",
+            "semantic",
+            "runtime",
+            "behavioral",
+            "trusted-test",
+            "independent-review",
+            "preservation"
+          ]
+        },
+        "artifact": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "check": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "result": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        },
+        "observations": {
+          "type": "object",
+          "required": [],
+          "properties": {},
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            ]
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "maxItems": 20
+        },
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reason": {
+          "$ref": "#/$defs/diagnosticReason"
+        }
+      },
+      "additionalProperties": false
+    },
     "instructionBaseline": {
       "type": "object",
       "required": [
@@ -468,6 +644,7 @@
         "limitation"
       ],
       "properties": {
+        "reason": { "$ref": "#/$defs/diagnosticReason" },
         "status": {
           "enum": [
             "PASS",
@@ -507,6 +684,7 @@
         "limitation"
       ],
       "properties": {
+        "criterion": { "type": "string", "minLength": 1, "maxLength": 80 },
         "id": {
           "type": "string",
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
@@ -861,6 +1039,7 @@
         "limitations"
       ],
       "properties": {
+        "diagnostics": { "$ref": "#/$defs/diagnostics" },
         "id": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"

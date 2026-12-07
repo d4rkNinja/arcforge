@@ -1,6 +1,8 @@
 import { parseArgs } from 'node:util';
 import { cli, digest, json, load } from './common.mjs';
 import { rubric, snapshotId, validate } from './score.mjs';
+import { collect, reconcile, verificationRows } from './diagnostics.mjs';
+import { scan } from './scan.mjs';
 
 export function seal(phase) {
   return { ...phase, id: snapshotId(phase) };
@@ -53,20 +55,78 @@ export function fromInventory(inventory) {
     behavior: { status: 'UNKNOWN', summary: 'No live model trials were run.' }, limitations: inventory.limitations });
 }
 
+export function adaptiveSnapshot(inventory, phase = 'before') {
+  const snapshot = fromInventory(inventory);
+  const diagnostics = collect(inventory, rubric, phase);
+  const passed = new Set(diagnostics.registry.filter(row => row.result === 'PASS').map(row => row.id));
+  const findings = snapshot.findings.map(finding => ({ ...finding,
+    criterion: finding.title === 'Invalid skill metadata' ? 'skill-metadata' : 'knowledge-links' }));
+  const files = snapshot.files.map(file => {
+    const checks = { ...file.checks };
+    if (file.type === 'Skill' && file.validation.status === 'PASS' && passed.has('CD-skill')) {
+      checks['skill-metadata'] = { status: 'PASS', evidence: ['CD-skill'], limitation: 'Simple portable frontmatter and directory name; not observed activation.' };
+    }
+    if (passed.has('CD-links') && file.references?.some(ref => ref.status === 'Present') && !file.referencesTruncated
+      && file.references.every(ref => ['Present', 'External unverified'].includes(ref.status))) {
+      checks['knowledge-links'] = { status: 'PASS', evidence: ['CD-links'],
+        limitation: 'Supported local targets resolved for this artifact; external URLs not checked.' };
+    }
+    return Object.keys(checks).length ? { ...file, checks } : file;
+  });
+  return reconcileSnapshot({ ...snapshot, files, findings, diagnostics, verification: [] }, 'Audit');
+}
+
+export function reconcileSnapshot(snapshot, mode) {
+  const { diagnostics } = snapshot;
+  const records = verificationRows(diagnostics.registry);
+  const ids = new Set(records.map(row => row.id));
+  return seal({ ...snapshot, checks: reconcile(diagnostics, rubric, mode),
+    verification: [...snapshot.verification.filter(row => !ids.has(row.id)), ...records] });
+}
+
+export function sealAssessment(draft) {
+  const adaptive = draft.rubricVersion === 3;
+  const prepare = snapshot => adaptive ? reconcileSnapshot(snapshot, draft.mode) : seal(snapshot);
+  const before = prepare(draft.before);
+  let after = draft.after ? prepare(draft.after) : null;
+  if (adaptive && after) {
+    const currentIds = new Set(after.findings.map(f => f.id));
+    const resolutions = new Map((after.resolutions ?? []).map(row => [row.finding, row]));
+    const files = new Map(after.files.map(f => [f.path, f]));
+    const records = new Map(after.diagnostics.registry.map(row => [row.id, row]));
+    for (const f of before.findings) {
+      const check = f.kind === 'Structural' && { 'knowledge-links': 'CD-links', 'skill-metadata': 'CD-skill' }[f.criterion];
+      if (check && !currentIds.has(f.id) && files.get(f.path)?.sha256
+        && records.get(check)?.result === 'PASS') {
+        resolutions.set(f.id, { finding: f.id, verification: check });
+      }
+    }
+    after = seal({ ...after, resolutions: [...resolutions.values()] });
+  }
+  return validate({ ...draft, before, ...(after ? { after } : {}) });
+}
+
 if (import.meta.main) cli(() => {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     project: { type: 'string', default: 'Local project' }, run: { type: 'string', default: 'local-audit' }, seal: { type: 'boolean' },
     harness: { type: 'string', default: 'Unknown' }, 'runtime-evidence': { type: 'string', default: 'Not established.' },
+    root: { type: 'string' }, only: { type: 'string', multiple: true }, 'trusted-git': { type: 'boolean' },
+    phase: { type: 'string', default: 'before' },
   } });
-  if (positionals.length !== 1) throw new Error('Usage: node assess.mjs inventory.json [--project name] [--run id], or --seal draft.json');
-  const inventory = load(positionals[0]);
+  if (positionals.length > 1 || (values.root && positionals.length) || (values.seal && positionals.length !== 1)
+    || !['before', 'after'].includes(values.phase)) throw new Error('Usage: node assess.mjs [inventory.json | --root path] [--phase before|after], or --seal draft.json');
   if (values.seal) {
-    const draft = { ...inventory, before: seal(inventory.before), ...(inventory.after ? { after: seal(inventory.after) } : {}) };
-    console.log(json(validate(draft)).trimEnd());
+    console.log(json(sealAssessment(load(positionals[0]))).trimEnd());
     return;
   }
-  console.log(json(validate({ schemaVersion: 2, rubricVersion: rubric.version, runId: values.run, project: values.project,
+  const inventory = positionals.length ? load(positionals[0]) : scan(values.root ?? '.', { only: values.only, includeGit: values['trusted-git'] });
+  const snapshot = adaptiveSnapshot(inventory, values.phase);
+  if (values.phase === 'after') {
+    console.log(json(snapshot).trimEnd());
+    return;
+  }
+  console.log(json(validate({ schemaVersion: 3, rubricVersion: rubric.version, runId: values.run, project: values.project,
     scope: inventory.scope, mode: 'Audit', runtime: { harness: values.harness, evidence: values['runtime-evidence'] },
-    methodology: 'Static candidate inventory and inline reference probe; not a semantic or runtime audit.',
-    before: fromInventory(inventory) })).trimEnd());
+    methodology: 'Capability-aware local checks and registered observations; semantic and runtime conclusions require their own evidence.',
+    before: snapshot })).trimEnd());
 });

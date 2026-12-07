@@ -137,13 +137,31 @@ function references(root, path, content) {
       result.push(ref);
     }
   }
-  return { entries: result, truncated: false };
+  return { entries: result, truncated: /(?:\[[^\]\n]+\]\s*\[|^\s*\[[^\]\n]+\]:|<a\b|@(?:\.{1,2}\/|[^\s]+\.(?:md|mdc)\b)|\]\([^)\n]*\s+[^)\n]*\))/imu.test(content) };
+}
+
+function inspectConfiguration(root, path) {
+  if (!path.endsWith('.json')) return { status: 'UNKNOWN', features: [] };
+  let bytes;
+  try { ({ bytes } = boundedRead(root, path)); } catch { return { status: 'UNKNOWN', features: [] }; }
+  try {
+    const config = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    if (!config || typeof config !== 'object' || Array.isArray(config)) return { status: 'FAIL', features: [] };
+    const features = [];
+    for (const [feature, keys] of Object.entries({ mcp: ['mcpServers', 'mcp'], hooks: ['hooks'],
+      permissions: ['permissions', 'approvalPolicy', 'sandboxMode', 'permission'] })) {
+      if (keys.some(key => Object.hasOwn(config, key) && config[key] !== null
+        && (typeof config[key] !== 'object' || Object.keys(config[key]).length))) features.push(feature);
+    }
+    return { status: 'PASS', features };
+  } catch { return { status: 'FAIL', features: [] }; }
 }
 
 export function scan(rootPath, { only = [], includeGit = false, maxEntries = 100000, now = new Date() } = {}) {
   const root = auditRoot(rootPath);
   const git = includeGit ? trustedGit(root) : null;
   const files = [], groups = new Map();
+  const configurationChecks = [], markers = new Set();
   const skipped = { linked: 0, unreadable: 0, unsafePath: 0, traversalLimit: false };
   const selected = [...new Set(only)].filter(path => !isArcForgePath(path)).sort();
   let visited = 0, historyBudget = 100;
@@ -168,7 +186,10 @@ export function scan(rootPath, { only = [], includeGit = false, maxEntries = 100
         item.firstObservedAddition = date(additions.at(-1)?.[1]);
         item.history = git.shallow === 'false' ? 'Observed; rename/copy ancestry may be incomplete' : 'Shallow or unverified history';
       }
-      if (!canInspect(item)) item.validation = { status: 'UNKNOWN', reason: 'Metadata only; content not read.' };
+      if (!canInspect(item)) {
+        if (item.type === 'Configuration') configurationChecks.push({ path, ...inspectConfiguration(root, path) });
+        item.validation = { status: 'UNKNOWN', reason: 'No semantic or effective runtime validation.' };
+      }
       else {
         const { bytes } = boundedRead(root, path);
         const content = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
@@ -201,12 +222,21 @@ export function scan(rootPath, { only = [], includeGit = false, maxEntries = 100
     try { entries = readdirSync(parent ? scoped(root, parent) : root, { withFileTypes: true }); }
     catch { skipped.unreadable++; return; }
     for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
+      if (!parent && entry.name === '.git' && !entry.isSymbolicLink()) markers.add('git');
       if (excludedName(entry.name)) continue;
       const path = parent ? `${parent}/${entry.name}` : entry.name;
       if (isArcForgePath(path)) continue;
       if (++visited > maxEntries) { skipped.traversalLimit = true; break; }
       if (!relativePath(path)) { skipped.unsafePath++; continue; }
       if (entry.isSymbolicLink()) { skipped.linked++; continue; }
+      if (entry.isFile()) {
+        if (/^(?:AGENTS|CLAUDE)\.md$/.test(entry.name)) markers.add('instruction');
+        if (/^(?:evals|evaluations)\/.*\.(?:json|ya?ml|py|mjs)$/i.test(path)) markers.add('behavioralEvaluations');
+        if (/^\.github\/workflows\/.*\.ya?ml$/i.test(path)) markers.add('workflows');
+        const stack = { 'package.json': 'JavaScript/TypeScript', 'pyproject.toml': 'Python', 'go.mod': 'Go', 'Cargo.toml': 'Rust',
+          'pom.xml': 'JVM', 'Gemfile': 'Ruby', 'composer.json': 'PHP' }[entry.name];
+        if (typeof stack === 'string') markers.add(stack);
+      }
       if (entry.isDirectory()) walk(path, depth + 1);
       else if (entry.isFile()) {
         const candidate = classify(path);
@@ -229,6 +259,7 @@ export function scan(rootPath, { only = [], includeGit = false, maxEntries = 100
   for (const item of files) if (item.estimatedTokens !== undefined) context[item.type] = (context[item.type] ?? 0) + item.estimatedTokens;
   return {
     schemaVersion: 1, capturedAt: now.toISOString(), git: git ? { shallow: git.shallow, historyLookupLimit: 100 } : null,
+    diagnostics: { configurationChecks, markers: [...markers].sort(), gitRequested: includeGit },
     scope: only.length ? 'Selected project files' : 'Project candidates', selected: selected.map(forOutput), skipped, files, duplicates,
     context: { method: 'Static estimate: ceil(UTF-8 bytes / 4) per file, inspected text only', byType: context,
       discovered: Object.values(context).reduce((sum, value) => sum + value, 0),

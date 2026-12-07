@@ -1,5 +1,7 @@
 import { writeFileSync } from 'node:fs';
-import { seal } from '../scripts/assess.mjs';
+import { seal, sealAssessment } from '../scripts/assess.mjs';
+import { collect } from '../scripts/diagnostics.mjs';
+import { rubric } from '../scripts/score.mjs';
 import { render } from '../scripts/render-report.mjs';
 
 export const demoDate = new Date('2026-12-07T14:20:00.000Z');
@@ -90,8 +92,26 @@ export function demo() {
 
 export const fence = html => `# ArcForge Context Doctor: complete HTML example\n\nThis generated example uses synthetic data. To render your own validated assessment, use the [report workflow](../references/report-generation.md). Do not edit this example directly.\n\n\`\`\`html\n${html.trimEnd()}\n\`\`\`\n`;
 
+export function adaptiveDemo() {
+  const result = { ...demo(), schemaVersion: 3, rubricVersion: 3 };
+  for (const phase of ['before', 'after']) {
+    const snapshot = result[phase];
+    const finding = snapshot.findings.find(f => f.id === 'F-broken-link');
+    if (finding) finding.criterion = 'knowledge-links';
+    if (phase === 'after') snapshot.resolutions = [{ finding: 'F-broken-link', verification: 'CD-links' }];
+    snapshot.files = snapshot.files.map(file => ({ ...file, sha256: '0'.repeat(64) }));
+    const files = snapshot.files.map(file => ({ ...file,
+      validation: { status: 'PASS' }, ...(file.type === 'Skill' ? { references: [
+        { status: phase === 'before' ? 'Missing target' : 'Present', line: 17 },
+      ] } : {}) }));
+    snapshot.diagnostics = collect({ ...snapshot, files, scope: 'Project candidates', skipped: {},
+      diagnostics: { markers: ['JavaScript/TypeScript', 'git'], configurationChecks: [] } }, rubric, phase);
+  }
+  return sealAssessment(result);
+}
+
 if (import.meta.main) {
-  const html = render(demo(), demoDate);
+  const html = render(adaptiveDemo(), demoDate);
   if (process.argv[2] === '--write') {
     writeFileSync(new URL('../assets/report-template.html', import.meta.url), html);
     writeFileSync(new URL('../examples/example.md', import.meta.url), fence(html));
