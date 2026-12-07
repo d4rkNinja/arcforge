@@ -42,11 +42,24 @@ function bar(values, max, kind = '') {
     `<i style="width:${max ? 100 * n / max : 0}%"></i>`).join('')}</div>`;
 }
 
-function gauge(phase, result) {
-  const { health, coverage, verified } = result.overall;
-  return `<div class="score-phase"><div class="gauge gauge-${phase}${health === null ? ' unavailable' : ''}" style="--score:${health ?? 0}%"><div class="gauge-inner"><strong>${health === null ? 'N/A' : label(health)}</strong><span class="eyebrow">${phaseName(phase)}</span></div></div>
-    ${plain(`Evidence coverage ${percentage(coverage)} · verified passes ${percentage(verified)}`)}
-    ${result.critical.length || result.overall.blockers.length ? '<p class="score-blocked">Critical blocker present</p>' : ''}</div>`;
+function gauge(phase, { health, coverage }, { blocked, criticalGap = false }) {
+  const limited = coverage !== null && coverage < 100;
+  const state = blocked ? 'blocked' : limited || criticalGap ? 'limited' : coverage === null ? 'unavailable' : 'covered';
+  // Never round partial coverage up to complete coverage in the label.
+  const coverageLabel = coverage === null ? 'N/A' : limited && coverage >= 99.95 ? '<100%' : `${label(coverage)}%`;
+  return `<div class="gauge gauge-${phase} ${state}" style="--coverage:${coverage ?? 0}%">
+    <div class="gauge-inner"><span class="gauge-phase">${phaseName(phase)}</span>
+    <span>Observed health</span><strong>${health === null ? 'N/A' : `${label(health)}<small>/100</small>`}</strong>
+    <span>Evidence coverage <b>${escape(coverageLabel)}</b></span>
+    ${limited ? '<span class="gauge-note">Limited evidence</span>' : coverage === null ? '<span class="gauge-note">No applicable checks</span>' : ''}
+    ${blocked ? '<span class="gauge-blocker">Critical blocker</span>' : criticalGap && !limited ? '<span class="gauge-note">Critical evidence gap</span>' : ''}</div></div>`;
+}
+
+function overallGauge(phase, result) {
+  return `<div class="score-phase">${gauge(phase, result.overall, {
+    blocked: result.critical.length || result.overall.blockers.length,
+    criticalGap: result.missing.length > 0,
+  })}${plain(`Verified passes ${percentage(result.overall.verified)}`)}</div>`;
 }
 
 function verification(phase, snapshot) {
@@ -80,6 +93,7 @@ function rubricBody(data, stats) {
 function inventoryTable(data, stats, skillsOnly) {
   const headers = ['Skill', 'Last modified', 'Age (days)', 'Last validated', 'Freshness', 'Health', 'Action'];
   const byPath = new Map();
+  const pending = new Set(stats.pendingFindings);
   const criticalByPhase = {};
   for (const [phase, snapshot] of phases(data)) {
     const byFile = new Map();
@@ -108,7 +122,16 @@ function inventoryTable(data, stats, skillsOnly) {
     const health = data.after
       ? field('Before', artifactHealth(stats.before.artifacts[path])) + field('After', artifactHealth(stats.after.artifacts[path]))
       : escape(artifactHealth(view));
-    const healthCell = health + (view.blockers.length || critical.length ? tag('Critical finding', 'fail') : '');
+    const skillGauges = () => `<div class="skill-gauges">${['before', 'after'].filter(key => pair[key]).map(key => {
+      const result = stats[key].artifacts[path];
+      return gauge(key, result, {
+        blocked: result.blockers.length || criticalByPhase[key].has(path)
+          || (key === 'after' && criticalByPhase.before.get(path)?.some(f => pending.has(f.id))),
+        criticalGap: result.missingCritical.length > 0,
+      });
+    }).join('')}</div>`;
+    const healthCell = current.type === 'Skill' ? skillGauges()
+      : health + (view.blockers.length || critical.length ? tag('Critical finding', 'fail') : '');
     if (skillsOnly) return row(headers, [pathLabel + phaseNote, time(current.lastCommittedModification ?? current.modified), escape(label(current.daysSinceModification)),
       time(current.lastValidated), escape(current.freshness) + (current.freshnessEvidence ? plain(current.freshnessEvidence) : ''), healthCell, escape(current.action)], { kind: current.freshness });
     const detail = `<div class="artifact-facts">${artifactFacts('Scope and activation', definition('Scope', current.scope) +
@@ -293,8 +316,8 @@ export function render(data, generatedAt = new Date()) {
     ${data.demo ? '<p class="notice">Demonstration report. All project, measurement and evaluation data are synthetic.</p>' : ''}</div>`,
     navigation,
     section('overview', 'Environment at a glance', `<div class="two-column">${panel(`<h3>Observed health</h3>
-      ${plain('Weighted pass rate · Not a readiness guarantee')}<div class="score-comparison${data.after ? ' is-comparison' : ''}">
-      ${phases(data).map(([phase]) => gauge(phase, stats[phase])).join('')}</div>
+      ${plain('Ring shows evidence coverage. Observed health is the pass rate for evaluated checks.')}<div class="score-comparison${data.after ? ' is-comparison' : ''}">
+      ${phases(data).map(([phase]) => overallGauge(phase, stats[phase])).join('')}</div>
       <div class="health-summary">${data.after ? `<div><strong class="headline-number">${deltaLabel(stats.delta)}</strong>
         <span class="eyebrow">Comparable score change</span></div><div>${plain(`${stats.commonWeight} common criterion weight`)}
         ${plain(`Evidence coverage change: ${deltaLabel(stats.coverageDelta)}`)}</div>` : plain('No observed after snapshot.')}</div>${verdict}`, 'health-panel')}

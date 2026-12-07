@@ -34,7 +34,8 @@ function snapshot(after) {
   return seal({
     capturedAt: timestamp,
     files: [artifact('AGENTS.md', 'Instruction', instructionTokens), {
-      ...artifact(filePath, 'Skill', skillTokens), checks: { 'knowledge-links': checksForFile },
+      ...artifact(filePath, 'Skill', skillTokens), checks: { 'knowledge-links': checksForFile,
+        'skill-activation': { status: 'UNKNOWN', evidence: [], limitation: 'No runtime activation trial.' } },
       freshness: after ? 'Review recommended' : 'Unverified freshness', lastValidated: after ? timestamp : null,
     }, ...(after ? [artifact('skills/release-notes/references/guidance.md', 'Reference', guideTokens)] : [])],
     context: { method: 'Synthetic static token estimate', byType: { Instruction: instructionTokens, Skill: skillTokens, ...(after ? { Reference: guideTokens } : {}) },

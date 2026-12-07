@@ -265,8 +265,8 @@ test('renderer synchronizes the sample, hashes executable code and emits no exte
   assert.ok(html.includes(`script-src 'sha256-${hash}'`));
   assert.match(html, /connect-src 'none'/);
   assert.doesNotMatch(html, /<(?:img|iframe|link|source|audio|video|object|embed)\b|(?:fetch|XMLHttpRequest)\s*\(|@import|url\(/i);
-  assert.match(html, /<strong>100<\/strong>/);
-  assert.match(html, /<strong>61\.5<\/strong>/);
+  assert.match(html, /<strong>100<small>\/100<\/small><\/strong>/);
+  assert.match(html, /<strong>61\.5<small>\/100<\/small><\/strong>/);
   assert.match(html, /38\.5 pp/);
   assert.match(html, /5 failed \/ 5 unknown weight/);
   assert.match(html, /1 verified resolved/);
@@ -345,7 +345,7 @@ test('renderer escapes untrusted markup, redacts common secrets, and handles aud
   assert.match(html, /\[REDACTED\]/);
   assert.match(html, /No observed after snapshot/);
   assert.match(html, /No entries recorded/);
-  assert.equal((html.match(/class="gauge gauge-(?:before|after)(?: unavailable)?"/g) ?? []).length, 1);
+  assert.equal((html.match(/class="gauge gauge-(?:before|after) [a-z]+"/g) ?? []).length, 1);
   assert.equal(score(data).after, null);
 });
 
@@ -359,6 +359,54 @@ test('inventory gives artifacts labeled summaries and expandable details outside
     assert.ok(inventory.includes(`<h4>${heading}</h4>`), heading);
   }
   assert.match(inventory, /<dt>Filesystem modification<\/dt><dd><time datetime="[^"]+">[^<]+ UTC \(\+00:00\)<\/time><\/dd>/);
+});
+
+function gauges(html, sectionId) {
+  const section = html.split(`<section id="${sectionId}">`)[1].split('</section>')[0];
+  return [...section.matchAll(/<div class="gauge gauge-(before|after) ([a-z]+)"[^>]*>[\s\S]*?<div class="gauge-inner">([\s\S]*?)<\/div><\/div>/g)];
+}
+
+test('overview and skill gauges keep the observed score, coverage and warning inside the ring', () => {
+  const html = render(demo(), demoDate);
+  for (const [section, coverage, before] of [['overview', 13, 61.5], ['freshness', 45.5, 0], ['inventory', 45.5, 0]]) {
+    const pair = gauges(html, section);
+    assert.equal(pair.length, 2, section);
+    for (const [index, [markup, phase, tone, inner]] of pair.entries()) {
+      assert.equal(phase, index === 0 ? 'before' : 'after');
+      assert.equal(tone, 'limited');
+      assert.ok(markup.includes('--coverage:'));
+      assert.ok(inner.includes(`<strong>${index === 0 ? before : 100}<small>/100</small></strong>`));
+      assert.ok(inner.includes(`Evidence coverage <b>${coverage}%</b>`));
+      assert.ok(inner.includes('Limited evidence'));
+    }
+  }
+});
+
+test('gauge distinguishes full, zero and unavailable coverage and preserves blocker overrides', () => {
+  const data = demo();
+  const before = seal({ ...data.before, findings: data.before.findings.map(f =>
+    f.id === 'F-broken-link' ? { ...f, severity: 'Critical' } : f) });
+  const after = seal({ ...data.after, resolutions: [] });
+  const blocked = render({ ...data, before, after }, demoDate);
+  for (const section of ['overview', 'freshness', 'inventory']) {
+    const pair = gauges(blocked, section);
+    assert.ok(pair.every(([, , tone, inner]) => tone === 'blocked'
+      && inner.includes('Critical blocker') && inner.includes('Limited evidence')));
+  }
+  const baseline = cleanFixture(data);
+  const file = baseline.before.files.find(f => f.type === 'Skill');
+  for (const [checks, color, evidence, note] of [
+    [{ 'knowledge-links': file.checks['knowledge-links'] }, 'covered', '100%', ''],
+    [{ 'skill-activation': file.checks['skill-activation'] }, 'limited', '0%', 'Limited evidence'],
+    [{}, 'unavailable', 'N/A', 'No applicable checks'],
+  ]) {
+    const filePhase = seal({ ...baseline.before, files: baseline.before.files.map(f => f === file ? { ...f, checks } : f) });
+    const [[, , tone, inner]] = gauges(render({ ...baseline, before: filePhase }, demoDate), 'freshness');
+    assert.equal(tone, color);
+    assert.ok(inner.includes(`Evidence coverage <b>${evidence}</b>`));
+    assert.equal(inner.includes('Limited evidence'), color === 'limited');
+    if (note) assert.ok(inner.includes(note));
+  }
 });
 
 test('verification separates readable snapshot metadata, behavior, and linked checks', () => {

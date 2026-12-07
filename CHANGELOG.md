@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 — 2026-12-07
+
+- Context Doctor displays observed health and evidence coverage inside each overview and skill gauge. Partial coverage uses a warning treatment and critical blockers still take precedence. Scoring and rubric weights are unchanged.
+
 ## 0.5.0 — 2026-12-07
 
 - Seven standalone engineering and diagnostics skills, including Context Doctor with evidence-backed audits, guarded repairs, and detailed offline reports.
