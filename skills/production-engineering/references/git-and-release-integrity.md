@@ -31,3 +31,7 @@ Treat a published version as immutable. Resolve wrong contents through a governe
 
 Paper 147, subsections 7.1–7.16 and 7.19–7.20, normative requirements, and verification establish object/ref identity, compare-and-swap, candidate freshness, hosted authority, supply-chain isolation and recovery. Papers 106–107, delivery lifecycle and evidence, establish same-artifact promotion, deployment gates and executed rollback. Recheck installed Git and hosted policies when choosing a command, atomic operation, merge queue, signing rule or credential behavior. Locate the sources via the [knowledge map](knowledge-map.md).
 
+## Delivery measures
+
+Use authoritative production deployment and incident events. Define deployment frequency as deployments per window, lead time as commit-to-production elapsed time, change failure rate as failed production changes / evaluated production changes, and failed deployment recovery time as the elapsed time from the defined deployment failure to validated service recovery. Report populations, windows, metric definitions and missing events. [DORA](https://dora.dev/) informs measurement; do not claim performance classifications without comparable data.
+

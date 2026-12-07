@@ -82,3 +82,7 @@ narrative, not authority. Re-run the same eval after changing a compaction polic
 Assembly logic can be unit-tested deterministically. Model quality still requires
 evaluation with representative tasks; a passing budget test proves nothing about
 answer quality.
+
+## Context relevance evidence
+
+Separate essential always-on policy, scoped guidance, retrieval, tool descriptions, examples and references. Mandatory controls remain available whenever applicable. Relevance = relevant evaluated units / evaluated units; classification coverage = classified units / inspected units. Freeze and report the unit (such as chunks, requirements or token-weighted items), raw counts and uncertain classifications. Do not mix units or interpret context-window size as context quality. [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), [Claude 5 context engineering](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/) and the [Agent Skills specification](https://agentskills.io/specification) inform selective disclosure, not universal savings targets.

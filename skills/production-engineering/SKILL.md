@@ -42,6 +42,14 @@ Return the decision, change, diagnosis, or verification asked for. Name applicab
 
 For risky work, identify the exact subject of the evidence, rollback horizon and forward-repair obligation. For regional recovery, name declaration/authorization, execution/fencing, and independent business validation/traffic-restoration authority. Mark missing roles or test results as unknown.
 
+## Adaptive execution
+
+Infer whether the user wants explanation, design, implementation, diagnosis, review, verification, optimization, or migration. Match depth to scope, complexity, business impact, exposure, integrity and operational risk, reversibility, and available evidence. Discover actual config, startup, deployment, observability, resource limits, ownership and recovery requirements. A managed server may suffice; absence of orchestration does not excuse unsafe rollout or untested recovery.
+
+Before material changes, map existing obligations to candidate enforcement and verification. Preserve unresolved behavior and ask a focused question when a consequential choice cannot be resolved from evidence; continue independent safe work.
+
+For hands-on work and review, automatically run relevant safe checks after inspecting their commands, dependencies and side effects. Inspect results and record evidence as you go. Reconcile applicable checks before finishing; separate failed, unrun and genuinely inapplicable checks. Avoid untrusted execution and work beyond authorized scope. Explain or design without running unnecessary implementation tests. See [verification and evidence](references/operations-and-recovery.md#adaptive-verification).
+
 ## Stop Conditions
 
 Withhold the unsafe mutation, cutover, promotion, or readiness claim in the following conditions.

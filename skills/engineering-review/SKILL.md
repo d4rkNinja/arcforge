@@ -32,6 +32,14 @@ Lead with a recommendation and blocking findings, or say which decisive facts ar
 
 For a changeset verdict, state exact candidate identity, scope, freshness, proposed review action, and auditable score where decisive evidence supports it. For an architecture or release review, report the evaluated claims, required proof, and residual risk. A scalar alone cannot justify approval. An independent review recommendation does not submit an action or grant mutation authority.
 
+## Adaptive execution
+
+Infer whether the user wants explanation, design, implementation, diagnosis, review, verification, optimization, or migration. Match depth to scope, complexity, business impact, exposure, integrity and operational risk, reversibility, and available evidence. Freeze the candidate, material scope and applicable criteria. Review-only authority permits safe checks, not edits to the candidate. Exclude irrelevant mechanisms with reasons; verify decisive claims against current evidence.
+
+Before material changes, map existing obligations to candidate enforcement and verification. Preserve unresolved behavior and ask a focused question when a consequential choice cannot be resolved from evidence; continue independent safe work.
+
+For hands-on work and review, automatically run relevant safe checks after inspecting their commands, dependencies and side effects. Inspect results and record evidence as you go. Reconcile applicable checks before finishing; separate failed, unrun and genuinely inapplicable checks. Avoid untrusted execution and work beyond authorized scope. Explain or design without running unnecessary implementation tests. See [verification and evidence](references/testing-and-performance-evidence.md#adaptive-verification).
+
 ## Stop Conditions
 
 Withhold approval while a confirmed blocker or decisive evidence gap remains. Withhold scoring when candidate identification, comparison completeness, policy, or decisive evidence is unavailable or stale. A known blocker can justify rejecting the candidate even if other evidence is still missing. Stop at recommendations when the user requested review only. Do not approve an exception unless it comes from the applicable reviewed exception policy and authorized human or board.

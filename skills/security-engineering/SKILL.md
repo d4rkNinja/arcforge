@@ -39,6 +39,14 @@ Use the [security verification rubric](rubrics/security-verification.md) when a 
 
 Provide the decision, implementation, review findings, or verification the user requested. Identify affected actors, assets, trust boundaries, and enforcement owners. Connect material claims and security-relevant choices to paper sections and evidence. Label assumptions, observed results, residual risk, and pending checks. Include coexistence or rollback constraints if policy, credential, or data behavior changes across versions.
 
+## Adaptive execution
+
+Infer whether the user wants explanation, design, implementation, diagnosis, review, verification, optimization, or migration. Match depth to scope, complexity, business impact, exposure, integrity and operational risk, reversibility, and available evidence. Discover protected assets, actors, policy, credential lifecycle and effective enforcement. Assess controls by risk: single-tenancy removes tenant-specific cases, not resource authorization. Use defensive inspection and authorized local policy fixtures, not exploit reproduction.
+
+Before material changes, map existing obligations to candidate enforcement and verification. Preserve unresolved behavior and ask a focused question when a consequential choice cannot be resolved from evidence; continue independent safe work.
+
+For hands-on work and review, automatically run relevant safe checks after inspecting their commands, dependencies and side effects. Inspect results and record evidence as you go. Reconcile applicable checks before finishing; separate failed, unrun and genuinely inapplicable checks. Avoid untrusted execution and work beyond authorized scope. Explain or design without running unnecessary implementation tests. See [verification and evidence](references/application-security.md#adaptive-verification).
+
 ## Stop Conditions
 
 Withhold a security or readiness claim while delegated or tenant authority is ambiguous, a protected path accepts implicit trust or lacks resource authorization, sensitive data can escape its lifecycle, or a critical obligation has no enforcing control and validation path. Report the specific blocked boundary and evidence required to proceed.

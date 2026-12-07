@@ -22,3 +22,7 @@ Separate transport retry from durable correctness recovery. Specify who detects 
 Simulate slow dependency and saturation together. Check user-visible latency and success or pending states, resource and retry ceilings, no duplicate effect, and recovery or reconciliation lag. Test containment with shared infrastructure and stale health state. Capture actual loss and recovery time and name the operator who owns residual risks.
 
 **Research.** Canonical 055, 093, 097, 104, 076–078, and 139 connect degradation, failure experiments, isolation, flow control, and restore evidence. See the [knowledge map](knowledge-map.md). [Google SRE on cascading failures](https://sre.google/sre-book/addressing-cascading-failures/) supplies retry and overload patterns. Validate case-specific budgets and mechanisms under the deployed workload.
+
+## Availability calculations
+
+For an illustrative serial path where every component is required and failures are independent, multiply component availabilities. Model shared failure domains, redundancy and fallback explicitly instead of multiplying blindly. For a time-based SLO, allowed downtime = period × (1 − target fraction); a request-success SLO instead counts eligible requests. Document the workload and path, uncertainty and failure assumptions.

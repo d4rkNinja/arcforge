@@ -45,6 +45,14 @@ Answer at the depth needed for the decision. State the recommendation or finding
 
 Separate observed facts from estimates, assumptions, and planned checks. Specify units, workload and bottleneck for scale claims, and the recovery event, data-loss boundary, and observation for availability claims. Where evidence is missing, name the affected decision and the smallest check that can resolve it.
 
+## Adaptive execution
+
+Infer whether the user wants explanation, design, implementation, diagnosis, review, verification, optimization, or migration. Match depth to scope, complexity, business impact, exposure, integrity and operational risk, reversibility, and available evidence. Discover workload, existing boundaries, data owners, trust and failure domains before proposing topology. A modular monolith or the existing design may be sufficient; a missing owner is not optional.
+
+Before material changes, map existing obligations to candidate enforcement and verification. Preserve unresolved behavior and ask a focused question when a consequential choice cannot be resolved from evidence; continue independent safe work.
+
+For hands-on work and review, automatically run relevant safe checks after inspecting their commands, dependencies and side effects. Inspect results and record evidence as you go. Reconcile applicable checks before finishing; separate failed, unrun and genuinely inapplicable checks. Avoid untrusted execution and work beyond authorized scope. Explain or design without running unnecessary implementation tests. See [verification and evidence](references/architecture-evidence.md#adaptive-verification).
+
 ## Stop Conditions
 
 Withhold launch readiness when a critical invariant has no enforcement point, authority or isolation is ambiguous, work can grow without bound, compatibility or recovery is unspecified, or a critical claim lacks evidence. A score cannot offset a blocker. Continue conditional design work when the unresolved assumption can be isolated. Report unavailable evidence and seek independent review when the deliverable requires an approval.

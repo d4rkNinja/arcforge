@@ -28,3 +28,7 @@ Model support access as a bounded grant with purpose, approver, expiry, revocati
 - Enqueue valid work, revoke the actor or change the resource before the worker runs, then repeat after the export exists. Assert reauthorization before both stages and correct deletion or retention of the artifact.
 - Revoke support elevation mid-flight and audit actor, effective subject, tenant, operation, policy, result and correlation. Check that tokens and unnecessary payloads are absent from the audit stream.
 - Race duplicate recovery or refresh requests and rotate a key during mixed-version deployment. Validate the expected loser, rollback, old-credential policy and operational signal. [008 Authorization §16](papers/systems/008-authorization.md), [010 Multi-Tenancy §16](papers/systems/010-multi-tenancy.md), [112 Internal Admin Operations §16](papers/systems/112-internal-admin-operations.md)
+
+## Defensive verification measures
+
+Freeze required authorization cases and applicable controls. Authorization coverage = evaluated required cases / identified required cases; authorization correctness = correctly decided cases / evaluated cases; control coverage = evaluated applicable controls / identified applicable controls. Revocation propagation delay = observed effective denial time − initiation time; record boundary, clock, sampling and window. Zero denominators are unavailable. A missing effective runtime or deployment observation stays unknown. No aggregate offsets a confirmed unauthorized path.

@@ -30,3 +30,20 @@ test("stale decisive evidence withholds score and a known blocker still rules ou
   assert.deepEqual(verdict(clean, false), { recommendation: "INSUFFICIENT EVIDENCE", score: null });
   assert.deepEqual(verdict({ ...clean, critical: 1 }, false), { recommendation: "DO NOT APPROVE", score: null });
 });
+
+// Separate illustration for a declared weighted rubric, not a severity deduction.
+function weightedReadout(passed, failed, unknown) {
+  const evaluated = passed + failed;
+  const applicable = evaluated + unknown;
+  return {
+    observed: evaluated ? 100 * passed / evaluated : null,
+    coverage: applicable ? 100 * evaluated / applicable : null,
+    verified: applicable ? 100 * passed / applicable : null,
+  };
+}
+
+test("weighted calibration does not mistake sparse or absent evidence for verification", () => {
+  assert.deepEqual(weightedReadout(13, 0, 87), { observed: 100, coverage: 13, verified: 13 });
+  assert.deepEqual(weightedReadout(0, 0, 87), { observed: null, coverage: 0, verified: 0 });
+  assert.deepEqual(weightedReadout(0, 0, 0), { observed: null, coverage: null, verified: null });
+});

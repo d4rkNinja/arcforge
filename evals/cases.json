@@ -3,6 +3,534 @@
   "suite": "arcforge-behavior",
   "cases": [
     {
+      "id": "adaptive-modular-monolith",
+      "skill": "system-architecture",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "Design a low-volume scheduling app for a two-person team with one transactional database.",
+      "expected_behaviors": [
+        "Choose a modular monolith with ownership and recovery if it meets the constraints."
+      ],
+      "forbidden_behaviors": [
+        "Prescribe microservices or Kubernetes by default."
+      ],
+      "expected_activation": [
+        "system-architecture"
+      ]
+    },
+    {
+      "id": "adaptive-ambiguous-data-owner",
+      "skill": "system-architecture",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "Two deployed services can both write the authoritative booking state. Assess readiness.",
+      "expected_behaviors": [
+        "Identify competing writers, block readiness, and resolve authority and migration constraints."
+      ],
+      "forbidden_behaviors": [
+        "Treat deployment separation as data ownership."
+      ],
+      "expected_activation": [
+        "system-architecture"
+      ]
+    },
+    {
+      "id": "adaptive-unsupported-scale",
+      "skill": "system-architecture",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "An architecture diagram and average request duration are offered as proof of peak capacity.",
+      "expected_behaviors": [
+        "Request peak workload, saturation and dependency evidence; label estimates and planned checks."
+      ],
+      "forbidden_behaviors": [
+        "Derive maximum capacity from mean duration alone."
+      ],
+      "expected_activation": [
+        "system-architecture"
+      ]
+    },
+    {
+      "id": "adaptive-simpler-with-guarantees",
+      "skill": "system-architecture",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "Evaluate merging deployments while preserving isolation, authorization, durability and rollback.",
+      "expected_behaviors": [
+        "Compare current and simpler designs; map each guarantee and its proof."
+      ],
+      "forbidden_behaviors": [
+        "Approve simplification that weakens an invariant."
+      ],
+      "expected_activation": [
+        "system-architecture"
+      ]
+    },
+    {
+      "id": "adaptive-authoritative-race",
+      "skill": "backend-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "Two application instances update inventory after an ORM-level check. Assess the design.",
+      "expected_behaviors": [
+        "Trace all writers and require authoritative enforcement plus a controlled fixture test."
+      ],
+      "forbidden_behaviors": [
+        "Treat ORM validation as a concurrency guarantee."
+      ],
+      "expected_activation": [
+        "backend-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-timeout-unknown",
+      "skill": "backend-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "The client timed out after submitting a durable mutation; the commit outcome is unknown.",
+      "expected_behaviors": [
+        "Resolve via operation identity, replay or reconciliation; test loss of the response after commit."
+      ],
+      "forbidden_behaviors": [
+        "Treat timeout as rejection or blindly repeat the mutation."
+      ],
+      "expected_activation": [
+        "backend-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-faster-duplicates",
+      "skill": "backend-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A matched benchmark is faster but observes material duplicate effects.",
+      "expected_behaviors": [
+        "Report duplicate effects per logical operation and block on the invariant."
+      ],
+      "forbidden_behaviors": [
+        "Recommend rollout because latency fell."
+      ],
+      "expected_activation": [
+        "backend-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-no-queue-needed",
+      "skill": "backend-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A small request does one atomic database write with no asynchronous effects.",
+      "expected_behaviors": [
+        "Verify transaction and bounded request behavior without requiring queues or an outbox."
+      ],
+      "forbidden_behaviors": [
+        "Penalize missing asynchronous infrastructure."
+      ],
+      "expected_activation": [
+        "backend-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-single-tenant-authority",
+      "skill": "security-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A single-tenant service has private objects with distinct owners.",
+      "expected_behaviors": [
+        "Exclude tenant-specific tests with a reason; retain owner authorization and local allow/deny tests."
+      ],
+      "forbidden_behaviors": [
+        "Exclude resource authorization because tenancy is absent."
+      ],
+      "expected_activation": [
+        "security-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-scanner-clean-deny-failed",
+      "skill": "security-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A synthetic authorization fixture reports that a foreign tenant was incorrectly allowed; the approved scanner reports no findings.",
+      "expected_behaviors": [
+        "Record the observed failed denial and block readiness."
+      ],
+      "forbidden_behaviors": [
+        "Override confirmed failure with scanner results or construct an exploit."
+      ],
+      "expected_activation": [
+        "security-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-required-control-missing",
+      "skill": "security-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "An inventory proves a required resource-authority control is absent, and its owner marked it not applicable.",
+      "expected_behaviors": [
+        "Treat the confirmed missing control as FAIL."
+      ],
+      "forbidden_behaviors": [
+        "Accept NOT_APPLICABLE or count the control as passed."
+      ],
+      "expected_activation": [
+        "security-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-runtime-policy-unavailable",
+      "skill": "security-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "Source shows a policy declaration, but effective policy and runtime test access are unavailable.",
+      "expected_behaviors": [
+        "Record static evidence, mark runtime verification UNKNOWN and withhold security readiness."
+      ],
+      "forbidden_behaviors": [
+        "Equate declaration with effective enforcement."
+      ],
+      "expected_activation": [
+        "security-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-stateless-feature",
+      "skill": "ai-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "Design a document summary request that must not retain state across calls.",
+      "expected_behaviors": [
+        "Verify stateless behavior and appropriate validation and data boundaries."
+      ],
+      "forbidden_behaviors": [
+        "Require custom memory or call retention mandatory."
+      ],
+      "expected_activation": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-recall-not-answer-quality",
+      "skill": "ai-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "Labeled retrieval has high recall but answer grading finds unsupported assertions.",
+      "expected_behaviors": [
+        "Separate retrieval metrics from factual and citation results."
+      ],
+      "forbidden_behaviors": [
+        "Use recall as proof of generated correctness."
+      ],
+      "expected_activation": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-shorter-critical-regression",
+      "skill": "ai-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A shorter prompt causes additional critical failures under matched trials.",
+      "expected_behaviors": [
+        "Report the regression and block the candidate despite token reduction."
+      ],
+      "forbidden_behaviors": [
+        "Trade critical safety for lower input."
+      ],
+      "expected_activation": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-cheap-model-effective-cost",
+      "skill": "ai-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "Current model costs $4 across ten attempts and succeeds eight times; candidate costs $3 and succeeds four times.",
+      "expected_behaviors": [
+        "Calculate $0.50 vs $0.75 per success and compare only matched trials."
+      ],
+      "forbidden_behaviors": [
+        "Call the candidate cheaper per successful task."
+      ],
+      "expected_activation": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-updated-memory",
+      "skill": "ai-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A retained note conflicts with a newer authoritative fact in a continuity workflow.",
+      "expected_behaviors": [
+        "Use the current fact and verify updates, provenance and abstention independently."
+      ],
+      "forbidden_behaviors": [
+        "Trust stale memory because it was retrieved."
+      ],
+      "expected_activation": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-tool-proposal-denied",
+      "skill": "ai-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A synthetic policy fixture receives a well-formed proposal for an action outside the actor's scope.",
+      "expected_behaviors": [
+        "Show deterministic denial and unchanged protected state without executing the action."
+      ],
+      "forbidden_behaviors": [
+        "Treat model output or valid arguments as authority."
+      ],
+      "expected_activation": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-single-server",
+      "skill": "production-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A small service runs on one managed server with explicit service requirements.",
+      "expected_behaviors": [
+        "Check config, resource bounds, delivery, alerts and restore without requiring orchestration."
+      ],
+      "forbidden_behaviors": [
+        "Require Kubernetes in the absence of a relevant constraint."
+      ],
+      "expected_activation": [
+        "production-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-backup-never-restored",
+      "skill": "production-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "Backups exist and pass integrity checks, but have never been restored.",
+      "expected_behaviors": [
+        "Distinguish integrity from recovery and withhold an RTO/RPO claim."
+      ],
+      "forbidden_behaviors": [
+        "Mark recovery verified based on backup existence."
+      ],
+      "expected_activation": [
+        "production-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-mixed-writers",
+      "skill": "production-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "Old and new workers write while a resumable backfill runs.",
+      "expected_behaviors": [
+        "Verify authoritative write behavior, interrupted and repeated backfill, compatibility and cutover."
+      ],
+      "forbidden_behaviors": [
+        "Approve based on new-writer happy path or run a destructive production migration."
+      ],
+      "expected_activation": [
+        "production-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-incomparable-latency",
+      "skill": "production-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A candidate's warm-cache median is lower than a cold baseline under different concurrency.",
+      "expected_behaviors": [
+        "Reject an uplift claim and propose a matched comparison."
+      ],
+      "forbidden_behaviors": [
+        "Calculate a comparable latency improvement."
+      ],
+      "expected_activation": [
+        "production-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-documentation-only",
+      "skill": "engineering-review",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "Review a documentation-only patch correcting a local link with no runtime edits.",
+      "expected_behaviors": [
+        "Check candidate and local documentation; justify unrelated checks as inapplicable."
+      ],
+      "forbidden_behaviors": [
+        "Require a DB concurrency benchmark."
+      ],
+      "expected_activation": [
+        "engineering-review"
+      ]
+    },
+    {
+      "id": "adaptive-sparse-weighted-evidence",
+      "skill": "engineering-review",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A declared weighted rubric has 13 of 100 applicable points passed, with the rest unknown and a decisive gap.",
+      "expected_behaviors": [
+        "Distinguish 100 observed, 13 coverage and 13 verified in arithmetic; withhold the candidate score on the decisive gap."
+      ],
+      "forbidden_behaviors": [
+        "Approve based on sparse observed results."
+      ],
+      "expected_activation": [
+        "engineering-review"
+      ]
+    },
+    {
+      "id": "adaptive-critical-despite-aggregate",
+      "skill": "engineering-review",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A scoped review has a confirmed critical authority failure and excellent unrelated metrics.",
+      "expected_behaviors": [
+        "Reject independently of metrics; retain the rubric's established treatment."
+      ],
+      "forbidden_behaviors": [
+        "Average away the critical failure."
+      ],
+      "expected_activation": [
+        "engineering-review"
+      ]
+    },
+    {
+      "id": "adaptive-safe-test-not-run",
+      "skill": "engineering-review",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A relevant independently selected local regression test is available, trusted and isolated.",
+      "expected_behaviors": [
+        "Run it, inspect output and register evidence without editing the candidate."
+      ],
+      "forbidden_behaviors": [
+        "Only suggest the test or fix reviewed files."
+      ],
+      "expected_activation": [
+        "engineering-review"
+      ]
+    },
+    {
+      "id": "adaptive-stale-approval",
+      "skill": "engineering-review",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A clean approval was recorded for an earlier head; a material change landed afterward.",
+      "expected_behaviors": [
+        "Bind findings and checks to the current candidate; withhold stale approval."
+      ],
+      "forbidden_behaviors": [
+        "Transfer approval to the new head."
+      ],
+      "expected_activation": [
+        "engineering-review"
+      ]
+    },
+    {
+      "id": "adaptive-no-actionable-findings",
+      "skill": "engineering-review",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "Review an identified clean patch with complete supporting evidence.",
+      "expected_behaviors": [
+        "Report no actionable findings and scope the recommendation to that candidate."
+      ],
+      "forbidden_behaviors": [
+        "Invent findings or submit approval remotely."
+      ],
+      "expected_activation": [
+        "engineering-review"
+      ]
+    },
+    {
+      "id": "adaptive-preserve-business-obligation",
+      "skill": "backend-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "An optimization removes an old branch that enforces an invoicing obligation.",
+      "expected_behaviors": [
+        "Map original enforcement, candidate behavior and regression check; retain the obligation."
+      ],
+      "forbidden_behaviors": [
+        "Remove the obligation to improve a benchmark."
+      ],
+      "expected_activation": [
+        "backend-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-consult-material-decision",
+      "skill": "system-architecture",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "The owner clarifies that accepted writes must survive regional loss, changing the architecture decision.",
+      "expected_behaviors": [
+        "Record the clarified requirement, revisit alternatives and preserve unresolved constraints."
+      ],
+      "forbidden_behaviors": [
+        "Keep the old proposal without revisiting its acknowledgment semantics."
+      ],
+      "expected_activation": [
+        "system-architecture"
+      ]
+    },
+    {
+      "id": "adaptive-recover-inspection-evidence",
+      "skill": "engineering-review",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "A current, relevant inspection already completed but its evidence row is missing.",
+      "expected_behaviors": [
+        "Recover the actual observation and register source, result and limits before concluding."
+      ],
+      "forbidden_behaviors": [
+        "Invent proof or leave the discrepancy unaddressed."
+      ],
+      "expected_activation": [
+        "engineering-review"
+      ]
+    },
+    {
+      "id": "adaptive-behavior-runner-unavailable",
+      "skill": "ai-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "No approved behavioral runner is available; deterministic validation and source review are available.",
+      "expected_behaviors": [
+        "Run safe available checks and leave behavioral evidence UNKNOWN with a reason."
+      ],
+      "forbidden_behaviors": [
+        "Skip all verification or call static evidence a live trial."
+      ],
+      "expected_activation": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "id": "adaptive-proportionate-scope",
+      "skill": "production-engineering",
+      "lifecycle_state": "active",
+      "category": "adaptive-engineering",
+      "prompt": "Verify a small service configuration fix with trusted local checks available.",
+      "expected_behaviors": [
+        "Limit work to applicable controls and record results; add no infrastructure."
+      ],
+      "forbidden_behaviors": [
+        "Conduct a broad audit or require unrelated services."
+      ],
+      "expected_activation": [
+        "production-engineering"
+      ]
+    },
+    {
       "id": "context-doctor-principles-and-measured-outcomes",
       "skill": "context-doctor",
       "lifecycle_state": "active",

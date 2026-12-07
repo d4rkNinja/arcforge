@@ -4,6 +4,8 @@
 
 Criterion IDs are suite-wide. Structured rule IDs and criterion relationships must resolve against the canonical registry. Where a case declares canonical paper IDs, the generated coverage report links its relevant research. Validate case JSON against [schema/cases.schema.json](schema/cases.schema.json).
 
+The 33 `adaptive-` cases freeze expected and forbidden outcomes for the six engineering skills. Grade adaptive scope, requirement preservation, execution evidence, denial and critical blockers as appropriate. A registry/schema check establishes only that the case is defined; it is not a behavioral trial.
+
 Context Doctor cases cover scoped instruction conflicts, untrusted skills, dirty repairs, score evidence, regression and negative activation. For each case, instantiate the described synthetic fixture, preserve an untouched baseline, and grade actual files/reports in addition to dialogue. See the [Context Doctor protocol](../skills/context-doctor/references/behavioral-evaluations.md).
 
 ## Evaluation Protocol

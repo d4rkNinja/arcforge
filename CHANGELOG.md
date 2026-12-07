@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4 — 2026-12-07
+
+- Six engineering skills now adapt verification to the task, record traceable evidence, and distinguish required outcomes from optional mechanisms.
+- Added domain-specific measurement guidance and 33 behavioral pressure cases; retained the default review severity rubric.
+- Context Doctor, the canonical research and simple Skills CLI installation are unchanged. New cases do not imply live evaluation results.
+
 ## 0.5.3 — 2026-12-07
 
 - Context Doctor rubric v4 assesses ten dimensions with fixed weights and separates observed health, evidence coverage, verified health, and critical evidence gaps.

@@ -107,6 +107,22 @@ class OrderOutboxTest(unittest.TestCase):
         self.assertEqual([("tenant-a", 1)], self.rows(self.projection, "SELECT tenant, accepted FROM order_counts"))
         self.assertEqual([(1,)], self.rows(self.projection, "SELECT count(*) FROM inbox"))
 
+    def test_client_reply_loss_after_commit_replays_the_authoritative_result(self):
+        def submit_and_lose_reply():
+            self.create("client-retry")
+            raise TimeoutError("client reply lost after commit")
+
+        with self.assertRaises(TimeoutError):
+            submit_and_lose_reply()
+        persisted = self.rows(self.orders, "SELECT id FROM orders")
+        self.assertEqual(1, len(persisted))
+        replay = self.create("client-retry")
+        self.assertTrue(replay.accepted)
+        self.assertEqual(persisted, [(replay.order_id,)])
+        self.assertEqual(persisted, self.rows(self.orders, "SELECT id FROM orders"))
+        self.assertEqual(persisted, self.rows(self.orders, "SELECT order_id FROM outbox"))
+        self.assertEqual([(0,)], self.rows(self.orders, "SELECT available FROM inventory WHERE tenant='tenant-a'"))
+
     def test_all_attempts_consumed_leaves_operator_obligation(self):
         order = self.create("first")
 

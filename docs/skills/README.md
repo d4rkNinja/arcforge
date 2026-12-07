@@ -2,6 +2,8 @@
 
 Choose the skill that owns the decision. Open its research map when a specific mechanism or claim needs more depth.
 
+The six engineering skills adapt their checks to your task and existing system. They preserve applicable requirements, run safe authorized verification, and separate measured results from assumptions. No router, universal score, or new infrastructure is required. Context Doctor separately audits coding-agent environments.
+
 | Skill | Entrypoint | Research map |
 | --- | --- | --- |
 | System architecture | [Instructions](../../skills/system-architecture/SKILL.md) | [Research](../../skills/system-architecture/references/knowledge-map.md) |

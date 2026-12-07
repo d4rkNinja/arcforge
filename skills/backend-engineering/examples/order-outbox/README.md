@@ -1,6 +1,6 @@
 # Concurrent order acceptance with an outbox and inbox
 
-The order service accepts an order only if the owning database can reserve inventory and durably store the order and publication intent. The projected count may lag. The example injects two ambiguous delivery windows and tests the resulting persisted state.
+The order service accepts an order only if the owning database can reserve inventory and durably store the order and publication intent. The projected count may lag. The example injects ambiguous client and delivery outcomes and tests the resulting persisted state.
 
 Run from this directory with Python 3.10 or later and its standard-library SQLite module:
 
@@ -30,6 +30,7 @@ The [implementation](order_outbox.py) contains the three schemas and transaction
 | One key sent twice and across caller or tenant scopes | The logical duplicate converges on one result, changed request input conflicts, and a correctly scoped independent operation does not replay another caller’s result. |
 | Decline followed by new inventory | The original key replays the durable decline. A new operation identity can reserve replenished inventory. |
 | Exception before commit | No order, intent, or stored terminal result commits. Retrying can reserve the stock. |
+| Client reply lost after commit | Replaying the original key recovers the stored order ID; one order, one intent and one inventory decrement remain. The test wraps the local API, not an HTTP/network stack. |
 | Broker acceptance without a reply, then consumer failure before acknowledgment | Two deliveries have the same event identity. Redelivery converges on one inbox entry and the correct durable count. |
 | Publisher exhausts its attempt budget | Intent stays inspectable in quarantine and the relay no longer publishes it automatically. |
 | Saturated outbox | New work is rejected without stock mutation. An older acceptance can still be discovered through the original key. |

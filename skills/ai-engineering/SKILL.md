@@ -37,6 +37,14 @@ Use the [AI acceptance rubric](rubrics/ai-acceptance.md) for independent candida
 
 Return the requested decision, design, change, or evidence. State the baseline, task and risk, authority boundary, relevant limits, degraded behavior, and remaining checks. Identify the source research used. Cite observed tests separately from assumptions and planned evaluation. When applicable, make versioned dependencies, cutover, rollback, and unresolved remote-effects handling explicit.
 
+## Adaptive execution
+
+Infer whether the user wants explanation, design, implementation, diagnosis, review, verification, optimization, or migration. Match depth to scope, complexity, business impact, exposure, integrity and operational risk, reversibility, and available evidence. Own AI product behavior, not coding-agent harness configuration. Discover task, model, authority, context, data sources, tools and operating limits. Verify statelessness when intended; continuity does not require a custom memory mechanism.
+
+Before material changes, map existing obligations to candidate enforcement and verification. Preserve unresolved behavior and ask a focused question when a consequential choice cannot be resolved from evidence; continue independent safe work.
+
+For hands-on work and review, automatically run relevant safe checks after inspecting their commands, dependencies and side effects. Inspect results and record evidence as you go. Reconcile applicable checks before finishing; separate failed, unrun and genuinely inapplicable checks. Avoid untrusted execution and work beyond authorized scope. Explain or design without running unnecessary implementation tests. See [verification and evidence](references/serving-and-evaluation.md#adaptive-verification).
+
 ## Stop Conditions
 
 Withhold readiness when model output can grant authority, a tool can bypass the policy owner, a dangerous effect lacks approval or a recoverable state, untrusted data can cross tenant boundaries, execution is unbounded, or another critical invariant lacks evidence. Name the specific gap and a validation path. Model confidence and aggregate scores cannot waive blockers.

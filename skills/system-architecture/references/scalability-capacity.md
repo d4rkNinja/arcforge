@@ -21,3 +21,7 @@ For fan-out, calculate rate at each hop. With four pricing calls per checkout, 2
 Run representative arrival patterns without silently reducing pressure as latency rises. Check offered/admitted/completed rates, retry amplification, p50/p95/p99, resource use, and both expected and adversarial tenant skew. Include bursts, soak, dependency slowdown, capacity loss, and drain. Change one driver to check that the bottleneck moves as predicted. Record configuration, evidence window, versions, SLO and operating envelope. Label extrapolations.
 
 **Research.** Canonical 094–096 link workload modeling and measurement to scale choices. Canonical 101 and 104 cover skew, rebalancing, and backpressure. See the [knowledge map](knowledge-map.md). [Little, A Proof for the Queuing Formula L = λW](https://doi.org/10.1287/opre.9.3.383) supplies the relationship under its assumptions. Ensure the selected workload and observation support those assumptions.
+
+## Capacity measurement
+
+Record sustained and peak throughput, concurrent work, latency distribution, queue growth, storage growth, network use, resource utilization and critical dependencies. For stable flow, L = λ × W (requests/s × s = average requests in the boundary). Include queue wait if it is inside that boundary. Do not infer peak capacity from mean latency; test bursts, dependency limits, skew, saturation and retries.

@@ -40,6 +40,14 @@ For an asynchronous effect, make the acceptance, publication, effect, acknowledg
 
 Select evidence by failure mechanism. For a race, exercise the conflicting writers at the deployed isolation level. For ambiguity, lose the reply after durable commit and verify replay. For overload, measure admitted work, queue age, retry amplification, and recovery while the constrained resource is saturated.
 
+## Adaptive execution
+
+Infer whether the user wants explanation, design, implementation, diagnosis, review, verification, optimization, or migration. Match depth to scope, complexity, business impact, exposure, integrity and operational risk, reversibility, and available evidence. Discover actual APIs, writers, constraints, isolation, side effects and resource bounds. A broker, cache or outbox is conditional; authoritative integrity, compatible behavior and recoverable accepted effects are not.
+
+Before material changes, map existing obligations to candidate enforcement and verification. Preserve unresolved behavior and ask a focused question when a consequential choice cannot be resolved from evidence; continue independent safe work.
+
+For hands-on work and review, automatically run relevant safe checks after inspecting their commands, dependencies and side effects. Inspect results and record evidence as you go. Reconcile applicable checks before finishing; separate failed, unrun and genuinely inapplicable checks. Avoid untrusted execution and work beyond authorized scope. Explain or design without running unnecessary implementation tests. See [verification and evidence](references/request-contracts.md#adaptive-verification).
+
 ## Stop Conditions
 
 Withhold readiness and resolve the affected part of the work when:
