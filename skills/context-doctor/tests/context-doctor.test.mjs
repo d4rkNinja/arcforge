@@ -263,6 +263,9 @@ test('renderer synchronizes the example, hashes executable code and emits no ext
   assert.equal(text('../assets/report-template.html'), html);
   assert.equal(text('../examples/example.md'), fence(html));
   const executable = html.match(/<script>([\s\S]+)<\/script>/)[1];
+  const source = text('../assets/report-template.html');
+  assert.doesNotMatch(source.match(/<script>([\s\S]+)<\/script>/)[1], /url\(|@import|fetch\s*\(|XMLHttpRequest/);
+  assert.match(source, /@media print/);
   const hash = createHash('sha256').update(executable).digest('base64');
   assert.ok(html.includes(`script-src 'sha256-${hash}'`));
   assert.match(html, /connect-src 'none'/);
@@ -276,15 +279,21 @@ test('repair navigation exposes six sections, comparable estimates and the criti
   const html = render(data, demoDate);
   const nav = html.match(/<nav[^>]*aria-label="Report sections"[^>]*>([\s\S]+?)<\/nav>/)[1];
   const targets = [...nav.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(targets, ['overview', 'context', 'findings', 'changes', 'verification', 'recommendations']);
+  assert.deepEqual(targets, ['overview', 'context', 'categories', 'findings', 'changes', 'verification', 'recommendations']);
   for (const id of targets) assert.ok(html.includes(`<section id="${id}"`));
   assert.match(html, /3,800 → 1,630 estimated tokens \(57\.1% reduction\)/);
   assert.match(html, /Disk estimates do not establish runtime savings/);
   assert.match(html, /1 verified resolved/);
   assert.match(html, /CRITICAL VERIFICATION REQUIRED/);
   assert.match(html, /Behavioral verification:<\/strong> Not measured/);
-  assert.doesNotMatch(html, /<table\b/);
+  assert.match(html, /<table>/);
+  assert.match(html, /<caption>Category health is observed health/);
   assert.match(html, /class="scorecard limited"[\s\S]*?<dt>Observed health<\/dt><dd>100\.0%/);
+  assert.match(html, /Diagnostic categories/);
+  assert.match(html, /class="bar is-limited" role="img" aria-label="Evidence coverage/);
+  assert.match(html, /Instruction token distribution/);
+  assert.doesNotMatch(html, /class="ring"/);
+  assert.match(html, /Print report/);
   assert.match(html, /<dt>Evidence coverage<\/dt><dd>13\.0%/);
   assert.match(html, /<dt>Verified health<\/dt><dd>13\.0%/);
   const before = seal({ ...data.before, findings: data.before.findings.map(f =>

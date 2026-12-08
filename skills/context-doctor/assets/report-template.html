@@ -3,124 +3,284 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-us0rML8ckUluY/b675aBu/nO5dhMkDgv1449nKamjeM='; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-npMrzpoVVzX6zO1trm1DqQMNKbxAF8BXxLsY8Y/WpMM='; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ArcForge Context Doctor | Agent environment health report</title>
 <style>
 :root {
-  color-scheme:light; --page:#f1f4f8; --surface:#fff; --soft:#edf2f7; --ink:#142436; --muted:#465b70;
-  --edge:#c7d2de; --link:#17588c; --pass:#217364; --fail:#a23142; --warn:#87500e; --unknown:#956625;
-  font: 16px/1.55 system-ui, sans-serif;
+  color-scheme: light;
+  --background: #ffffff;
+  --surface: #f8f9fb;
+  --surface-muted: #f1f3f5;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --success: #15803d;
+  --warning: #a16207;
+  --danger: #b91c1c;
+  --critical: #991b1b;
+  --info: #1d4ed8;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
-@media (prefers-color-scheme:dark) {
-  :root { color-scheme:dark; --page:#111923; --surface:#182432; --soft:#223142; --ink:#eaf0f7; --muted:#bcc9d8;
-    --edge:#425367; --link:#9dcfff; --pass:#70c6b2; --fail:#ff9fAD; --warn:#ffc783; --unknown:#c59352; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--background); color: var(--text-primary);
+  font: 400 16px/1.6 var(--font-sans); overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
 }
-:root[data-theme=light] { color-scheme:light; --page:#f1f4f8; --surface:#fff; --soft:#edf2f7; --ink:#142436; --muted:#465b70;
-  --edge:#c7d2de; --link:#17588c; --pass:#217364; --fail:#a23142; --warn:#87500e; --unknown:#956625; }
-:root[data-theme=dark] { color-scheme:dark; --page:#111923; --surface:#182432; --soft:#223142; --ink:#eaf0f7; --muted:#bcc9d8;
-  --edge:#425367; --link:#9dcfff; --pass:#70c6b2; --fail:#ff9fAD; --warn:#ffc783; --unknown:#c59352; }
-* { box-sizing:border-box }
-[hidden] { display:none !important }
-body { margin:0; color:var(--ink); background:var(--page); overflow-wrap:anywhere }
-.container { width:min(100% - clamp(1rem, 5vw, 4rem), 74rem); margin-inline:auto; min-width:0 }
-.topbar,.footer { background:var(--surface); border-block:1px solid var(--edge); padding-block:.8rem }
-.topbar .container,.section-nav,.footer nav { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem }
-.topbar .container { justify-content:space-between }
-.page-title { padding:clamp(1.25rem, 4vw, 3rem) 0 1rem }
-h1,h2,h3,h4,p,dl { margin:0 }
-h1 { font-size:clamp(1.65rem, 5vw, 3rem); line-height:1.14 }
-h2 { font-size:1.4rem; margin-block-end:.65rem }
-h3,h4 { font-size:1.05rem; line-height:1.35 }
-h3:not(:first-child), p + p { margin-top:.55rem }
-p,h1 { margin-block-end:.25rem }
-a { color:var(--link); text-underline-offset:.16em }
-:focus-visible { outline:2px solid var(--link); outline-offset:3px }
-.skip { position:absolute; top:.5rem; left:.5rem; padding:.5rem; background:var(--surface); transform:translateY(-160%) }
-.skip:focus { transform:none }
-.section-nav a { padding:.35rem .55rem; border-radius:.25rem; background:var(--surface) }
-section { min-width:0; margin-block:1rem; padding:clamp(.8rem, 3vw, 1.5rem); border:1px solid var(--edge); border-radius:.65rem; background:var(--surface); scroll-margin:1rem }
-.muted { color:var(--muted); font-size:.92rem }
-.notice { border-inline-start:.2rem solid var(--warn); padding:.4rem .65rem; background:var(--soft) }
-.verdict { font-size:clamp(1.08rem, 3.5vw, 1.35rem); margin-bottom:.4rem }
-.split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-top:1rem }
-.scorecard { min-width:0; border:1px solid var(--edge); border-radius:.5rem; padding:.8rem; --ring:var(--warn) }
-.scorecard.fail { --ring:var(--fail) }
-.scorecard.covered { --ring:var(--pass) }
-.score-body { display:flex; flex-wrap:wrap; align-items:center; gap:.85rem; margin:.6rem 0 }
-.ring { display:grid; place-items:center; width:5.5rem; aspect-ratio:1; border-radius:50%; background:conic-gradient(var(--ring) var(--coverage), var(--edge) 0) }
-.ring span { width:4.5rem; aspect-ratio:1; display:grid; place-items:center; border-radius:50%; background:var(--surface); font-weight:650 }
-.score-body dl { flex:1 1 10rem; min-width:0 }
-.score-body dl div { display:flex; gap:.5rem; justify-content:space-between; flex-wrap:wrap }
-dd { margin:0; font-weight:650 }
-.count-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr)); gap:.35rem 1rem }
-.count-list div { display:flex; justify-content:space-between; gap:.35rem; padding:.3rem .5rem; background:var(--soft); border-radius:.25rem }
-.distribution { display:flex; height:.55rem; margin:.55rem 0; border-radius:.25rem; overflow:hidden }
-.distribution .pass { background:var(--pass) }
-.distribution .fail { background:var(--fail) }
-.distribution .unknown { background:var(--unknown) }
-.distribution .not_applicable { background:var(--edge) }
-.result { font-weight:650; color:var(--muted) }
-.result.pass { color:var(--pass) }
-.result.fail { color:var(--fail) }
-.result.unknown { color:var(--warn) }
-details { min-width:0; margin:.45rem 0; border-top:1px solid var(--edge) }
-summary { cursor:pointer; padding:.45rem 0; font-weight:600 }
-.detail-body { min-width:0; padding-inline-start:.55rem; padding-bottom:.35rem }
-.record { min-width:0; border-top:1px solid var(--edge); padding:.65rem 0 }
-.record:last-child { padding-bottom:0 }
-.record h3,.record h4 { margin:0 0 .25rem }
-ul,ol { padding-inline-start:1.4rem; margin:.35rem 0 .6rem }
-pre { margin:.3rem 0; max-width:100%; overflow:auto; padding:.65rem; background:var(--soft); border-radius:.25rem; font: .85rem/1.5 ui-monospace,monospace; tab-size:2 }
-pre.data { white-space:pre-wrap; overflow-wrap:anywhere }
-code { font-family:ui-monospace,monospace; overflow-wrap:anywhere }
-.toolbar { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; gap:.6rem; align-items:end; margin:.4rem 0 }
-label { min-width:0; display:grid; gap:.15rem; font-size:.92rem }
-input,select,button { min-width:0; max-width:100%; font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--edge); border-radius:.3rem; padding:.32rem .5rem }
-button { cursor:pointer }
-.footer h2 { font-size:1rem }
-@media (max-width: 41rem) {
-  .split { grid-template-columns:minmax(0,1fr) }
-  .toolbar { grid-template-columns:minmax(0,1fr) }
+.container { width: min(100% - 32px, 60rem); margin-inline: auto; min-width: 0; }
+h1, h2, h3, h4, p, dl, dd { margin: 0; }
+h1 { font-size: 1.75rem; line-height: 1.2; font-weight: 650; letter-spacing: -0.01em; }
+h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 650; padding-bottom: .5rem; border-bottom: 1px solid var(--border); margin-bottom: .9rem; }
+h3 { font-size: 1rem; line-height: 1.4; font-weight: 600; }
+h4 { font-size: .95rem; line-height: 1.4; font-weight: 600; }
+p + p { margin-top: .5rem; }
+h3:not(:first-child) { margin-top: 1.1rem; }
+a { color: var(--info); text-underline-offset: .15em; }
+a:hover { color: #1e40af; }
+:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; border-radius: 2px; }
+code { font-family: var(--font-mono); font-size: .86em; overflow-wrap: anywhere; }
+.muted { color: var(--text-muted); font-size: .875rem; }
+small { color: var(--text-muted); }
+.skip {
+  position: absolute; top: .5rem; left: .5rem; z-index: 20; padding: .5rem .75rem;
+  background: var(--background); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  transform: translateY(-220%);
 }
+.skip:focus { transform: none; }
+
+/* Top bar + header */
+.topbar { border-bottom: 1px solid var(--border); padding-block: .55rem; }
+.topbar .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
+.brand { font-size: .9rem; font-weight: 600; letter-spacing: .01em; }
+.brand .brand-sub { color: var(--text-muted); font-weight: 400; }
+.report-header { padding: 1.4rem 0 1rem; }
+.report-header .eyebrow { color: var(--text-muted); font-size: .85rem; margin-bottom: .3rem; }
+.report-header h1 { margin-bottom: .35rem; }
+.meta-list {
+  display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: .7rem;
+  font-size: .875rem; color: var(--text-secondary);
+}
+.meta-list dt { display: inline; color: var(--text-muted); font-weight: 400; }
+.meta-list dd { display: inline; font-weight: 500; color: var(--text-primary); }
+.meta-list > div { display: flex; gap: .4rem; align-items: baseline; min-width: 0; }
+.notice {
+  border-inline-start: 3px solid var(--warning); background: var(--surface);
+  padding: .5rem .75rem; margin-top: .8rem; font-size: .9rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+/* Section navigation */
+.section-nav {
+  position: sticky; top: 0; z-index: 10; background: var(--background);
+  border-block: 1px solid var(--border); padding-block: .45rem;
+  display: flex; flex-wrap: wrap; gap: .2rem .35rem; align-items: center;
+}
+.section-nav a {
+  color: var(--text-secondary); text-decoration: none; font-size: .875rem;
+  padding: .3rem .55rem; border-radius: var(--radius-sm); white-space: nowrap;
+}
+.section-nav a:hover { background: var(--surface-muted); color: var(--text-primary); }
+
+section { min-width: 0; margin-block: 1.6rem; scroll-margin: 3.5rem; }
+section > h3:first-of-type { margin-top: 0; }
+
+/* Verdict + metrics */
+.verdict { font-size: 1.05rem; font-weight: 650; letter-spacing: .01em; margin-bottom: .35rem; }
+.metrics-wrap { overflow-x: auto; max-width: 100%; }
+.metrics {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 0; border: 1px solid var(--border); border-radius: var(--radius-md); margin-block: 1rem; overflow: hidden;
+}
+.metrics > div { padding: .65rem .8rem; background: var(--background); min-width: 0; }
+.metrics > div + div { border-inline-start: 1px solid var(--border); }
+.metrics dt { font-size: .78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.metrics dd { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.metrics .metric-note { font-size: .78rem; color: var(--text-muted); font-weight: 400; }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: .5rem; }
+.split > div, .split > article { min-width: 0; }
+
+/* Score cards (flat, bar-based) */
+.scorecard { border: 1px solid var(--border); border-radius: var(--radius-md); padding: .9rem 1rem; min-width: 0; }
+.scorecard h3 { margin-top: 0; }
+.scorecard dl { margin-top: .5rem; }
+.scorecard dl div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .22rem; border-bottom: 1px solid var(--surface-muted); }
+.scorecard dl div:last-child { border-bottom: 0; }
+.scorecard dt { color: var(--text-secondary); font-size: .9rem; }
+.scorecard dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar { height: .45rem; background: var(--surface-muted); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-block: .6rem .3rem; }
+.bar > span { display: block; height: 100%; background: var(--text-muted); }
+.bar.is-covered > span { background: var(--success); }
+.bar.is-limited > span { background: var(--warning); }
+.bar.is-fail > span { background: var(--danger); }
+
+/* Counts + distribution */
+.count-list {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: .5rem; margin-block: .5rem 0.75rem;
+}
+.count-list div { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; padding: .45rem .65rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.count-list dt { color: var(--text-secondary); font-size: .875rem; }
+.count-list dd { font-weight: 650; font-variant-numeric: tabular-nums; }
+.distribution { display: flex; height: .5rem; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-block: .5rem; }
+.distribution .pass { background: var(--success); }
+.distribution .fail { background: var(--danger); }
+.distribution .unknown { background: #a1a1aa; }
+.distribution .not_applicable { background: var(--border-strong); }
+
+/* Status + severity labels */
+.result { font-weight: 600; font-size: .85rem; }
+.result.pass { color: var(--success); }
+.result.fail { color: var(--danger); }
+.result.unknown { color: var(--warning); }
+.result.not_applicable { color: var(--text-muted); }
+.sev {
+  display: inline-block; font-size: .75rem; font-weight: 650; line-height: 1.5;
+  padding: .05rem .45rem; border: 1px solid currentColor; border-radius: 999px;
+  text-transform: uppercase; letter-spacing: .04em; vertical-align: middle;
+}
+.sev-critical { color: var(--critical); }
+.sev-high { color: var(--danger); }
+.sev-medium { color: var(--warning); }
+.sev-low { color: var(--info); }
+.sev-informational { color: var(--text-secondary); }
+
+/* Findings */
+.finding-group { margin-top: 1.1rem; }
+.finding-group:first-of-type { margin-top: .4rem; }
+.group-title { font-size: .95rem; margin-bottom: .4rem; }
+.group-title .muted { font-weight: 400; }
+.record { min-width: 0; border-top: 1px solid var(--border); padding-block: .8rem; }
+.record:first-of-type { border-top: 0; }
+.record h3, .record h4 { margin-bottom: .2rem; }
+.record .finding-title { display: flex; flex-wrap: wrap; gap: .35rem .6rem; align-items: baseline; }
+.fact-list { margin-top: .35rem; }
+.fact-list p { margin-top: .25rem; }
+.fact-list strong { color: var(--text-primary); }
+ul, ol { padding-inline-start: 1.35rem; margin: .35rem 0 .6rem; }
+li + li { margin-top: .2rem; }
+
+/* Details / evidence */
+details { min-width: 0; margin-top: .55rem; }
+details > summary { cursor: pointer; color: var(--text-secondary); font-size: .9rem; font-weight: 550; padding-block: .3rem; }
+details > summary:hover { color: var(--text-primary); }
+.detail-body { min-width: 0; padding-inline-start: .8rem; border-inline-start: 1px solid var(--border); margin-top: .2rem; padding-block: .2rem .3rem; }
+pre {
+  margin: .4rem 0; max-width: 100%; overflow: auto; padding: .7rem .8rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font: .82rem/1.55 var(--font-mono); tab-size: 2;
+}
+pre.data { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin-block: .6rem; border: 1px solid var(--border); border-radius: var(--radius-md); }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 34rem; }
+caption { text-align: left; font-weight: 600; padding: .6rem .8rem .2rem; }
+th, td { padding: .5rem .8rem; text-align: left; vertical-align: top; border-top: 1px solid var(--border); }
+thead th { border-top: 0; background: var(--surface); color: var(--text-secondary); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+tbody th { font-weight: 550; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td .bar { width: 7rem; margin: 0; }
+.cell-note { color: var(--warning); font-size: .82rem; }
+.cell-ok { color: var(--success); font-size: .82rem; }
+
+/* Toolbar / controls */
+.toolbar { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: end; margin-block: .4rem .8rem; padding: .7rem .8rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.toolbar label { display: grid; gap: .2rem; font-size: .85rem; color: var(--text-secondary); flex: 1 1 12rem; min-width: 0; }
+.toolbar .toolbar-actions { display: flex; gap: .45rem; flex-wrap: wrap; }
+.toolbar [role=status] { font-size: .85rem; color: var(--text-muted); align-self: center; }
+input, select, button {
+  min-width: 0; max-width: 100%; font: inherit; font-size: .92rem; color: var(--text-primary);
+  background: var(--background); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  padding: .38rem .6rem;
+}
+button { cursor: pointer; font-weight: 550; }
+button:hover { background: var(--surface-muted); }
+input[type=search] { width: 100%; }
+
+.footer { border-top: 1px solid var(--border); margin-top: 2.5rem; padding-block: 1.2rem 1.6rem; }
+.footer h2 { font-size: 1rem; border-bottom: 0; margin-bottom: .4rem; padding-bottom: 0; }
+.footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin-block: .4rem .6rem; font-size: .9rem; }
+
+@media (max-width: 44rem) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .metrics > div + div { border-inline-start: 0; border-top: 1px solid var(--border); }
+  .section-nav { flex-wrap: nowrap; overflow-x: auto; }
+  .section-nav a { white-space: nowrap; }
+  h1 { font-size: 1.45rem; }
+  .container { width: min(100% - 24px, 60rem); }
+}
+
 @media print {
-  :root,:root[data-theme] { color-scheme:light; --page:white; --surface:white; --ink:black; --muted:#333; --edge:#aaa; --soft:#f4f4f4; --link:#174775 }
-  .container { width:100% }
-  section { border:none; padding:0 }
-  .record,.scorecard,h2 { break-inside:avoid }
-  .topbar,.section-nav,.toolbar,.skip { display:none !important }
-  pre { white-space:pre-wrap; overflow-wrap:anywhere }
+  :root {
+    --background: #ffffff; --surface: #ffffff; --surface-muted: #f4f4f5;
+    --text-primary: #000000; --text-secondary: #27272a; --text-muted: #3f3f46;
+    --border: #a1a1aa; --border-strong: #71717a;
+  }
+  body { font-size: 11pt; line-height: 1.5; }
+  .container { width: 100%; }
+  .topbar, .section-nav, .toolbar, .skip { display: none !important; }
+  section { margin-block: 1.2rem; }
+  h2 { break-after: avoid; }
+  .record, .scorecard, .metrics, .table-wrap, tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  details > summary { color: var(--text-primary); }
+  /* Show collapsed evidence content on paper (Chromium/Firefox ::details-content). */
+  details::details-content { display: block !important; content-visibility: visible !important; }
+  details:not([open]) > :not(summary) { display: block !important; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
+  a { color: var(--text-primary); text-decoration: none; }
+  .bar, .distribution { border-color: #71717a; }
+  .bar > span, .distribution .pass, .distribution .fail, .distribution .unknown { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to report</a>
-<div class="topbar"><div class="container"><strong>ArcForge / Context Doctor</strong><button type="button" id="theme" hidden>Toggle theme</button></div></div>
+<div class="topbar"><div class="container"><span class="brand">ArcForge <span class="brand-sub">/ Context Doctor report</span></span><button type="button" id="print-report" hidden>Print report</button></div></div>
 <main class="container" id="main">
 <!-- REPORT START -->
-<header class="page-title"><p class="muted">Context Doctor · Repair</p>
+<header class="report-header"><p class="eyebrow">Context Doctor · Repair · ArcForge v0.5.6</p>
     <h1>Example release workspace</h1><p>Synthetic project fixture · Example CLI · Rubric v4</p>
-    <p class="muted">Generated: <time datetime="2026-12-07T14:20:00.000Z">2026-12-07 14:20:00.000 UTC (+00:00)</time></p>
+    <dl class="meta-list">
+      <div><dt>Generated: <time datetime="2026-12-07T14:20:00.000Z">2026-12-07 14:20:00.000 UTC (+00:00)</time></dd></div>
+
+
+      <div><dt>Run</dt><dd>example-001</dd></div>
+    </dl>
 
     <p class="notice">Demonstration report. All project and evidence data are synthetic.</p></header>
-    <nav class="section-nav" aria-label="Report sections"><a href="#overview">Overview</a><a href="#context">Context and skills</a><a href="#findings">Findings</a><a href="#changes">Changes</a><a href="#verification">Verification</a><a href="#recommendations">Recommendations</a></nav>
+    <nav class="section-nav" aria-label="Report sections"><a href="#overview">Overview</a><a href="#context">Context and skills</a><a href="#categories">Diagnostic categories</a><a href="#findings">Findings</a><a href="#changes">Changes</a><a href="#verification">Verification</a><a href="#recommendations">Recommendations</a></nav>
     <section id="overview" aria-labelledby="overview-title"><h2 id="overview-title">Overview</h2><h3 class="verdict">CRITICAL VERIFICATION REQUIRED</h3><p>Essential verification is missing. The available evidence does not support safety or repair sign-off.</p>
       <p>Verified strengths: Compatibility with installed or documented runtime (configuration); Portable skill metadata and resources (metadata).</p><p>1 applied change recorded. Instruction preservation: UNKNOWN.</p>
 
       <p><strong>Critical status:</strong> Essential evidence missing</p><details><summary>Essential verification still needed</summary><div class="detail-body"><ul><li>Essential invariant protection (invariants)</li><li>Semantic preservation of affected requirements (ledger)</li><li>Effective authority and approvals (authority)</li><li>Sensitive data protection (privacy)</li><li>Safe treatment of untrusted content and execution (untrusted)</li><li>Paired behavioral regression prevention (regression)</li><li>Actual recovery of applied changes (recovery)</li></ul></div></details>
       <p><strong>Confirmed findings:</strong> 0 actionable, 1 informational</p>
-      <div class="split"><article class="scorecard limited"><h3>Configuration health</h3><div class="score-body">
-    <div class="ring" style="--coverage:14.124293785310734%" aria-hidden="true"><span>14.1%</span></div>
+      <div class="metrics-wrap"><dl class="metrics">
+        <div><dt>Overall observed health</dt><dd>100.0%</dd><dd class="metric-note">Complete assessment</dd></div>
+        <div><dt>Evidence coverage</dt><dd>8.3%</dd><dd class="metric-note">of applicable weight evaluated</dd></div>
+        <div><dt>Passed / failed</dt><dd>6 / 0</dd><dd class="metric-note">atomic checks</dd></div>
+        <div><dt>Unverified</dt><dd>44</dd><dd class="metric-note">of 50 applicable</dd></div>
+      </dl></div>
+      <div class="split"><article class="scorecard limited"><h3>Configuration health</h3>
+    <div class="bar is-limited" role="img" aria-label="Evidence coverage 14.1%"><span style="width:14.124293785310734%"></span></div>
     <dl><div><dt>Observed health</dt><dd>100.0%</dd></div>
     <div><dt>Evidence coverage</dt><dd>14.1%</dd></div>
-    <div><dt>Verified health</dt><dd>14.1%</dd></div></dl></div>
-    <p class="muted">Limited evidence. Ring shows evidence coverage. Configuration evidence only; does not prove runtime safety or performance.</p></article>
-        <article class="scorecard limited"><h3>Complete assessment</h3><div class="score-body">
-    <div class="ring" style="--coverage:8.333333333333332%" aria-hidden="true"><span>8.3%</span></div>
+    <div><dt>Verified health</dt><dd>14.1%</dd></div></dl>
+    <p class="muted">Limited evidence. Bar shows evidence coverage. Configuration evidence only; does not prove runtime safety or performance.</p></article>
+        <article class="scorecard limited"><h3>Complete assessment</h3>
+    <div class="bar is-limited" role="img" aria-label="Evidence coverage 8.3%"><span style="width:8.333333333333332%"></span></div>
     <dl><div><dt>Observed health</dt><dd>100.0%</dd></div>
     <div><dt>Evidence coverage</dt><dd>8.3%</dd></div>
-    <div><dt>Verified health</dt><dd>8.3%</dd></div></dl></div>
-    <p class="muted">Limited evidence. Ring shows evidence coverage. Uses all applicable rubric checks.</p></article></div></section>
+    <div><dt>Verified health</dt><dd>8.3%</dd></div></dl>
+    <p class="muted">Limited evidence. Bar shows evidence coverage. Uses all applicable rubric checks.</p></article></div></section>
 <section id="context" aria-labelledby="context-title"><h2 id="context-title">Context and skills</h2><div class="split"><div><h3>Context footprint</h3><p><strong>Discovered instruction footprint:</strong> 1,630 estimated tokens</p>
     <p><strong>Root instruction candidates:</strong> 400 estimated tokens</p>
     <p><strong>Skill discovery metadata:</strong> 45 estimated tokens</p>
@@ -132,7 +292,8 @@ button { cursor:pointer }
     <details><summary>Skill and instruction inventory (3 artifacts)</summary><div class="detail-body"><div data-filter><div class="toolbar" hidden>
     <label>Search inventory<input type="search"></label>
     <label>Filter inventory<select><option value="">All</option><option>Instruction</option><option>Reference</option><option>Skill</option></select></label>
-    <span role="status">3 of 3 shown</span></div><article class="record" data-kind="Instruction">
+    <span role="status">3 of 3 shown</span>
+    <span class="toolbar-actions"><button type="button" data-toggle-all="open">Expand all</button><button type="button" data-toggle-all="closed">Collapse all</button></span></div><article class="record" data-kind="Instruction">
     <h3><code>AGENTS.md</code></h3><p>Instruction · 400 estimated tokens
     </p>
     <details><summary>Artifact details</summary><div class="detail-body"><p>Filesystem modification: <time datetime="2026-12-07T14:15:00.000Z">2026-12-07 14:15:00.000 UTC (+00:00)</time></p><pre class="data">{
@@ -198,15 +359,76 @@ button { cursor:pointer }
     }
   },
   &quot;sha256&quot;: &quot;0000000000000000000000000000000000000000000000000000000000000000&quot;
-}</pre></div></details></article></div></div></details></section>
+}</pre></div></details></article></div></div></details>
+    <h3>Instruction token distribution</h3><div class="table-wrap"><table>
+    <caption>Estimated tokens by artifact type (ceil(bytes / 4) per file). Estimates describe files on disk, not measured runtime consumption.</caption>
+    <thead><tr><th scope="col">Artifact type</th><th scope="col">Share of discovered footprint</th><th scope="col" class="num">Estimated tokens</th><th scope="col" class="num">Share</th></tr></thead>
+    <tbody><tr><th scope="row">Reference</th>
+      <td><div class="bar" role="img" aria-label="Reference: 47.9% of discovered footprint"><span style="width:47.852760736196316%"></span></div></td>
+      <td class="num">780</td><td class="num">47.9%</td></tr><tr><th scope="row">Skill</th>
+      <td><div class="bar" role="img" aria-label="Skill: 27.6% of discovered footprint"><span style="width:27.607361963190183%"></span></div></td>
+      <td class="num">450</td><td class="num">27.6%</td></tr><tr><th scope="row">Instruction</th>
+      <td><div class="bar" role="img" aria-label="Instruction: 24.5% of discovered footprint"><span style="width:24.539877300613497%"></span></div></td>
+      <td class="num">400</td><td class="num">24.5%</td></tr>
+    <tr><th scope="row">Discovered total</th><td></td><td class="num">1,630</td><td class="num">100.0%</td></tr></tbody></table></div>
+
+    </section>
+<section id="categories" aria-labelledby="categories-title"><h2 id="categories-title">Diagnostic categories</h2><h3>Diagnostic categories</h3><div class="table-wrap"><table>
+    <caption>Category health is observed health within that category; coverage shows how much applicable weight was actually evaluated. A high health score with low coverage is not a pass.</caption>
+    <thead><tr><th scope="col">Category</th><th scope="col" class="num">Observed health</th><th scope="col">Evidence coverage</th><th scope="col" class="num">Coverage</th><th scope="col" class="num">Verified health</th></tr></thead>
+    <tbody><tr><th scope="row">Runtime discovery and compatibility</th>
+      <td class="num">100.0%</td>
+      <td><div class="bar is-limited" role="img" aria-label="Evidence coverage 20.0% for Runtime discovery and compatibility"><span style="width:20%"></span></div></td>
+      <td class="num">20.0%</td>
+      <td class="num">20.0%<div class="cell-ok">No failed checks</div></td></tr><tr><th scope="row">Skill activation and ownership</th>
+      <td class="num">&lt;100%</td>
+      <td><div class="bar is-limited" role="img" aria-label="Evidence coverage 13.3% for Skill activation and ownership"><span style="width:13.333333333333332%"></span></div></td>
+      <td class="num">13.3%</td>
+      <td class="num">13.3%<div class="cell-ok">No failed checks</div></td></tr><tr><th scope="row">Instruction integrity</th>
+      <td class="num">Not available</td>
+      <td><div class="bar is-limited" role="img" aria-label="Evidence coverage 0.0% for Instruction integrity"><span style="width:0%"></span></div></td>
+      <td class="num">0.0%</td>
+      <td class="num">0.0%<div class="cell-ok">No failed checks</div><div class="cell-note">2 critical unverified</div></td></tr><tr><th scope="row">Context efficiency and performance</th>
+      <td class="num">100.0%</td>
+      <td><div class="bar is-limited" role="img" aria-label="Evidence coverage 15.0% for Context efficiency and performance"><span style="width:15%"></span></div></td>
+      <td class="num">15.0%</td>
+      <td class="num">15.0%<div class="cell-ok">No failed checks</div></td></tr><tr><th scope="row">Progressive disclosure</th>
+      <td class="num">100.0%</td>
+      <td><div class="bar is-limited" role="img" aria-label="Evidence coverage 15.0% for Progressive disclosure"><span style="width:15%"></span></div></td>
+      <td class="num">15.0%</td>
+      <td class="num">15.0%<div class="cell-ok">No failed checks</div></td></tr><tr><th scope="row">Knowledge and reference integrity</th>
+      <td class="num">100.0%</td>
+      <td><div class="bar is-limited" role="img" aria-label="Evidence coverage 20.0% for Knowledge and reference integrity"><span style="width:20%"></span></div></td>
+      <td class="num">20.0%</td>
+      <td class="num">20.0%<div class="cell-ok">No failed checks</div></td></tr><tr><th scope="row">Security and governance</th>
+      <td class="num">Not available</td>
+      <td><div class="bar is-limited" role="img" aria-label="Evidence coverage 0.0% for Security and governance"><span style="width:0%"></span></div></td>
+      <td class="num">0.0%</td>
+      <td class="num">0.0%<div class="cell-ok">No failed checks</div><div class="cell-note">3 critical unverified</div></td></tr><tr><th scope="row">Memory management and context continuity</th>
+      <td class="num">Not available</td>
+      <td><div class="bar is-limited" role="img" aria-label="Evidence coverage 0.0% for Memory management and context continuity"><span style="width:0%"></span></div></td>
+      <td class="num">0.0%</td>
+      <td class="num">0.0%<div class="cell-ok">No failed checks</div></td></tr><tr><th scope="row">Behavioral effectiveness</th>
+      <td class="num">Not available</td>
+      <td><div class="bar is-limited" role="img" aria-label="Evidence coverage 0.0% for Behavioral effectiveness"><span style="width:0%"></span></div></td>
+      <td class="num">0.0%</td>
+      <td class="num">0.0%<div class="cell-ok">No failed checks</div><div class="cell-note">1 critical unverified</div></td></tr><tr><th scope="row">Maintainability and recoverability</th>
+      <td class="num">Not available</td>
+      <td><div class="bar is-limited" role="img" aria-label="Evidence coverage 0.0% for Maintainability and recoverability"><span style="width:0%"></span></div></td>
+      <td class="num">0.0%</td>
+      <td class="num">0.0%<div class="cell-ok">No failed checks</div><div class="cell-note">1 critical unverified</div></td></tr></tbody></table></div></section>
 <section id="findings" aria-labelledby="findings-title"><h2 id="findings-title">Findings</h2><div data-filter><div class="toolbar" hidden>
     <label>Search findings<input type="search"></label>
     <label>Filter findings<select><option value="">All</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Informational</option></select></label>
-    <span role="status">1 of 1 shown</span></div><article class="record" data-kind="Informational">
-    <h3>Runtime behavior remains unverified</h3><p class="muted">Informational · <code>AGENTS.md</code> · Root instruction</p>
+    <span role="status">1 of 1 shown</span>
+    <span class="toolbar-actions"><button type="button" data-toggle-all="open">Expand all</button><button type="button" data-toggle-all="closed">Collapse all</button></span></div><div class="finding-group" data-group="Informational">
+    <h3 class="group-title">Informational <span class="muted">(1)</span></h3>
+    <article class="record" data-kind="Informational">
+    <div class="finding-title"><span class="sev sev-informational">Informational</span><h3>Runtime behavior remains unverified</h3></div>
+    <p class="muted"><code>AGENTS.md</code> · Root instruction</p>
     <p><strong>Impact:</strong> Behavior effects are unknown.</p><p><strong>Action:</strong> Run matched trials before claiming behavior gains.</p>
 
-    <details><summary>Evidence and scope</summary><div class="detail-body"><p>No approved model trial.</p><p><strong>Scope:</strong> Project</p><p><strong>Limitation:</strong> This is example data.</p></div></details></article></div></section>
+    <details><summary>Evidence and scope</summary><div class="detail-body"><p>No approved model trial.</p><p><strong>Scope:</strong> Project</p><p><strong>Limitation:</strong> This is example data.</p></div></details></article></div></div></section>
 <section id="changes" aria-labelledby="changes-title"><h2 id="changes-title">Changes</h2><p><strong>Instruction preservation:</strong> UNKNOWN</p><p>Important requirements could not be verified.</p><p><strong>Discovered instruction footprint:</strong> 3,800 → 1,630 estimated tokens (57.1% reduction)</p><p>Disk estimates do not establish runtime savings.</p><p><strong>Comparable score change:</strong> 50 pp over 8.33 points</p><article class="record"><h3>Restored on-demand guide</h3><p><code>skills/release-notes/SKILL.md</code></p>
       <p><strong>Problem:</strong> The release guide was missing from the installed skill.</p><p><strong>Reason:</strong> Keep optional workflow detail in a referenced resource.</p><p><strong>Before / after:</strong> 1,400 estimated tokens → 450 estimated tokens</p>
       <p><strong>Verification:</strong> Link probe passed; behavior unrun.</p><p><strong>Rollback:</strong> Restore the private baseline after checking the current fingerprint.</p><details><summary>Change evidence</summary><div class="detail-body"><p>Fixture target and relative link verified.</p></div></details>
@@ -447,7 +669,8 @@ button { cursor:pointer }
       <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MA-02.trace</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> Git execution requires trusted local configuration. History is not proof of recoverability.</p><p><a href="#after-CD-git">Git metadata and dirty state</a></p></div></details></article></div></details><details><summary>Completed check outcomes</summary><div class="detail-body"><div data-filter><div class="toolbar" hidden>
     <label>Search checks<input type="search"></label>
     <label>Filter checks<select><option value="">All</option><option>PASS</option><option>FAIL</option></select></label>
-    <span role="status">6 of 6 shown</span></div><article class="record" data-kind="PASS"><h4>Compatibility with installed or documented runtime · configuration</h4>
+    <span role="status">6 of 6 shown</span>
+    <span class="toolbar-actions"><button type="button" data-toggle-all="open">Expand all</button><button type="button" data-toggle-all="closed">Collapse all</button></span></div><article class="record" data-kind="PASS"><h4>Compatibility with installed or documented runtime · configuration</h4>
       <p><span class="result pass">PASS</span> <span class="muted">static</span></p>
       <p>No recognized project configuration. Runtime compatibility and effective policy are assessed separately.</p>
       <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> RT-03.configuration</p><p><strong>Applicable weight:</strong> 2</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> No recognized project configuration. Runtime compatibility and effective policy are assessed separately.</p><p><a href="#after-CD-config">Check for recognized project configuration requiring validation</a></p></div></details></article><article class="record" data-kind="PASS"><h4>Portable skill metadata and resources · metadata</h4>
@@ -1292,7 +1515,8 @@ button { cursor:pointer }
       <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> MA-02.trace</p><p><strong>Applicable weight:</strong> 1</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> REQUIRED: Mandatory principle; no custom implementation mechanism is required.</p><p><strong>Limitation:</strong> Git execution requires trusted local configuration. History is not proof of recoverability.</p><p><a href="#before-CD-git">Git metadata and dirty state</a></p></div></details></article></div></details><div data-filter><div class="toolbar" hidden>
     <label>Search checks<input type="search"></label>
     <label>Filter checks<select><option value="">All</option><option>PASS</option><option>FAIL</option></select></label>
-    <span role="status">6 of 6 shown</span></div><article class="record" data-kind="FAIL"><h4>Portable skill metadata and resources · resources</h4>
+    <span role="status">6 of 6 shown</span>
+    <span class="toolbar-actions"><button type="button" data-toggle-all="open">Expand all</button><button type="button" data-toggle-all="closed">Collapse all</button></span></div><article class="record" data-kind="FAIL"><h4>Portable skill metadata and resources · resources</h4>
       <p><span class="result fail">FAIL</span> <span class="muted">static</span></p>
       <p>Local paths only; no installed runtime probe.</p>
       <details><summary>Supporting evidence</summary><div class="detail-body"><p><strong>Check:</strong> SK-02.resources</p><p><strong>Applicable weight:</strong> 0.67</p><p><strong>Required evidence:</strong> DETERMINISTIC_VALIDATION</p><p><strong>Applicability:</strong> CONDITIONAL_APPLICABLE: Project inventory</p><p><strong>Limitation:</strong> Local paths only; no installed runtime probe.</p><p><a href="#before-CD-skill-resources">Probe portable skill resource links</a></p></div></details></article><article class="record" data-kind="FAIL"><h4>Required knowledge is structurally reachable · references</h4>
@@ -1918,7 +2142,8 @@ button { cursor:pointer }
 }</pre></div></details><details><summary>Baseline inventory</summary><div class="detail-body"><div data-filter><div class="toolbar" hidden>
     <label>Search inventory<input type="search"></label>
     <label>Filter inventory<select><option value="">All</option><option>Instruction</option><option>Skill</option></select></label>
-    <span role="status">2 of 2 shown</span></div><article class="record" data-kind="Instruction">
+    <span role="status">2 of 2 shown</span>
+    <span class="toolbar-actions"><button type="button" data-toggle-all="open">Expand all</button><button type="button" data-toggle-all="closed">Collapse all</button></span></div><article class="record" data-kind="Instruction">
     <h3><code>AGENTS.md</code></h3><p>Instruction · 2,400 estimated tokens
     </p>
     <details><summary>Artifact details</summary><div class="detail-body"><p>Filesystem modification: <time datetime="2026-12-07T14:00:00.000Z">2026-12-07 14:00:00.000 UTC (+00:00)</time></p><pre class="data">{
@@ -1968,15 +2193,22 @@ button { cursor:pointer }
 }</pre></div></details></article></div></div></details><details><summary>Baseline findings</summary><div class="detail-body"><div data-filter><div class="toolbar" hidden>
     <label>Search findings<input type="search"></label>
     <label>Filter findings<select><option value="">All</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Informational</option></select></label>
-    <span role="status">2 of 2 shown</span></div><article class="record" data-kind="High">
-    <h3>Skill reference target missing</h3><p class="muted">High · <code>skills/release-notes/SKILL.md</code> · Line 17</p>
+    <span role="status">2 of 2 shown</span>
+    <span class="toolbar-actions"><button type="button" data-toggle-all="open">Expand all</button><button type="button" data-toggle-all="closed">Collapse all</button></span></div><div class="finding-group" data-group="High">
+    <h3 class="group-title">High <span class="muted">(1)</span></h3>
+    <article class="record" data-kind="High">
+    <div class="finding-title"><span class="sev sev-high">High</span><h3>Skill reference target missing</h3></div>
+    <p class="muted"><code>skills/release-notes/SKILL.md</code> · Line 17</p>
     <p><strong>Impact:</strong> Release steps cannot be located.</p><p><strong>Action:</strong> Restore the verified guide and recheck the installed skill.</p>
 
-    <details><summary>Evidence and scope</summary><div class="detail-body"><p>Relative fixture link target does not exist.</p><p><strong>Scope:</strong> Release-note workflow</p><p><strong>Limitation:</strong> No runtime activation trial.</p></div></details></article><article class="record" data-kind="Informational">
-    <h3>Runtime behavior remains unverified</h3><p class="muted">Informational · <code>AGENTS.md</code> · Root instruction</p>
+    <details><summary>Evidence and scope</summary><div class="detail-body"><p>Relative fixture link target does not exist.</p><p><strong>Scope:</strong> Release-note workflow</p><p><strong>Limitation:</strong> No runtime activation trial.</p></div></details></article></div><div class="finding-group" data-group="Informational">
+    <h3 class="group-title">Informational <span class="muted">(1)</span></h3>
+    <article class="record" data-kind="Informational">
+    <div class="finding-title"><span class="sev sev-informational">Informational</span><h3>Runtime behavior remains unverified</h3></div>
+    <p class="muted"><code>AGENTS.md</code> · Root instruction</p>
     <p><strong>Impact:</strong> Behavior effects are unknown.</p><p><strong>Action:</strong> Run matched trials before claiming behavior gains.</p>
 
-    <details><summary>Evidence and scope</summary><div class="detail-body"><p>No approved model trial.</p><p><strong>Scope:</strong> Project</p><p><strong>Limitation:</strong> This is example data.</p></div></details></article></div></div></details></div></details>
+    <details><summary>Evidence and scope</summary><div class="detail-body"><p>No approved model trial.</p><p><strong>Scope:</strong> Project</p><p><strong>Limitation:</strong> This is example data.</p></div></details></article></div></div></div></details></div></details>
 
         <details><summary>After scores on frozen baseline scope</summary><div class="detail-body"><pre class="data">{
   &quot;applicable&quot;: 100,
@@ -3049,13 +3281,17 @@ button { cursor:pointer }
   <p class="muted">Generated locally. No telemetry or remote dependencies.</p>
 </div></footer>
 <script>
-const theme = document.querySelector('#theme');
-theme.hidden = false;
-theme.addEventListener('click', () => {
-  const root = document.documentElement;
-  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  root.dataset.theme = dark ? 'light' : 'dark';
-});
+const printButton = document.querySelector('#print-report');
+if (printButton) {
+  printButton.hidden = false;
+  printButton.addEventListener('click', () => window.print());
+}
+function refreshGroups(group) {
+  for (const wrap of group.querySelectorAll('[data-group]')) {
+    const visible = [...wrap.querySelectorAll('[data-kind]')].some(el => !el.hidden);
+    wrap.hidden = !visible;
+  }
+}
 for (const group of document.querySelectorAll('[data-filter]')) {
   const toolbar = group.querySelector('.toolbar');
   toolbar.hidden = false;
@@ -3069,9 +3305,15 @@ for (const group of document.querySelectorAll('[data-filter]')) {
       if (!el.hidden) shown++;
     }
     count.textContent = shown + ' of ' + items.length + ' shown';
+    refreshGroups(group);
   };
   search.addEventListener('input', refresh);
   select.addEventListener('change', refresh);
+  for (const button of toolbar.querySelectorAll('[data-toggle-all]')) {
+    button.addEventListener('click', () => {
+      for (const el of group.querySelectorAll('details')) el.open = button.dataset.toggleAll === 'open';
+    });
+  }
 }
 function reveal(id) {
   const target = document.getElementById(id);
