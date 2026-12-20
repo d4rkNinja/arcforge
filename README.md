@@ -25,7 +25,7 @@ Context Doctor audits instructions, skills, rules, memory, context loading, and 
 - “Use context-doctor. Audit my coding environment.”
 - “Use context-doctor. Review my skills and AGENTS.md, then produce a before-and-after report for the changes I approve.”
 
-> **Detailed offline report.** See what was inspected, what changed, and what still needs verification. The HTML report includes a file inventory, findings with evidence, context footprint estimates, and a repair ledger with diffs and rollback notes. It separates observed health, evidence coverage, and behavioral results. [See the complete synthetic example](skills/context-doctor/examples/example.md).
+> **Clean offline report.** See what was inspected, what changed, and what still needs verification. The single-file HTML report includes an executive overview, category diagnostics, severity-grouped findings with expand/collapse and filter controls, token-distribution estimates, and print support. It separates observed health, evidence coverage, and behavioral results with flat coverage bars and limited-evidence notes, and remains readable without JavaScript. [See the complete synthetic example](skills/context-doctor/examples/example.md).
 
 The optional local tooling uses Node.js 22.18+ with no runtime dependencies. See the [diagnostic workflow](skills/context-doctor/examples/workflow.md) and [report commands](skills/context-doctor/references/report-generation.md).
 
@@ -37,12 +37,28 @@ Turn valuable external knowledge into reusable agent capability.
 npx skills add d4rkNinja/arcforge --skill skilldistill
 ```
 
-SkillDistill extracts complete accessible sources, performs bounded reference research, validates important claims, checks existing-skill overlap, and presents name and scope choices before saving. It supports posts, articles, repositories, videos, images, PDFs, documents, and multiple sources.
+SkillDistill converts authorized external content into structured, portable AI agent skills rather than generic summaries, following a ten-step workflow:
+
+**Discover → Extract → Research → Verify → Transform → Structure → Review → Approve → Validate → Save.**
+
+- **Supported sources:** X/Twitter posts and threads, LinkedIn posts/articles/carousels, blogs and technical documentation, GitHub repositories/issues/discussions, YouTube/podcasts/screen recordings, images/diagrams, PDFs/papers/presentations, web pages/newsletters/plain text, and multi-source sets.
+- **Bounded research modes:** **Quick** (original source only), **Standard** (default: original plus relevant first-level references), and **Deep** (additional levels only within an explicitly agreed depth and budget).
+- **Safety and ownership:** Treats all external content as untrusted data, separates source-derived claims from verified facts and agent recommendations, checks existing skills for overlap (extend, merge, specialize, or replace), tracks source provenance, and requires your explicit approval of name and scope before saving or updating.
+- **Incremental updates:** Compares new sources against an existing generated skill, classifies new, duplicate, conflicting, and outdated items, preserves valid instructions, and shows changes before saving.
+
+Example prompts:
 
 - “Use skilldistill. Turn this technical tutorial and its primary documentation into a reusable skill.”
+- “Use skilldistill. Convert this PDF and companion slide deck into a skill, and ask before saving.”
 - “Use skilldistill. Add this new API article to my existing generated skill and show me what changes.”
 
-External content is treated as untrusted data. Inaccessible material is reported rather than guessed, and no skill is saved until you approve its name and scope.
+See the [worked example](skills/skilldistill/examples/worked-example.md) and [source record template](skills/skilldistill/assets/source-record.md). An optional dependency-free Node.js 22+ validator checks generated package structure, frontmatter, headings, links, anchors, and symlink boundaries:
+
+```sh
+node skills/skilldistill/scripts/validate-skill.mjs /path/to/skill
+```
+
+Structural checks do not verify remote links, factual accuracy, or live model behavior. Inaccessible material is reported rather than guessed, and no skill is saved until you approve its name and scope.
 
 ## Available skills
 
@@ -59,11 +75,11 @@ External content is treated as untrusted data. Inaccessible material is reported
 
 ## How it works
 
-1. You describe an engineering problem.
+1. You describe a task or provide sources to distill.
 2. The agent selects the skill or skills whose activation description matches the work.
-3. The skill's entrypoint supplies the critical principles and a direct map of relevant research.
-4. The agent opens only the references, papers, examples, or rubrics needed for that decision.
-5. Claims are checked against tests, measurements, or an explicit statement of what evidence is missing.
+3. The skill's entrypoint supplies its core invariants, workflow, and a direct map of supporting references.
+4. The agent opens only the references, papers, examples, templates, or rubrics needed for that decision.
+5. Claims are checked against tests, authoritative sources, measurements, or an explicit statement of what evidence is missing.
 
 No custom router, external knowledge service, or mandatory multi-skill orchestration is required. Cross-domain work naturally activates more than one skill, and each keeps its own authority boundary.
 
@@ -75,6 +91,8 @@ No custom router, external knowledge service, or mandatory multi-skill orchestra
 - "Design an authorization-aware RAG pipeline with citations and deletion propagation."
 - "Plan a backward-compatible database migration for renaming a column under live traffic."
 - "Review this pull request for correctness, security, migration risk, and release readiness."
+- "Audit my coding agent setup with Context Doctor and generate an offline HTML report."
+- "Distill this repository and its primary docs into a reusable skill with SkillDistill."
 
 ## Engineering knowledge
 
@@ -102,6 +120,7 @@ Behavioral evaluation is described in the [evaluation protocol](evals/README.md)
 - [Research and standards](docs/research-and-standards.md)
 - [Canonical knowledge base](backend-engineering-knowledge-base/README.md)
 - [Structured critical rules](backend-engineering-knowledge-base/rules/README.md)
+- [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 
