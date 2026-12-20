@@ -8,6 +8,8 @@ The 33 `adaptive-` cases freeze expected and forbidden outcomes for the six engi
 
 Context Doctor cases cover scoped instruction conflicts, untrusted skills, dirty repairs, score evidence, regression and negative activation. For each case, instantiate the described synthetic fixture, preserve an untouched baseline, and grade actual files/reports in addition to dialogue. See the [Context Doctor protocol](../skills/context-doctor/references/behavioral-evaluations.md).
 
+SkillDistill cases cover bounded research, inaccessible media, untrusted sources, overlap, multi-skill splitting, incremental updates, multimodal completeness, and negative activation. These are defined behavioral cases, not retained model trials.
+
 ## Evaluation Protocol
 
 For each approved target agent and model:

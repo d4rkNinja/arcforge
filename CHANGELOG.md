@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added SkillDistill, a portable meta-skill for converting authorized external content into reusable agent skills through bounded research, source verification, existing-skill overlap review, explicit approval, and progressive-disclosure packaging.
+- Added deterministic SkillDistill package validation, source-attribution and edge-case references, eight behavioral cases, and CI coverage. No live model-based behavioral trial results are claimed for the new cases.
+
 ## 0.5.6 — 2026-12-08
 
 - Context Doctor HTML reports redesigned as a clean light-mode engineering audit: compact header, executive overview with headline metrics, category diagnostics table, severity-grouped findings, and token-distribution estimates with method notes. Reports remain single-file, offline and readable without JavaScript.

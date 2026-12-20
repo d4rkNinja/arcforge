@@ -29,7 +29,7 @@ Optimize context, not user intent. Never trade correctness, security or required
 
 ## Workflow
 
-Exclude the seven bundled ArcForge skills, including this skill, from the host-environment audit. Do not load their supporting resources for audit evidence, count them toward footprint or freshness, propose repairs to them, or list their IDs, paths, or contents in audit artifacts or final reporting. Review ArcForge package quality in a separate maintainer check, not in the host-environment report. This exclusion does not alter the runtime's own loading behavior or erase its logs.
+Exclude the eight bundled ArcForge skills, including this skill, from the host-environment audit. Do not load their supporting resources for audit evidence, count them toward footprint or freshness, propose repairs to them, or list their IDs, paths, or contents in audit artifacts or final reporting. Review ArcForge package quality in a separate maintainer check, not in the host-environment report. This exclusion does not alter the runtime's own loading behavior or erase its logs.
 
 **Discover → Assess → Verify → Recommend → Repair if authorized → Reverify → Conclude.** Use the relevant subset for focused work.
 
