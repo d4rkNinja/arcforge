@@ -13,7 +13,7 @@ node .github/validate.mjs
 npx skills add . --list
 ```
 
-Run `node --test skills/context-doctor/tests/context-doctor.test.mjs` for Context Doctor. Regenerate its HTML example with `node skills/context-doctor/tests/demo.mjs --write` after template or rendering changes. Stage newly added paths before running `node .github/validate.mjs --write-manifest` to refresh the tracked-file checksums. Review and stage the manifest before committing.
+Run `node --test skills/context-doctor/tests/context-doctor.test.mjs` for Context Doctor. Regenerate its HTML example with `node skills/context-doctor/tests/demo.mjs --write` after template or rendering changes. Run `node --test skills/skilldistill/scripts/validate-skill.test.mjs` for SkillDistill. Stage newly added paths before running `node .github/validate.mjs --write-manifest` to refresh the tracked-file checksums. Review and stage the manifest before committing.
 
 Also run every executable example with its documented command and validate standalone copy installation for Claude Code and Codex outside the repository.
 

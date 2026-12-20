@@ -43,7 +43,7 @@ assert.deepEqual([...paperPaths].sort(), tracked.filter(f => f.startsWith(`${kb}
 for (const file of paperPaths) assert(canonicalChecksums.has(file), `No corpus checksum for ${file}`);
 
 const dirs = readdirSync('skills', { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort();
-assert.equal(dirs.length, 7);
+assert.equal(dirs.length, 8);
 const catalog = read('arcforge.catalog.yaml');
 for (const [, file] of catalog.matchAll(/^research_\w+: (.+)$/gm)) assert(paths.has(file), `Missing catalog resource: ${file}`);
 assert.deepEqual([...catalog.matchAll(/^  - technical_id: ([\w-]+)$/gm)].map(m => m[1]).sort(), dirs);

@@ -43,6 +43,7 @@ Portable skills live under `skills/*/`. Each skill must remain usable by Claude 
 - Runtime, delivery, migrations, recovery, observability, and Git: `skills/production-engineering/`
 - Independent changeset, architecture, incident, and readiness review: `skills/engineering-review/`
 - Coding agent environment diagnostics, authorized repair, and before/after verification: `skills/context-doctor/`
+- External knowledge extraction, verification, and approved conversion into reusable skills: `skills/skilldistill/`
 - Canonical backend knowledge corpus and reference integrity: `backend-engineering-knowledge-base/`
 - Repository documentation: `README.md`, `docs/`, `CONTRIBUTING.md`, and `SECURITY.md`
 - Behavioral pressure cases: `evals/`

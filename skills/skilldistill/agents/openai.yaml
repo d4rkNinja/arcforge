@@ -1,0 +1,4 @@
+interface:
+  display_name: "SkillDistill"
+  short_description: "Distill trusted knowledge into reusable agent skills"
+  default_prompt: "Use $skilldistill to convert this source into a verified, reusable agent skill with my approval before saving."

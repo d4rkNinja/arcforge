@@ -43,6 +43,8 @@ jobs:
           node-version: "22"
       - name: Run Context Doctor tests
         run: node --test skills/context-doctor/tests/context-doctor.test.mjs
+      - name: Run SkillDistill validator tests
+        run: node --test skills/skilldistill/scripts/validate-skill.test.mjs
       - name: Run JavaScript engineering examples
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: node --test skills/system-architecture/examples/regional-fencing.test.mjs skills/engineering-review/examples/verdict.test.mjs skills/security-engineering/examples/versioned-aead/versioned_aead.test.mjs skills/ai-engineering/examples/context-budget/context_budget.test.mjs skills/production-engineering/examples/graceful-shutdown/runtime.test.mjs
@@ -64,7 +66,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Discover all seven skills
+      - name: Discover all eight skills
         run: npx --yes skills@1.5.22 add . --list
         env:
           DISABLE_TELEMETRY: "1"

@@ -26,25 +26,33 @@ function filtered(group, options, body, count) {
   return `<div data-filter><div class="toolbar" hidden>
     <label>Search ${group}<input type="search"></label>
     <label>Filter ${group}<select><option value="">All</option>${options.map(value => `<option>${escape(value)}</option>`).join('')}</select></label>
-    <span role="status">${count} of ${count} shown</span></div>${body}</div>`;
+    <span role="status">${count} of ${count} shown</span>
+    <span class="toolbar-actions"><button type="button" data-toggle-all="open">Expand all</button><button type="button" data-toggle-all="closed">Collapse all</button></span></div>${body}</div>`;
 }
 
 function scoreCard(title, view, disclaimer, critical) {
   const tone = critical === 'Blocked' ? 'fail' : view.coverage === 100 && critical === 'No unresolved critical checks' ? 'covered' : 'limited';
-  return `<article class="scorecard ${tone}"><h3>${title}</h3><div class="score-body">
-    <div class="ring" style="--coverage:${view.coverage ?? 0}%" aria-hidden="true"><span>${escape(pct(view.coverage))}</span></div>
+  const barClass = tone === 'covered' ? 'is-covered' : tone === 'fail' ? 'is-fail' : 'is-limited';
+  const coverage = Math.min(100, Math.max(0, view.coverage ?? 0));
+  return `<article class="scorecard ${tone}"><h3>${title}</h3>
+    <div class="bar ${barClass}" role="img" aria-label="Evidence coverage ${escape(pct(view.coverage))}"><span style="width:${coverage}%"></span></div>
     <dl><div><dt>Observed health</dt><dd>${escape(pct(view.health))}</dd></div>
     <div><dt>Evidence coverage</dt><dd>${escape(pct(view.coverage))}</dd></div>
-    <div><dt>Verified health</dt><dd>${escape(pct(view.verified))}</dd></div></dl></div>
-    <p class="muted">${escape(view.coverage != null && view.coverage < 100 ? 'Limited evidence. ' : '')}Ring shows evidence coverage. ${escape(disclaimer)}</p></article>`;
+    <div><dt>Verified health</dt><dd>${escape(pct(view.verified))}</dd></div></dl>
+    <p class="muted">${escape(view.coverage != null && view.coverage < 100 ? 'Limited evidence. ' : '')}Bar shows evidence coverage. ${escape(disclaimer)}</p></article>`;
 }
 
 function findingsBody(findings, after, pending) {
-  return filtered('findings', severity, findings.map(f => `<article class="record" data-kind="${escape(f.severity)}">
-    <h3>${escape(f.title)}</h3><p class="muted">${escape(f.severity)}${after && pending.has(f.id) ? ' · Baseline finding, closure unverified' : ''} · <code>${escape(f.path)}</code> · ${escape(f.location)}</p>
+  const groups = severity.map(sev => [sev, findings.filter(f => f.severity === sev)]).filter(([, items]) => items.length);
+  const body = groups.map(([sev, items]) => `<div class="finding-group" data-group="${escape(sev)}">
+    <h3 class="group-title">${escape(sev)} <span class="muted">(${items.length})</span></h3>
+    ${items.map(f => `<article class="record" data-kind="${escape(f.severity)}">
+    <div class="finding-title"><span class="sev sev-${f.severity.toLowerCase()}">${escape(f.severity)}</span><h3>${escape(f.title)}</h3></div>
+    <p class="muted"><code>${escape(f.path)}</code> · ${escape(f.location)}${after && pending.has(f.id) ? ' · Baseline finding, closure unverified' : ''}</p>
     ${fact('Impact', f.impact)}${fact('Action', f.recommendation)}
     ${f.retain ? fact('Keep', f.retain) : ''}${f.recheck ? fact('Verify', f.recheck) : ''}
-    ${details('Evidence and scope', p(f.evidence) + fact('Scope', f.scope) + fact('Limitation', f.limitation))}</article>`).join(''), findings.length);
+    ${details('Evidence and scope', p(f.evidence) + fact('Scope', f.scope) + fact('Limitation', f.limitation))}</article>`).join('')}</div>`).join('');
+  return filtered('findings', severity, body, findings.length);
 }
 
 function inventoryBody(snapshot) {
@@ -119,7 +127,44 @@ function diagnostics(snapshot, scored, rubric, phase) {
       ...(snapshot.diagnostics?.repeatedTrials ? { repeatedTrials: snapshot.diagnostics.repeatedTrials } : {}),
     }))
     + (checked.some(a => checks[a.id].status === 'NOT_APPLICABLE') ? details(`${phaseLabel(phase)} excluded checks`, checked.filter(a => checks[a.id].status === 'NOT_APPLICABLE').map(item).join('')) : '');
-  return { summary, gaps, measured: measured.length ? filtered('checks', ['PASS', 'FAIL'], measured.map(item).join(''), measured.length) : '', technical };
+  const applicableCount = checked.filter(a => checks[a.id].status !== 'NOT_APPLICABLE').length;
+  return { summary, gaps, measured: measured.length ? filtered('checks', ['PASS', 'FAIL'], measured.map(item).join(''), measured.length) : '', technical,
+    counts: { passed: counts[0], failed: counts[1], unknown: counts[2], notApplicable: counts[3], total: checked.length, applicable: applicableCount } };
+}
+
+function categoryTable(scored) {
+  const dimensions = Object.entries(scored.dimensions ?? {}).filter(([, v]) => v.applicable > 0);
+  if (!dimensions.length) return '';
+  const rows = dimensions.map(([name, v]) => {
+    const coverage = Math.min(100, Math.max(0, v.coverage ?? 0));
+    const tone = v.coverage === 100 && v.failed === 0 ? 'is-covered' : v.failed > 0 && v.coverage === 100 ? 'is-fail' : 'is-limited';
+    const failedNote = v.failed > 0 ? `<div class="cell-note">${number(v.failed)} failed weight</div>` : '<div class="cell-ok">No failed checks</div>';
+    const critNote = v.missingCritical?.length ? `<div class="cell-note">${v.missingCritical.length} critical unverified</div>` : '';
+    return `<tr><th scope="row">${escape(name)}</th>
+      <td class="num">${escape(pct(v.health))}</td>
+      <td><div class="bar ${tone}" role="img" aria-label="Evidence coverage ${escape(pct(v.coverage))} for ${escape(name)}"><span style="width:${coverage}%"></span></div></td>
+      <td class="num">${escape(pct(v.coverage))}</td>
+      <td class="num">${escape(pct(v.verified))}${failedNote}${critNote}</td></tr>`;
+  }).join('');
+  return `<h3>Diagnostic categories</h3><div class="table-wrap"><table>
+    <caption>Category health is observed health within that category; coverage shows how much applicable weight was actually evaluated. A high health score with low coverage is not a pass.</caption>
+    <thead><tr><th scope="col">Category</th><th scope="col" class="num">Observed health</th><th scope="col">Evidence coverage</th><th scope="col" class="num">Coverage</th><th scope="col" class="num">Verified health</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+
+function tokenDistribution(snapshot) {
+  const byType = Object.entries(snapshot.context.byType ?? {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const total = byType.reduce((sum, [, v]) => sum + v, 0);
+  if (!total) return '';
+  return `<h3>Instruction token distribution</h3><div class="table-wrap"><table>
+    <caption>Estimated tokens by artifact type (ceil(bytes / 4) per file). Estimates describe files on disk, not measured runtime consumption.</caption>
+    <thead><tr><th scope="col">Artifact type</th><th scope="col">Share of discovered footprint</th><th scope="col" class="num">Estimated tokens</th><th scope="col" class="num">Share</th></tr></thead>
+    <tbody>${byType.map(([type, n]) => `<tr><th scope="row">${escape(type)}</th>
+      <td><div class="bar" role="img" aria-label="${escape(type)}: ${escape(pct(100 * n / total))} of discovered footprint"><span style="width:${Math.min(100, 100 * n / total)}%"></span></div></td>
+      <td class="num">${number(n)}</td><td class="num">${escape(pct(100 * n / total))}</td></tr>`).join('')}
+    <tr><th scope="row">Discovered total</th><td></td><td class="num">${number(total)}</td><td class="num">100.0%</td></tr></tbody></table></div>
+    ${snapshot.context.duplicates ? fact('Duplicate instruction tokens', `${number(snapshot.context.duplicates)} estimated tokens in duplicate content`) : ''}
+    ${snapshot.context.scopedCandidates ? fact('Scoped instruction candidates', `${number(snapshot.context.scopedCandidates)} estimated tokens`) : ''}`;
 }
 
 function contextBody(snapshot, scored) {
@@ -138,7 +183,8 @@ function contextBody(snapshot, scored) {
     <h3>Memory strategy</h3>${continuity ? p(continuity.observations.observation ?? continuity.limitations.join(' '))
       : p('Continuity sources have not been established by evidence. A custom memory system is not required.')}</div></div>
     ${freshness.size ? p(`Skill freshness: ${[...freshness].map(([state, files]) => `${files.length} ${state.toLowerCase()}`).join('; ')}. Age alone does not establish staleness.`) : ''}
-    ${details(`Skill and instruction inventory (${number(snapshot.files.length)} artifacts)`, inventoryBody(snapshot))}`;
+    ${details(`Skill and instruction inventory (${number(snapshot.files.length)} artifacts)`, inventoryBody(snapshot))}
+    ${tokenDistribution(snapshot)}`;
 }
 
 function changeBody(data, stats) {
@@ -185,9 +231,16 @@ export function render(data, generatedAt = new Date()) {
       ${conclusion.actionable.length ? `<h3>Top actions</h3>${list(conclusion.actionable.slice(0, 3).map(f => `${f.path}: ${f.recommendation}`), 'ol')}` : ''}
       ${fact('Critical status', critical)}${conclusion.missing.length ? details('Essential verification still needed', list(conclusion.missing)) : ''}
       ${fact('Confirmed findings', `${conclusion.actionable.length} actionable, ${conclusion.findings.length - conclusion.actionable.length} informational`)}
+      <div class="metrics-wrap"><dl class="metrics">
+        <div><dt>Overall observed health</dt><dd>${escape(pct(scored.overall.health))}</dd><dd class="metric-note">Complete assessment</dd></div>
+        <div><dt>Evidence coverage</dt><dd>${escape(pct(scored.overall.coverage))}</dd><dd class="metric-note">of applicable weight evaluated</dd></div>
+        <div><dt>Passed / failed</dt><dd>${current.counts.passed} / ${current.counts.failed}</dd><dd class="metric-note">atomic checks${data.rubricVersion >= 4 ? '' : ' (criteria)'}</dd></div>
+        <div><dt>Unverified</dt><dd>${current.counts.unknown}</dd><dd class="metric-note">of ${current.counts.applicable} applicable</dd></div>
+      </dl></div>
       <div class="split">${scored.views ? scoreCard('Configuration health', scored.views.configuration, 'Configuration evidence only; does not prove runtime safety or performance.', critical) : ''}
         ${scoreCard('Complete assessment', scored.overall, 'Uses all applicable rubric checks.', critical)}</div>`],
     ['context', 'Context and skills', contextBody(snapshot, scored)],
+    ...(categoryTable(scored) ? [['categories', 'Diagnostic categories', categoryTable(scored)]] : []),
     ['findings', 'Findings', conclusion.findings.length ? findingsBody(conclusion.findings, data.after, new Set(stats.pendingFindings))
       : p(scored.overall.failed > 0 ? 'No separate findings were authored. Check the failed verification results below.' : 'No actionable findings were recorded within the evaluated scope.')],
     ...(data.changes?.length ? [['changes', 'Changes', changeBody(data, stats)]] : []),
@@ -216,9 +269,17 @@ export function render(data, generatedAt = new Date()) {
         ${details('Rubric definitions', dataBlock(rubric))}
         <p>Research: <a href="https://agentskills.io/specification">Agent Skills</a> · <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">Context engineering for Claude 5</a> · <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Context engineering</a> · <a href="https://developers.openai.com/blog/eval-skills">Skill evaluation</a> · <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Agent evaluations</a> · <a href="https://arxiv.org/abs/2410.10813">LongMemEval</a></p>`)],
   ];
-  const body = `<header class="page-title"><p class="muted">Context Doctor · ${escape(data.mode)}</p>
+  const gitMeta = data.git ?? snapshot.gitMeta ?? null;
+  const gitBranch = gitMeta?.branch ?? data.branch ?? null;
+  const gitCommit = gitMeta?.commit ?? gitMeta?.sha ?? data.commit ?? null;
+  const body = `<header class="report-header"><p class="eyebrow">Context Doctor · ${escape(data.mode)} · ArcForge v0.5.6</p>
     <h1>${escape(data.project)}</h1><p>${escape(data.scope)} · ${escape(data.runtime.harness)} · Rubric v${data.rubricVersion}</p>
-    <p class="muted">Generated: ${time(generatedAt.toISOString())}</p>
+    <dl class="meta-list">
+      <div><dt>Generated: ${time(generatedAt.toISOString())}</dd></div>
+      ${gitBranch ? `<div><dt>Branch</dt><dd>${escape(gitBranch)}</dd></div>` : ''}
+      ${gitCommit ? `<div><dt>Commit</dt><dd><code>${escape(String(gitCommit).slice(0, 12))}</code></dd></div>` : ''}
+      ${data.runId ? `<div><dt>Run</dt><dd>${escape(data.runId)}</dd></div>` : ''}
+    </dl>
     ${data.focusedScope ? `<p class="notice">Focused scope: ${escape(data.focusedScope.authority)}</p>` : ''}
     ${data.demo ? '<p class="notice">Demonstration report. All project and evidence data are synthetic.</p>' : ''}</header>
     <nav class="section-nav" aria-label="Report sections">${sections.map(([id, title]) => `<a href="#${id}">${title}</a>`).join('')}</nav>

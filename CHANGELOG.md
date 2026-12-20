@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Added SkillDistill, a portable meta-skill for converting authorized external content into reusable agent skills through bounded research, source verification, existing-skill overlap review, explicit approval, and progressive-disclosure packaging.
+- Added deterministic SkillDistill package validation, source-attribution and edge-case references, eight behavioral cases, and CI coverage. No live model-based behavioral trial results are claimed for the new cases.
+
+## 0.5.6 — 2026-12-08
+
+- Context Doctor HTML reports redesigned as a clean light-mode engineering audit: compact header, executive overview with headline metrics, category diagnostics table, severity-grouped findings, and token-distribution estimates with method notes. Reports remain single-file, offline and readable without JavaScript.
+- Evidence coverage is shown as flat bars with explicit limited-evidence notes; a high observed-health score with low coverage is never presented as a pass. Scoring, rubric weights and diagnostic outcomes are unchanged.
+- Added expand/collapse-all finding controls, severity filtering, sticky section navigation and a print action. The print stylesheet expands essential evidence, hides navigation and controls, and avoids breaking findings or tables across pages.
+- Evidence continues to be HTML-escaped and secret-redacted before rendering; no external requests were added.
+
 ## 0.5.5 — 2026-12-07
 
 - Context Doctor registers structural probes and inspection receipts as atomic evidence, lists work still to do, and refuses to seal an audit as complete while safe checks remain outstanding.

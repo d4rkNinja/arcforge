@@ -20,4 +20,4 @@ List skills without installing:
 npx skills add d4rkNinja/arcforge --list
 ```
 
-To install Context Doctor alone, see its [README command](../README.md#arcforge-context-doctor). For a reviewed source, follow the [security guidance](../SECURITY.md#consumer-guidance).
+To install one skill alone, see [Context Doctor](../README.md#arcforge-context-doctor) or [SkillDistill](../README.md#skilldistill). For a reviewed source, follow the [security guidance](../SECURITY.md#consumer-guidance).

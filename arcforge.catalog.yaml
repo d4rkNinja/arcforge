@@ -22,3 +22,6 @@ skills:
   - technical_id: context-doctor
     display_name: ArcForge Context Doctor
     scope: Audit, repair, and verify agent environment configuration and context with offline reports.
+  - technical_id: skilldistill
+    display_name: SkillDistill
+    scope: Discover, verify, and transform external knowledge into portable agent skills with approval and provenance.

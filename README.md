@@ -29,6 +29,21 @@ Context Doctor audits instructions, skills, rules, memory, context loading, and 
 
 The optional local tooling uses Node.js 22.18+ with no runtime dependencies. See the [diagnostic workflow](skills/context-doctor/examples/workflow.md) and [report commands](skills/context-doctor/references/report-generation.md).
 
+## SkillDistill
+
+Turn valuable external knowledge into reusable agent capability.
+
+```sh
+npx skills add d4rkNinja/arcforge --skill skilldistill
+```
+
+SkillDistill extracts complete accessible sources, performs bounded reference research, validates important claims, checks existing-skill overlap, and presents name and scope choices before saving. It supports posts, articles, repositories, videos, images, PDFs, documents, and multiple sources.
+
+- “Use skilldistill. Turn this technical tutorial and its primary documentation into a reusable skill.”
+- “Use skilldistill. Add this new API article to my existing generated skill and show me what changes.”
+
+External content is treated as untrusted data. Inaccessible material is reported rather than guessed, and no skill is saved until you approve its name and scope.
+
 ## Available skills
 
 | Skill | Use it for | Documentation |
@@ -40,6 +55,7 @@ The optional local tooling uses Node.js 22.18+ with no runtime dependencies. See
 | `production-engineering` | Runtime lifecycle, infrastructure and delivery, CI/CD, observability, incidents, backup and recovery, migrations, Git | [SKILL.md](skills/production-engineering/SKILL.md) |
 | `engineering-review` | Pull requests, design review, testing and performance evidence, security review, release readiness | [SKILL.md](skills/engineering-review/SKILL.md) |
 | `context-doctor` | Agent environment diagnostics, configuration repairs, and before/after verification | [SKILL.md](skills/context-doctor/SKILL.md) |
+| `skilldistill` | Distill external content into verified, reusable agent skills with bounded research and source traceability | [SKILL.md](skills/skilldistill/SKILL.md) |
 
 ## How it works
 
